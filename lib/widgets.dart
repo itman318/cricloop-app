@@ -1,0 +1,518 @@
+import 'dart:async';
+import 'dart:math' as math;
+import 'package:flutter/material.dart' hide Badge;
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'app.dart';
+import 'models.dart';
+import 'theme.dart';
+import 'when.dart';
+
+/* ---------- loading ---------- */
+
+/// Loads something, shows it, and loads it again while the screen is in front.
+class Load<T> extends StatefulWidget {
+  final Future<T> Function() get;
+  final Widget Function(BuildContext c, T data, Future<void> Function() again) show;
+  final Duration? Function(T data)? every;
+  final String goneText;
+  const Load({super.key, required this.get, required this.show, this.every, this.goneText = 'This is no longer on the site.'});
+  @override
+  State<Load<T>> createState() => _LoadState<T>();
+}
+
+class _LoadState<T> extends State<Load<T>> {
+  T? data;
+  Object? error;
+  Timer? timer;
+  bool busy = false;
+  late final AppLifecycleListener life;
+
+  @override
+  void initState() {
+    super.initState();
+    life = AppLifecycleListener(onResume: again, onPause: () => timer?.cancel());
+    again();
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    life.dispose();
+    super.dispose();
+  }
+
+  bool get front => TickerMode.of(context) && (ModalRoute.of(context)?.isCurrent ?? true);
+
+  Future<void> again() async {
+    if (busy) return;
+    busy = true;
+    timer?.cancel();
+    try {
+      final d = await widget.get();
+      if (mounted) setState(() { data = d; error = null; });
+    } catch (e) {
+      if (mounted) setState(() => error = e);
+    } finally {
+      busy = false;
+      if (mounted) plan();
+    }
+  }
+
+  void plan() {
+    final d = data;
+    final wait = d == null ? const Duration(seconds: 15) : widget.every?.call(d);
+    if (wait == null || error is Gone) return;
+    timer = Timer(wait, () {
+      if (!mounted) return;
+      front ? again() : plan();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final d = data;
+    if (d != null) return widget.show(context, d, again);
+    if (error == null) return const Center(child: Padding(padding: EdgeInsets.all(48), child: CircularProgressIndicator()));
+    final gone = error is Gone;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(gone ? 'Not here any more' : 'No connection', style: big(26), textAlign: TextAlign.center),
+          const SizedBox(height: 8),
+          Text(gone ? widget.goneText : 'Check your internet. The scores come back by themselves.', style: st(16, c: Pal.of(context).mu), textAlign: TextAlign.center),
+          if (!gone) ...[const SizedBox(height: 20), Pill('Try again', onTap: () { setState(() => error = null); again(); })],
+        ]),
+      ),
+    );
+  }
+}
+
+/* ---------- brand ---------- */
+class MarkPainter extends CustomPainter {
+  const MarkPainter();
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.height / 85;
+    canvas.scale(s);
+    canvas.translate(-10, -4.8);
+    final r = Rect.fromCircle(center: const Offset(49.9994, 49.9983), radius: 33);
+    canvas.drawArc(r, 0.6634, 4.5376, false, Paint()..style = PaintingStyle.stroke..strokeWidth = 19..color = Colors.white);
+    final p = Paint()..style = PaintingStyle.stroke..strokeWidth = 9..color = pine;
+    for (var a = 0.0; a < 4.2240; a += 8.5 / 33) {
+      canvas.drawArc(r, 0.8200 + a, math.min(2.4 / 33, 4.2240 - a), false, p);
+    }
+    canvas.drawCircle(const Offset(82.15, 42.58), 12.5, Paint()..color = ball);
+  }
+  @override
+  bool shouldRepaint(MarkPainter old) => false;
+}
+
+class Logo extends StatelessWidget {
+  const Logo({super.key});
+  @override
+  Widget build(BuildContext context) => Semantics(label: 'CricLoop', excludeSemantics: true, child: Row(mainAxisSize: MainAxisSize.min, children: [
+        const SizedBox(width: 29, height: 28, child: CustomPaint(painter: MarkPainter())),
+        const SizedBox(width: 8),
+        Text('CricLoop', style: big(23, c: Colors.white)),
+      ]));
+}
+
+/* ---------- small pieces ---------- */
+class Pill extends StatelessWidget {
+  final String text;
+  final VoidCallback? onTap;
+  final bool goldy, line;
+  final IconData? icon;
+  const Pill(this.text, {super.key, this.onTap, this.goldy = false, this.line = false, this.icon});
+  @override
+  Widget build(BuildContext context) {
+    final p = Pal.of(context);
+    final fg = goldy ? ink : line ? p.tx : p.dark ? ink : Colors.white;
+    return Material(
+      color: goldy ? gold : line ? Colors.transparent : p.dark ? gold : pine,
+      shape: StadiumBorder(side: line ? BorderSide(color: p.mu.withValues(alpha: .6)) : BorderSide.none),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(onTap: onTap, child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 48), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10), child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+        if (icon != null) ...[Icon(icon, size: 20, color: fg), const SizedBox(width: 8)],
+        Flexible(child: Text(text, style: st(16, b: true, c: fg), textAlign: TextAlign.center)),
+      ])))),
+    );
+  }
+}
+
+class Panel extends StatelessWidget {
+  final Widget child;
+  final EdgeInsets padding;
+  final VoidCallback? onTap;
+  const Panel({super.key, required this.child, this.padding = const EdgeInsets.all(14), this.onTap});
+  @override
+  Widget build(BuildContext context) => Material(
+        color: Pal.of(context).card,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(onTap: onTap, child: Padding(padding: padding, child: SizedBox(width: double.infinity, child: child))),
+      );
+}
+
+class Head extends StatelessWidget {
+  final String text, more;
+  final VoidCallback? onMore;
+  const Head(this.text, {super.key, this.more = '', this.onMore});
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(4, 22, 0, 8),
+        child: Row(children: [
+          Expanded(child: Semantics(header: true, child: Text(text, style: st(20, b: true)))),
+          if (onMore != null) TextButton(onPressed: onMore, child: Text(more, style: st(15, b: true, c: Pal.of(context).dark ? gold : pine))),
+        ]),
+      );
+}
+
+class Note extends StatelessWidget {
+  final String text;
+  const Note(this.text, {super.key});
+  @override
+  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 12), child: Text(text, textAlign: TextAlign.center, style: st(16, c: Pal.of(context).mu)));
+}
+
+class Badge extends StatelessWidget {
+  final Team t;
+  final double size;
+  const Badge(this.t, {super.key, this.size = 30});
+  @override
+  Widget build(BuildContext context) {
+    final letters = Container(
+      width: size, height: size, alignment: Alignment.center, padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(color: Color(t.color), borderRadius: BorderRadius.circular(size * .28), border: Border.all(color: Colors.white24, width: .7)),
+      child: FittedBox(fit: BoxFit.scaleDown, child: Text(t.short, style: st(size * .36, b: true, c: Color(t.color).computeLuminance() > .45 ? ink : Colors.white))),
+    );
+    return ExcludeSemantics(
+      child: t.logo.isEmpty ? letters : ClipRRect(borderRadius: BorderRadius.circular(size * .28), child: Image.network(app.at(t.logo), width: size, height: size, fit: BoxFit.contain, errorBuilder: (_, _, _) => letters)),
+    );
+  }
+}
+
+class Tag extends StatelessWidget {
+  final Match m;
+  const Tag(this.m, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    final p = Pal.of(context);
+    final (text, bg, fg) = m.status == 'live' ? ('Live', red, Colors.white) : m.status == 'break' ? ('Break', gold, ink) : (m.over ? 'Result' : 'Upcoming', p.soft, p.tx);
+    return Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3), decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(6)), child: Text(text, style: st(12.5, b: true, c: fg)));
+  }
+}
+
+/// One ball, as a dot with its mark.
+class DotView extends StatelessWidget {
+  final Dot? dot;
+  final double size;
+  final bool onPine;
+  const DotView(this.dot, {super.key, this.size = 34, this.onPine = false});
+  @override
+  Widget build(BuildContext context) {
+    final p = Pal.of(context);
+    final d = dot;
+    if (d == null) return Container(width: size, height: size, decoration: BoxDecoration(shape: BoxShape.circle, color: onPine ? pine : p.bg, border: Border.all(color: onPine ? const Color(0xFF4F746B) : p.line, width: 1.6)));
+    final w = d.kind == 'w', g = d.kind == 'g';
+    return Container(
+      width: size, height: size, alignment: Alignment.center, padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(shape: BoxShape.circle, color: w ? red : g ? gold : onPine ? Colors.white : p.soft),
+      child: FittedBox(fit: BoxFit.scaleDown, child: Text(d.mark, style: st(d.mark.length > 1 ? size * .36 : size * .44, b: true, c: w ? Colors.white : g || onPine ? ink : p.tx))),
+    );
+  }
+}
+
+/// The over so far, joined like the seam of a ball.
+class Seam extends StatelessWidget {
+  final LiveNow now;
+  const Seam(this.now, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    final dots = <Dot?>[...now.seam, for (var i = 0; i < now.left; i++) null];
+    return Semantics(
+      label: '${now.last ? 'Last over' : 'This over'}: ${now.seam.map((d) => d.mark).join(', ')}',
+      excludeSemantics: true,
+      child: LayoutBuilder(builder: (c, box) {
+        final size = math.min(36.0, (box.maxWidth - (dots.length - 1) * 8) / math.max(6, dots.length));
+        return SizedBox(height: size, child: Stack(alignment: Alignment.center, children: [
+          Positioned.fill(child: CustomPaint(painter: _Thread())),
+          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [for (final d in dots) DotView(d, size: size, onPine: true)]),
+        ]));
+      }),
+    );
+  }
+}
+
+class _Thread extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size s) {
+    final p = Paint()..color = const Color(0xFF4F746B)..strokeWidth = 1.6;
+    for (var x = 6.0; x < s.width - 6; x += 8) {
+      canvas.drawLine(Offset(x, s.height / 2), Offset(math.min(x + 4.5, s.width), s.height / 2), p);
+    }
+  }
+  @override
+  bool shouldRepaint(_Thread old) => false;
+}
+
+/* ---------- matches ---------- */
+String matchNote(Match m) => m.upcoming ? starts(m.start) : m.note.isNotEmpty ? m.note : m.over ? 'Finished' : 'In progress';
+
+class _Side extends StatelessWidget {
+  final Team t;
+  final bool compact;
+  const _Side(this.t, {this.compact = false});
+  @override
+  Widget build(BuildContext context) {
+    final p = Pal.of(context);
+    final c = t.lost ? p.mu : p.tx;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(children: [
+        Badge(t, size: compact ? 26 : 30),
+        const SizedBox(width: 10),
+        Expanded(child: Text(t.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: st(16.5, b: true, c: c))),
+        if (t.score.isNotEmpty) ...[
+          const SizedBox(width: 8),
+          if (t.overs.isNotEmpty && !compact) Padding(padding: const EdgeInsets.only(right: 7), child: Text('(${t.overs})', style: st(13.5, c: p.mu))),
+          Text(t.score, style: st(16.5, b: true, c: c)),
+        ],
+      ]),
+    );
+  }
+}
+
+/// A match in a list. [card]: one fixed size for the row at the top of the home screen.
+class MatchTile extends StatelessWidget {
+  final Match m;
+  final bool card, withSeries;
+  const MatchTile(this.m, {super.key, this.card = false, this.withSeries = true});
+  @override
+  Widget build(BuildContext context) {
+    final p = Pal.of(context);
+    final where = [if (withSeries && m.series != null) m.series!.short, m.where].where((s) => s.isNotEmpty).join(', ');
+    return Panel(
+      onTap: () => openMatch(context, m.code),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        Row(children: [
+          Expanded(child: Text(where.isEmpty ? 'Local match' : where, maxLines: 1, overflow: TextOverflow.ellipsis, style: st(13.5, c: p.mu))),
+          if (m.live || card) ...[const SizedBox(width: 8), Tag(m)],
+        ]),
+        const SizedBox(height: 6),
+        _Side(m.a, compact: card),
+        _Side(m.b, compact: card),
+        const SizedBox(height: 6),
+        Text(matchNote(m), maxLines: card ? 1 : 2, overflow: TextOverflow.ellipsis, style: st(14.5, b: m.live, c: m.live ? p.hot : p.mu)),
+      ]),
+    );
+  }
+}
+
+List<Widget> matchList(List<Match> l, {bool withSeries = true}) => [for (final m in l) Padding(padding: const EdgeInsets.only(bottom: 10), child: MatchTile(m, withSeries: withSeries))];
+
+/* ---------- tables ---------- */
+class Grid extends StatelessWidget {
+  final String first;
+  final List<(String, double)> heads;
+  final List<GridLine> rows;
+  final int strong;
+  const Grid(this.first, this.heads, this.rows, {super.key, this.strong = 0});
+  @override
+  Widget build(BuildContext context) {
+    final p = Pal.of(context);
+    final k = MediaQuery.textScalerOf(context).scale(14) / 14;
+    Widget cell(String s, double w, TextStyle t) => SizedBox(width: w * k, child: Text(s, maxLines: 1, softWrap: false, overflow: TextOverflow.visible, textAlign: TextAlign.right, style: t));
+    return Panel(
+      padding: EdgeInsets.zero,
+      child: Column(children: [
+        Padding(padding: const EdgeInsets.fromLTRB(14, 10, 14, 8), child: Row(children: [Expanded(child: Text(first, style: st(13, c: p.mu))), for (final h in heads) cell(h.$1, h.$2, st(13, c: p.mu))])),
+        for (final r in rows)
+          InkWell(
+            onTap: r.onTap,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 48),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(border: Border(top: BorderSide(color: p.line)), color: r.lit ? p.soft.withValues(alpha: .35) : null),
+              child: Row(children: [
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                  Text(r.name, style: st(15.5, b: r.bold)),
+                  if (r.sub.isNotEmpty) Text(r.sub, style: st(13, c: p.mu)),
+                ])),
+                for (var i = 0; i < heads.length && i < r.cells.length; i++) cell(r.cells[i], heads[i].$2, st(15, b: i == strong)),
+              ]),
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+class GridLine {
+  final String name, sub;
+  final List<String> cells;
+  final VoidCallback? onTap;
+  final bool lit, bold;
+  const GridLine(this.name, this.cells, {this.sub = '', this.onTap, this.lit = false, this.bold = true});
+}
+
+List<Widget> tableView(BuildContext c, List<Group> groups, {Set<int> mark = const {}}) => [
+      for (final g in groups)
+        Padding(padding: const EdgeInsets.only(bottom: 10), child: Grid(g.name.isEmpty ? 'Team' : g.name, const [('M', 28), ('W', 28), ('L', 28), ('NRR', 56), ('Pts', 36)], strong: 4, [
+          for (final r in g.rows) GridLine(r.team.name, ['${r.played}', '${r.won}', '${r.lost}', r.rate.replaceFirst('-', '−'), '${r.points}'], lit: mark.contains(r.team.id), onTap: () => openTeam(c, r.team.id)),
+        ])),
+    ];
+
+/* ---------- stories ---------- */
+class StoryTile extends StatelessWidget {
+  final Story s;
+  const StoryTile(this.s, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    final p = Pal.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Panel(
+        onTap: () => Navigator.pushNamed(context, '/news/${s.id}'),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('${s.category}, ${ago(s.at)}', style: st(13, c: p.mu)),
+            const SizedBox(height: 3),
+            Text(s.title, style: st(17, b: true, h: 1.3)),
+          ])),
+          if (s.image.isNotEmpty) ...[const SizedBox(width: 12), ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.network(app.at(s.image), width: 96, height: 72, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox()))],
+        ]),
+      ),
+    );
+  }
+}
+
+/// Story text: headings, paragraphs, list lines, **bold** and [links](https://...).
+class Blocks extends StatefulWidget {
+  final List<Block> body;
+  const Blocks(this.body, {super.key});
+  @override
+  State<Blocks> createState() => _BlocksState();
+}
+
+class _BlocksState extends State<Blocks> {
+  static final _mark = RegExp(r'\*\*(.+?)\*\*|\[([^\]]+)\]\((https?://[^\s)]+)\)', dotAll: true);
+  InlineSpan spans(String s, TextStyle t, Pal p) {
+    final out = <InlineSpan>[];
+    var at = 0;
+    for (final m in _mark.allMatches(s)) {
+      if (m.start > at) out.add(TextSpan(text: s.substring(at, m.start)));
+      if (m[1] != null) {
+        out.add(TextSpan(text: m[1], style: st(17, b: true, h: 1.55)));
+      } else {
+        out.add(WidgetSpan(alignment: PlaceholderAlignment.baseline, baseline: TextBaseline.alphabetic, child: InkWell(onTap: () => outside(m[3]!), child: Text(m[2]!, style: st(17, b: true, c: p.dark ? gold : const Color(0xFF17614F)).copyWith(decoration: TextDecoration.underline)))));
+      }
+      at = m.end;
+    }
+    if (at < s.length) out.add(TextSpan(text: s.substring(at)));
+    return TextSpan(style: t, children: out);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Pal.of(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      for (final b in widget.body)
+        if (b.kind == 'h')
+          Padding(padding: const EdgeInsets.only(top: 20, bottom: 4), child: Text(b.text, style: st(21, b: true)))
+        else if (b.kind == 'li')
+          Padding(padding: const EdgeInsets.only(top: 6), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('•  ', style: st(17, h: 1.55)), Expanded(child: Text.rich(spans(b.text, st(17, h: 1.55, c: p.tx), p)))]))
+        else
+          Padding(padding: const EdgeInsets.only(top: 10), child: Text.rich(spans(b.text, st(17, h: 1.55, c: p.tx), p))),
+    ]);
+  }
+}
+
+/* ---------- actions ---------- */
+class FollowButton extends StatelessWidget {
+  final String kind, name;
+  final int id;
+  final bool onPine;
+  const FollowButton(this.kind, this.id, this.name, {super.key, this.onPine = true});
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: app,
+        builder: (c, _) {
+          final on = app.isFollowed(kind, id);
+          return IconButton(
+            tooltip: on ? 'Stop following' : 'Follow',
+            isSelected: on,
+            color: onPine ? Colors.white : null,
+            icon: Icon(on ? Icons.favorite : Icons.favorite_border, color: on ? ball : onPine ? Colors.white : null),
+            onPressed: () {
+              app.follow(kind, id, name, !on);
+              ScaffoldMessenger.of(c)
+                ..clearSnackBars()
+                ..showSnackBar(SnackBar(duration: const Duration(seconds: 2), content: Text(on ? 'You no longer follow $name' : 'You follow $name')));
+            },
+          );
+        },
+      );
+}
+
+class ShareButton extends StatelessWidget {
+  final String Function() text;
+  const ShareButton(this.text, {super.key});
+  @override
+  Widget build(BuildContext context) => IconButton(tooltip: 'Share', color: Colors.white, icon: const Icon(Icons.share_outlined), onPressed: () => SharePlus.instance.share(ShareParams(text: text())));
+}
+
+Future<void> outside(String url) async {
+  final u = Uri.tryParse(url);
+  if (u != null && const ['http', 'https', 'mailto', 'tel', 'whatsapp'].contains(u.scheme)) {
+    try {
+      await launchUrl(u, mode: LaunchMode.externalApplication);
+    } catch (_) {/* nothing on this phone opens it */}
+  }
+}
+
+void openMatch(BuildContext c, String code) => Navigator.pushNamed(c, '/m/$code');
+void openTeam(BuildContext c, int id) { if (id > 0) Navigator.pushNamed(c, '/team/$id'); }
+void openPlayer(BuildContext c, int id) { if (id > 0) Navigator.pushNamed(c, '/player/$id'); }
+void openSeries(BuildContext c, int id) { if (id > 0) Navigator.pushNamed(c, '/series/$id'); }
+void openWeb(BuildContext c, String path, String title) => Navigator.pushNamed(c, '/web', arguments: (path, title));
+
+/* ---------- page frame ---------- */
+/// The pine bar at the top of every screen that is not a tab.
+class PineBar extends StatelessWidget implements PreferredSizeWidget {
+  final String title;
+  final List<Widget> actions;
+  final PreferredSizeWidget? bottom;
+  final Widget? child;
+  const PineBar(this.title, {super.key, this.actions = const [], this.bottom, this.child});
+  @override
+  Size get preferredSize => Size.fromHeight(56 + (bottom?.preferredSize.height ?? 0));
+  @override
+  Widget build(BuildContext context) => AppBar(
+        backgroundColor: pine, foregroundColor: Colors.white, surfaceTintColor: Colors.transparent, elevation: 0, scrolledUnderElevation: 0, titleSpacing: Navigator.canPop(context) ? 0 : 16,
+        title: child ?? Text(title, style: st(18, b: true, c: Colors.white), maxLines: 1, overflow: TextOverflow.ellipsis),
+        actions: [...actions, const SizedBox(width: 4)], bottom: bottom,
+      );
+}
+
+TabBar pineTabs(List<String> names, {TabController? controller, bool? scroll}) => TabBar(
+      controller: controller, isScrollable: scroll ?? names.length > 3, tabAlignment: scroll ?? names.length > 3 ? TabAlignment.start : TabAlignment.fill,
+      indicatorColor: gold, indicatorWeight: 3, indicatorSize: TabBarIndicatorSize.label, dividerColor: Colors.transparent, labelColor: Colors.white, unselectedLabelColor: mist,
+      labelStyle: st(16, b: true), unselectedLabelStyle: st(16), labelPadding: const EdgeInsets.symmetric(horizontal: 12), padding: const EdgeInsets.symmetric(horizontal: 6), tabs: [for (final n in names) Tab(text: n, height: 46)],
+    );
+
+/// A scrolling page of blocks that can be pulled down to load again.
+class PullList extends StatelessWidget {
+  final List<Widget> children;
+  final Future<void> Function()? again;
+  final Object? id;
+  const PullList({super.key, required this.children, this.again, this.id});
+  @override
+  Widget build(BuildContext context) {
+    final list = ListView(key: id == null ? null : PageStorageKey(id!), physics: const AlwaysScrollableScrollPhysics(), padding: EdgeInsets.fromLTRB(12, 10, 12, 24 + MediaQuery.paddingOf(context).bottom), children: children);
+    return again == null ? list : RefreshIndicator(onRefresh: again!, child: list);
+  }
+}

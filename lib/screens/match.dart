@@ -1,0 +1,443 @@
+import 'dart:math' as math;
+import 'package:flutter/material.dart' hide Badge;
+import '../app.dart';
+import '../main.dart' show OfflineLine;
+import '../models.dart';
+import '../theme.dart';
+import '../when.dart';
+import '../widgets.dart';
+import 'series.dart' show Framed;
+
+/// Old links carry the match number: find its code, then show the match.
+class MatchByNumber extends StatelessWidget {
+  final int id;
+  const MatchByNumber(this.id, {super.key});
+  @override
+  Widget build(BuildContext context) => Load<String>(
+        get: () async => str(obj((await app.get('json/match/$id'))['match'])['code']),
+        show: (_, code, _) => MatchScreen(code),
+      ).framed();
+}
+
+class MatchScreen extends StatelessWidget {
+  final String code;
+  const MatchScreen(this.code, {super.key});
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        bottomNavigationBar: const SafeArea(top: false, child: OfflineLine()),
+        body: Load<FullMatch>(
+          get: () => app.match(code),
+          every: (m) => Duration(seconds: m.status == 'live' ? 8 : m.status == 'break' ? 20 : 60),
+          goneText: 'The match was removed, or the link is old.',
+          show: (c, m, again) => Material(color: Pal.of(c).bg, child: MatchView(m, again)),
+        ).framed(),
+      );
+}
+
+String shareText(FullMatch m) => [m.name, for (final t in [m.a, m.b]) if (t.score.isNotEmpty) '${t.name} ${t.score}${t.overs.isEmpty ? '' : ' (${t.overs})'}', matchNote(m), m.share].where((s) => s.isNotEmpty).join('\n');
+
+class MatchView extends StatelessWidget {
+  final FullMatch m;
+  final Future<void> Function() again;
+  final int tab;
+  const MatchView(this.m, this.again, {super.key, this.tab = 0});
+
+  @override
+  Widget build(BuildContext context) {
+    final played = m.innings.isNotEmpty;
+    final tabs = <(String, Widget)>[
+      if (played) ('Commentary', Commentary(m)) else ('Details', PullList(id: 'info', children: facts(context, m))),
+      if (played) ('Scorecard', Scorecard(m)),
+      if (played && m.innings.any((i) => i.byOver.isNotEmpty)) ('Overs', OversView(m)),
+      if (played) ('Details', PullList(id: 'info', children: facts(context, m))),
+      ('Squads', SquadsView(m)),
+      if (m.series != null) ('Table', SeriesTable(m)),
+    ];
+    return DefaultTabController(
+      key: ValueKey(tabs.map((t) => t.$1).join()),
+      length: tabs.length,
+      initialIndex: tab.clamp(0, tabs.length - 1),
+      child: NestedScrollView(
+        headerSliverBuilder: (c, _) => [
+          SliverAppBar(
+            pinned: true, backgroundColor: pine, foregroundColor: Colors.white, surfaceTintColor: Colors.transparent, scrolledUnderElevation: 0, titleSpacing: 0,
+            title: Text(m.live && m.now != null ? '${m.side(m.now!.team).short} ${m.side(m.now!.team).score}  v ${m.side(1 - m.now!.team).short}' : m.shortName, style: st(18, b: true, c: Colors.white)),
+            actions: [if (m.id > 0) FollowButton('match', m.id, m.name), ShareButton(() => shareText(m)), const SizedBox(width: 4)],
+          ),
+          SliverToBoxAdapter(child: ScoreHead(m)),
+          SliverPersistentHeader(pinned: true, delegate: _Tabs(pineTabs([for (final t in tabs) t.$1], scroll: true))),
+        ],
+        body: RefreshIndicator(onRefresh: again, notificationPredicate: (n) => n.depth <= 2, child: TabBarView(children: [for (final t in tabs) t.$2])),
+      ),
+    );
+  }
+}
+
+class _Tabs extends SliverPersistentHeaderDelegate {
+  final TabBar bar;
+  _Tabs(this.bar);
+  @override
+  double get minExtent => bar.preferredSize.height;
+  @override
+  double get maxExtent => bar.preferredSize.height;
+  @override
+  Widget build(BuildContext c, double shrink, bool overlaps) => Material(color: pine, child: Align(alignment: Alignment.centerLeft, child: bar));
+  @override
+  bool shouldRebuild(_Tabs old) => old.bar.tabs.length != bar.tabs.length;
+}
+
+/* ---------- the score at the top ---------- */
+class ScoreHead extends StatelessWidget {
+  final FullMatch m;
+  const ScoreHead(this.m, {super.key});
+  @override
+  Widget build(BuildContext context) => Container(
+        color: pine, width: double.infinity, padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Tag(m), const SizedBox(width: 10),
+            Expanded(child: Text([if (m.series != null) m.series!.name, m.where].where((s) => s.isNotEmpty).join(', '), maxLines: 2, overflow: TextOverflow.ellipsis, style: st(14.5, c: mist))),
+          ]),
+          const SizedBox(height: 12),
+          if (m.now != null) ..._live(m.now!) else if (m.upcoming) _before() else ..._both(context),
+        ]),
+      );
+
+  List<Widget> _live(LiveNow n) {
+    final t = m.side(n.team), o = m.side(1 - n.team);
+    final i = m.innings.last;
+    Widget num(String k, String v) => Text.rich(TextSpan(text: '$k ', style: st(15, c: mist), children: [TextSpan(text: v, style: st(15, b: true, c: Colors.white))]));
+    return [
+      Text(n.superOver ? '${t.name}, super over' : t.name, style: st(17, c: mist)),
+      Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+        Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(n.superOver ? i.score : t.score, style: big(56, c: Colors.white)))),
+        const SizedBox(width: 14),
+        Text('${i.overs} overs', style: st(17, c: mist)),
+      ]),
+      if (m.note.isNotEmpty) Text(m.note, style: st(17, b: true, c: gold)),
+      const SizedBox(height: 10),
+      Wrap(spacing: 22, runSpacing: 4, children: [if (o.score.isNotEmpty) num(o.short, o.score), num('CRR', n.rate), if (n.need.isNotEmpty) num('RRR', n.need)]),
+      const SizedBox(height: 14),
+      Seam(n),
+      if (n.free) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Free hit', style: st(15, b: true, c: gold))),
+    ];
+  }
+
+  Widget _before() => Column(children: [
+        Row(children: [
+          for (final t in [m.a, m.b]) Expanded(child: Column(children: [Badge(t, size: 60), const SizedBox(height: 8), Text(t.name, textAlign: TextAlign.center, style: st(17, b: true, c: Colors.white))])),
+        ]),
+        const SizedBox(height: 14),
+        Center(child: Text(starts(m.start), style: st(17, b: true, c: gold))),
+      ]);
+
+  List<Widget> _both(BuildContext context) => [
+        for (final t in [m.a, m.b])
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            child: Row(children: [
+              Badge(t, size: 34), const SizedBox(width: 12),
+              Expanded(child: Text(t.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: st(18, b: true, c: t.lost ? mist : Colors.white))),
+              if (t.overs.isNotEmpty) Text('(${t.overs})  ', style: st(14, c: mist)),
+              Text(t.score.isEmpty && m.live ? 'Yet to bat' : t.score, style: t.score.isEmpty ? st(14.5, c: mist) : big(25, c: t.lost ? mist : Colors.white)),
+            ]),
+          ),
+        if (m.superText.isNotEmpty) Text('Super over: ${m.superText}', style: st(15, c: mist)),
+        const SizedBox(height: 6),
+        if (m.note.isNotEmpty) Text(m.note, style: st(17, b: true, c: gold)),
+      ];
+}
+
+/* ---------- commentary ---------- */
+class Commentary extends StatefulWidget {
+  final FullMatch m;
+  const Commentary(this.m, {super.key});
+  @override
+  State<Commentary> createState() => _CommentaryState();
+}
+
+class _CommentaryState extends State<Commentary> {
+  String only = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final m = widget.m;
+    final p = Pal.of(context);
+    final rows = <Object>[]; // an over bar, a ball, or the end of an innings
+    for (final i in m.innings.reversed) {
+      if (only.isEmpty && i.closed.isNotEmpty) rows.add(i);
+      final overs = {for (final o in i.byOver) o.no: o};
+      int? at;
+      for (final b in i.balls.reversed) {
+        if (only.isEmpty && b.over != at) {
+          at = b.over;
+          final o = overs[b.over + 1];
+          if (o != null) rows.add((i, o));
+        }
+        if (only.isEmpty || b.dot.kind == only) rows.add(b);
+      }
+    }
+    final n = m.now;
+    final top = <Widget>[
+      if (n != null && (n.bat.isNotEmpty || n.bowl.isNotEmpty)) ...[
+        if (n.bat.isNotEmpty)
+          Grid('Batting', const [('R', 40), ('B', 40), ('4s', 30), ('6s', 30), ('SR', 52)], [for (final b in n.bat) GridLine(b.on ? '${b.name} *' : b.name, ['${b.runs}', '${b.balls}', '${b.fours}', '${b.sixes}', b.rate], onTap: () => openPlayer(context, b.id))]),
+        const SizedBox(height: 10),
+        if (n.bowl.isNotEmpty) bowling(context, n.bowl),
+        if (n.stand.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(4, 10, 4, 0), child: Text.rich(TextSpan(text: 'Partnership ', style: st(15, c: p.mu), children: [TextSpan(text: n.stand, style: st(15, b: true, c: p.tx))]))),
+      ],
+      if (m.best != null) BestPlayer(m.best!),
+      const SizedBox(height: 14),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        for (final f in const [('', 'All balls'), ('w', 'Wickets'), ('g', 'Fours and sixes')])
+          Semantics(selected: only == f.$1, button: true, child: Material(color: only == f.$1 ? (p.dark ? gold : pine) : p.card, borderRadius: BorderRadius.circular(22), clipBehavior: Clip.antiAlias, child: InkWell(onTap: () => setState(() => only = f.$1), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 11), child: Text(f.$2, style: st(15, b: true, c: only == f.$1 ? (p.dark ? ink : Colors.white) : p.tx)))))),
+      ]),
+      const SizedBox(height: 12),
+      if (rows.whereType<BallLine>().isEmpty) Note(only.isNotEmpty ? 'None so far.' : m.innings.any((i) => i.legal > 0) ? 'There is no ball by ball for this match. The scorecard has every number.' : 'The first ball is on its way.'),
+    ];
+    return ListView.builder(
+      key: const PageStorageKey('comm'),
+      padding: EdgeInsets.fromLTRB(12, 14, 12, 24 + MediaQuery.paddingOf(context).bottom),
+      itemCount: rows.length + 1,
+      itemBuilder: (c, k) {
+        if (k == 0) return Column(crossAxisAlignment: CrossAxisAlignment.start, children: top);
+        final r = rows[k - 1];
+        if (r is BallLine) return _ball(r, p);
+        if (r is Innings) return _bar(p, r.superOver ? 'End of super over' : 'End of innings', '${m.side(r.team).name} ${r.score} (${r.overs})', '', true);
+        final (i, o) = r as (Innings, OverLine);
+        return _bar(p, 'End of over ${o.no}', '${m.side(i.team).short} ${o.total}/${o.down}', count(o.runs, 'run') + (o.wickets > 0 ? ', ${count(o.wickets, 'wicket')}' : ''), false);
+      },
+    );
+  }
+
+  Widget _bar(Pal p, String a, String b, String mid, bool strong) => Container(
+        margin: const EdgeInsets.symmetric(vertical: 6), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(color: strong ? pine : p.soft, borderRadius: BorderRadius.circular(10)),
+        child: Row(children: [
+          Expanded(child: Text.rich(TextSpan(text: a, style: st(15, b: true, c: strong ? Colors.white : p.tx), children: [if (mid.isNotEmpty) TextSpan(text: '   $mid', style: st(14))]))),
+          const SizedBox(width: 8),
+          Flexible(child: Text(b, textAlign: TextAlign.right, style: st(15, b: true, c: strong ? gold : p.tx))),
+        ]),
+      );
+
+  Widget _ball(BallLine b, Pal p) => Container(
+        decoration: BoxDecoration(color: p.card, border: Border(bottom: BorderSide(color: p.line))),
+        padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SizedBox(width: 44, child: Column(children: [DotView(b.dot), const SizedBox(height: 4), Text('${b.over}.${b.ball}', style: st(13, c: p.mu))])),
+          const SizedBox(width: 12),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('${b.head}${b.dot.kind == 'w' ? ', OUT' : b.dot.mark == '4' ? ', FOUR' : b.dot.mark == '6' ? ', SIX' : ''}', style: st(15.5, b: true)),
+            const SizedBox(height: 2),
+            Text(b.text, style: st(15.5, c: b.dot.kind == 'w' ? p.hot : p.mu, h: 1.35)),
+          ])),
+        ]),
+      );
+}
+
+class BestPlayer extends StatelessWidget {
+  final Person b;
+  const BestPlayer(this.b, {super.key});
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 2),
+        child: Panel(onTap: () => openPlayer(context, b.id), child: Row(children: [
+          const Icon(Icons.star_rounded, color: gold, size: 34), const SizedBox(width: 12),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Player of the match', style: st(13.5, c: Pal.of(context).mu)), Text(b.name, style: st(17.5, b: true)), if (b.did.isNotEmpty) Text(b.did, style: st(15))])),
+        ])),
+      );
+}
+
+Widget bowling(BuildContext c, List<Bowl> l) => Grid('Bowling', const [('O', 40), ('M', 28), ('R', 36), ('W', 30), ('Econ', 52)], strong: 3, [
+      for (final b in l) GridLine(b.on ? '${b.name} *' : b.name, [b.overs, '${b.maidens}', '${b.runs}', '${b.wickets}', b.economy], onTap: () => openPlayer(c, b.id)),
+    ]);
+
+/* ---------- scorecard ---------- */
+class Scorecard extends StatelessWidget {
+  final FullMatch m;
+  const Scorecard(this.m, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    final p = Pal.of(context);
+    Widget small(String k, String v) => Padding(padding: const EdgeInsets.fromLTRB(4, 10, 4, 0), child: Text.rich(TextSpan(text: '$k  ', style: st(15, b: true), children: [TextSpan(text: v, style: st(15, c: p.mu))])));
+    return PullList(id: 'card', children: [
+      for (final i in m.innings.reversed) ...[
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 10, 4, 10),
+          child: Row(children: [
+            Expanded(child: Text('${m.side(i.team).name}${i.superOver ? ', super over' : m.innings.length > 2 && !m.innings.any((x) => x.superOver) ? ', innings ${i.no}' : ''}', style: st(19, b: true))),
+            Text('${i.score} (${i.overs})', style: st(17, b: true)),
+          ]),
+        ),
+        Grid('Batter', const [('R', 34), ('B', 34), ('4s', 27), ('6s', 27), ('SR', 50)], [
+          for (final b in i.bat) GridLine(b.name, ['${b.runs}', '${b.balls}', '${b.fours}', '${b.sixes}', b.rate], sub: b.how, lit: b.on, onTap: () => openPlayer(context, b.id)),
+        ]),
+        small('Extras', '${i.extras}${i.extraText.isEmpty ? '' : ' (${i.extraText})'}'),
+        if (i.yet.isNotEmpty) small(i.closed.isEmpty ? 'Yet to bat' : 'Did not bat', i.yet.join(', ')),
+        const SizedBox(height: 12),
+        if (i.bowl.isNotEmpty) bowling(context, i.bowl),
+        if (i.falls.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Grid('Fall of wickets', const [('Score', 70), ('Over', 54)], [for (final f in i.falls) GridLine(f.name, [f.score, f.over], bold: false)]),
+        ],
+        const SizedBox(height: 14),
+      ],
+    ]);
+  }
+}
+
+/* ---------- overs ---------- */
+class OversView extends StatelessWidget {
+  final FullMatch m;
+  const OversView(this.m, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    final p = Pal.of(context);
+    final l = m.innings.where((i) => !i.superOver && i.byOver.isNotEmpty).toList();
+    final two = l.length > 2 ? l.sublist(l.length - 2) : l;
+    return PullList(id: 'overs', children: [
+      if (two.isNotEmpty)
+        Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Runs by over', style: st(17, b: true)),
+          const SizedBox(height: 8),
+          Wrap(spacing: 18, children: [for (var k = 0; k < two.length; k++) Row(mainAxisSize: MainAxisSize.min, children: [Container(width: 16, height: 4, color: lineColor(p, k, two.length)), const SizedBox(width: 7), Text('${m.side(two[k].team).name} ${two[k].score}', style: st(14.5))])]),
+          const SizedBox(height: 12),
+          Semantics(label: [for (final i in two) '${m.side(i.team).name} ${i.runs} after ${i.overs} overs'].join('. '), child: SizedBox(height: 210, width: double.infinity, child: CustomPaint(painter: Worm(two, p, MediaQuery.textScalerOf(context).scale(12.5))))),
+        ])),
+      for (final i in l.reversed) ...[
+        Head('${m.side(i.team).name}, over by over'),
+        for (final o in i.byOver.reversed) _over(p, i, o),
+      ],
+    ]);
+  }
+
+  Widget _over(Pal p, Innings i, OverLine o) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Panel(
+          padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            SizedBox(width: 62, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Over ${o.no}', style: st(14.5, b: true)), Text(count(o.runs, 'run'), style: st(13.5, c: p.mu))])),
+            const SizedBox(width: 6),
+            Expanded(child: Wrap(spacing: 5, runSpacing: 5, children: [for (final b in i.balls) if (b.over == o.no - 1) DotView(b.dot, size: 28)])),
+            const SizedBox(width: 8),
+            Text('${o.total}/${o.down}', style: st(16, b: true)),
+          ]),
+        ),
+      );
+}
+
+Color lineColor(Pal p, int k, int n) => k == n - 1 ? (p.dark ? gold : red) : (p.dark ? const Color(0xFF8FB5AA) : const Color(0xFF3F7568));
+
+class Worm extends CustomPainter {
+  final List<Innings> l;
+  final Pal p;
+  final double text;
+  Worm(this.l, this.p, this.text);
+  @override
+  void paint(Canvas canvas, Size s) {
+    var top = 10, overs = 1;
+    for (final i in l) {
+      top = math.max(top, math.max(i.runs, i.target));
+      overs = math.max(overs, math.max(i.limit, (i.legal / 6).ceil()));
+    }
+    final step = [10, 20, 50, 100, 200].firstWhere((x) => top / x <= 5, orElse: () => 200);
+    top = (top / step).ceil() * step;
+    void label(String t, Offset at, {bool right = false}) {
+      final tp = TextPainter(text: TextSpan(text: t, style: st(text, c: p.mu)), textDirection: TextDirection.ltr)..layout();
+      tp.paint(canvas, right ? at - Offset(tp.width, tp.height / 2) : at - Offset(tp.width / 2, 0));
+    }
+    const left = 34.0;
+    final w = s.width - left - 8, h = s.height - 26 - 8;
+    double x(num o) => left + w * o / overs;
+    double y(num r) => 8 + h - h * r / top;
+    for (var r = 0; r <= top; r += step) {
+      canvas.drawLine(Offset(left, y(r)), Offset(s.width, y(r)), Paint()..color = p.line);
+      label('$r', Offset(left - 7, y(r)), right: true);
+    }
+    final os = math.max(1, (overs / 5).ceil());
+    for (var o = 0; o <= overs; o += os) {
+      label('$o', Offset(x(o), s.height - 18));
+    }
+    for (var k = 0; k < l.length; k++) {
+      final i = l[k], c = lineColor(p, k, l.length);
+      final path = Path()..moveTo(x(0), y(0));
+      for (final o in i.byOver) {
+        path.lineTo(x(o.no), y(o.total));
+      }
+      final end = Offset(x(i.legal / 6), y(i.runs));
+      if (i.legal % 6 != 0) path.lineTo(end.dx, end.dy);
+      canvas.drawPath(path, Paint()..style = PaintingStyle.stroke..strokeWidth = 3..strokeJoin = StrokeJoin.round..strokeCap = StrokeCap.round..color = c);
+      var before = 0;
+      for (final o in i.byOver) {
+        if (o.wickets > 0) canvas.drawCircle(Offset(x(o.no), y(o.total)), 4.2, Paint()..color = c);
+        before = o.total;
+      }
+      if (before != i.runs || k == l.length - 1) canvas.drawCircle(end, 5.5, Paint()..color = c);
+    }
+  }
+  @override
+  bool shouldRepaint(Worm old) => old.l != l || old.p != p;
+}
+
+/* ---------- squads, details, table ---------- */
+class SquadsView extends StatelessWidget {
+  final FullMatch m;
+  const SquadsView(this.m, {super.key});
+  @override
+  Widget build(BuildContext context) => PullList(id: 'squads', children: [
+        for (var n = 0; n < 2; n++) ...[
+          Padding(padding: EdgeInsets.fromLTRB(4, n == 0 ? 6 : 20, 4, 10), child: Row(children: [Badge(m.side(n)), const SizedBox(width: 10), Expanded(child: Text(m.side(n).name, style: st(19, b: true)))])),
+          if (m.squads[n].isEmpty) const Panel(child: Text('The squad has not been announced.')) else people(context, m.squads[n], (q) => [if (q.captain) 'Captain', if (q.keeper) 'Wicketkeeper'].join(', ')),
+        ],
+      ]);
+}
+
+Widget people(BuildContext context, List<Person> l, String Function(Person) sub) {
+  final p = Pal.of(context);
+  return Panel(padding: EdgeInsets.zero, child: Column(children: [
+    for (final q in l)
+      InkWell(onTap: q.id > 0 ? () => openPlayer(context, q.id) : null, child: Container(
+        constraints: const BoxConstraints(minHeight: 50), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(border: identical(q, l.first) ? null : Border(top: BorderSide(color: p.line))),
+        child: Row(children: [Expanded(child: Text(q.name, style: st(16, b: true))), Text(sub(q), style: st(14, c: p.mu)), if (q.id > 0) Icon(Icons.chevron_right, size: 20, color: p.mu)]),
+      )),
+  ]));
+}
+
+List<Widget> facts(BuildContext context, FullMatch m) {
+  final l = <(String, String, VoidCallback?)>[
+    if (m.series != null) ('Series', m.series!.name, () => openSeries(context, m.series!.id)),
+    if (m.title.isNotEmpty) ('Match', m.title, null),
+    if (m.formatText.isNotEmpty) ('Format', m.formatText, null),
+    ('Starts', starts(m.start), null),
+    if (m.venue.isNotEmpty) ('Ground', m.venue, null),
+    if (m.toss.isNotEmpty) ('Toss', m.toss, null),
+    if (m.over && m.note.isNotEmpty) ('Result', m.note, null),
+  ];
+  return [factPanel(context, l), const SizedBox(height: 10), for (final t in [m.a, m.b]) if (t.id > 0) Padding(padding: const EdgeInsets.only(bottom: 10), child: Panel(onTap: () => openTeam(context, t.id), child: Row(children: [Badge(t), const SizedBox(width: 12), Expanded(child: Text(t.name, style: st(16.5, b: true))), Icon(Icons.chevron_right, color: Pal.of(context).mu)])))];
+}
+
+Widget factPanel(BuildContext context, List<(String, String, VoidCallback?)> l) {
+  final p = Pal.of(context);
+  return Panel(padding: EdgeInsets.zero, child: Column(children: [
+    for (final (k, f) in l.indexed)
+      InkWell(onTap: f.$3, child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12), decoration: BoxDecoration(border: k == 0 ? null : Border(top: BorderSide(color: p.line))),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [SizedBox(width: 92, child: Text(f.$1, style: st(15, c: p.mu))), Expanded(child: Text(f.$2, style: st(15.5, b: true))), if (f.$3 != null) Icon(Icons.chevron_right, size: 20, color: p.mu)]),
+      )),
+  ]));
+}
+
+class SeriesTable extends StatelessWidget {
+  final Match m;
+  const SeriesTable(this.m, {super.key});
+  @override
+  Widget build(BuildContext context) => Load<SeriesData>(
+        get: () => app.series(m.series!.id),
+        show: (c, d, _) => PullList(id: 'table', children: [
+          Padding(padding: const EdgeInsets.fromLTRB(4, 6, 0, 10), child: Text(d.series.name, style: st(19, b: true))),
+          if (d.table.isEmpty) const Note('This series has no points table.') else ...tableView(c, d.table, mark: {m.a.id, m.b.id}),
+          Center(child: Pill('Open the series', line: true, onTap: () => openSeries(c, d.series.id))),
+        ]),
+      );
+}

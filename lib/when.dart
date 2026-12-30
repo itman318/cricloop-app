@@ -1,0 +1,33 @@
+import 'app.dart';
+
+const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+String clockTime(DateTime t) => '${t.hour % 12 == 0 ? 12 : t.hour % 12}:${t.minute.toString().padLeft(2, '0')} ${t.hour < 12 ? 'AM' : 'PM'}';
+
+String day(DateTime t) {
+  final n = clock().toLocal();
+  final d = DateTime.utc(t.year, t.month, t.day).difference(DateTime.utc(n.year, n.month, n.day)).inDays;
+  if (d == 0) return 'Today';
+  if (d == 1) return 'Tomorrow';
+  if (d == -1) return 'Yesterday';
+  return '${_days[t.weekday - 1]}, ${t.day} ${_months[t.month - 1]}${t.year == n.year ? '' : ' ${t.year}'}';
+}
+
+String starts(DateTime? t) => t == null ? 'Time to be confirmed' : '${day(t)}, ${clockTime(t)}';
+
+String ago(DateTime? t) {
+  if (t == null) return '';
+  final d = clock().difference(t);
+  if (d.inSeconds < 90) return 'just now';
+  if (d.inMinutes < 60) return '${d.inMinutes} min ago';
+  if (d.inHours < 24) return d.inHours == 1 ? '1 hour ago' : '${d.inHours} hours ago';
+  return day(t);
+}
+
+String longDate(String ymd) {
+  final t = DateTime.tryParse(ymd);
+  return t == null ? '' : '${t.day} ${_months[t.month - 1]} ${t.year}';
+}
+
+String count(int n, String one, [String? more]) => '$n ${n == 1 ? one : more ?? '${one}s'}';

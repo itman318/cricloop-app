@@ -1,0 +1,98 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:cricloop/app.dart';
+import 'package:cricloop/main.dart';
+import 'package:cricloop/models.dart';
+import 'package:cricloop/screens/browse.dart';
+import 'package:cricloop/screens/match.dart';
+import 'package:cricloop/screens/more.dart';
+import 'package:cricloop/screens/series.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Every screen is drawn at a phone's size with real answers of the site, checked for overflow and saved as a picture.
+String read(String n) => File('test/data/$n.json').readAsStringSync();
+
+http.Client site({bool down = false}) => MockClient((r) async {
+      if (down) throw const SocketException('down');
+      final p = r.url.path.replaceFirst(RegExp('^/'), '');
+      final show = r.url.queryParameters['show'];
+      final n = switch (p) {
+        'json/home' => 'home', 'json/matches' => 'matches-$show', 'json/series' => 'series', 'json/series/2' || 'json/series/1' => 'series-2', 'json/series/9' => 'series-cup', 'json/news' => 'news', 'json/news/1' => 'story',
+        'json/team/1' => 'team', 'json/player/1' => 'player', 'json/search' => 'search', 'json/following' => 'following', 'json/page/about' => 'page',
+        _ => p.startsWith('data/') ? p.substring(5).replaceAll('.app.json', '') : 'none',
+      };
+      final f = File('test/data/$n.json');
+      return f.existsSync() ? http.Response.bytes(f.readAsBytesSync(), 200) : http.Response('{"ok":false}', 404);
+    });
+
+void main() {
+  setUpAll(() async {
+    Future<ByteData> f(String p) async => ByteData.sublistView(await File(p).readAsBytes());
+    await (FontLoader('DM Sans')..addFont(f('assets/fonts/DMSans-400.ttf'))..addFont(f('assets/fonts/DMSans-700.ttf'))).load();
+    await (FontLoader('Anton')..addFont(f('assets/fonts/Anton.ttf'))).load();
+    final icons = File('${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+    if (icons.existsSync()) await (FontLoader('MaterialIcons')..addFont(f(icons.path))).load();
+  });
+  final made = DateTime.parse(obj(jsonDecode(read('made')))['at'] as String);
+  setUp(() => clock = () => made);
+
+  Future<void> shot(WidgetTester t, String name, Widget home, {Size size = const Size(390, 844), bool dark = false, double text = 1, bool down = false, bool set = true, Map<String, String> follows = const {}, Future<void> Function(WidgetTester)? act}) async {
+    SharedPreferences.setMockInitialValues({if (set) 'site': 'https://x.test', 'theme': dark ? 2 : 1, 'follows': jsonEncode(follows)});
+    t.view..physicalSize = size * 2..devicePixelRatio = 2..padding = const FakeViewPadding(top: 60, bottom: 40)..viewPadding = const FakeViewPadding(top: 60, bottom: 40);
+    t.platformDispatcher.textScaleFactorTestValue = text;
+    addTearDown(t.view.reset);
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    app = AppState(await SharedPreferences.getInstance(), client: site(down: down));
+    await t.pumpWidget(CricLoop(home: home));
+    Future<void> settle() async { for (var i = 0; i < 10; i++) await t.pump(const Duration(milliseconds: 60)); }
+    await settle();
+    if (act != null) { await act(t); await settle(); }
+    expect(t.takeException(), isNull);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('shots/$name.png'));
+    await t.pumpWidget(const SizedBox());
+  }
+
+  Future<void> tab(WidgetTester t, String s) async { await t.tap(find.widgetWithText(Tab, s)); await t.pump(const Duration(milliseconds: 400)); await t.pump(const Duration(milliseconds: 400)); }
+
+  testWidgets('home', (t) => shot(t, '01-home', const Shell()));
+  testWidgets('home below', (t) => shot(t, '02-home-below', const Shell(), act: (t) => t.drag(find.byType(ListView).first, const Offset(0, -620))));
+  testWidgets('home dark, following', (t) => shot(t, '03-home-dark', const Shell(), dark: true, follows: {'team:1': 'Pakistan'}));
+  testWidgets('matches', (t) => shot(t, '04-matches', const Shell(start: 1)));
+  testWidgets('results', (t) => shot(t, '05-results', const Shell(start: 1), act: (t) => tab(t, 'Results')));
+  testWidgets('live match', (t) => shot(t, '06-live', const MatchScreen('live')));
+  testWidgets('live match, scrolled', (t) => shot(t, '07-live-scrolled', const MatchScreen('live'), act: (t) => t.drag(find.byType(NestedScrollView), const Offset(0, -700))));
+  testWidgets('wickets only', (t) => shot(t, '08-wickets', const MatchScreen('live'), act: (t) async { await t.drag(find.byType(NestedScrollView), const Offset(0, -420)); await t.pump(); await t.tap(find.text('Wickets')); }));
+  testWidgets('scorecard', (t) => shot(t, '09-scorecard', const MatchScreen('live'), act: (t) => tab(t, 'Scorecard')));
+  testWidgets('overs', (t) => shot(t, '10-overs', const MatchScreen('live'), act: (t) => tab(t, 'Overs')));
+  testWidgets('squads dark', (t) => shot(t, '11-squads-dark', const MatchScreen('live'), dark: true, act: (t) async { await t.ensureVisible(find.widgetWithText(Tab, 'Squads')); await t.pump(); await tab(t, 'Squads'); }));
+  testWidgets('finished match', (t) => shot(t, '12-finished', const MatchScreen('done')));
+  testWidgets('test match dark', (t) => shot(t, '13-test-dark', const MatchScreen('test'), dark: true, act: (t) => tab(t, 'Scorecard')));
+  testWidgets('match to come', (t) => shot(t, '14-upcoming', const MatchScreen('next')));
+  testWidgets('series list', (t) => shot(t, '15-series-list', const Shell(start: 3)));
+  testWidgets('series table', (t) => shot(t, '16-series-table', const SeriesScreen(2), act: (t) => tab(t, 'Table')));
+  testWidgets('series stats', (t) => shot(t, '17-series-stats', const SeriesScreen(2), act: (t) => tab(t, 'Stats')));
+  testWidgets('knockout', (t) => shot(t, '18-knockout', const SeriesScreen(9), act: (t) => tab(t, 'Knockout')));
+  testWidgets('team', (t) => shot(t, '19-team', const TeamScreen(1)));
+  testWidgets('player', (t) => shot(t, '20-player', const PlayerScreen(1)));
+  testWidgets('story', (t) => shot(t, '21-story', const StoryScreen(1)));
+  testWidgets('search', (t) => shot(t, '22-search', const SearchScreen(), act: (t) async { await t.enterText(find.byType(TextField), 'pak'); await t.pump(const Duration(milliseconds: 500)); }));
+  testWidgets('following', (t) => shot(t, '23-following', const FollowingScreen(), follows: {'team:1': 'Pakistan', 'series:2': 'Pakistan Super League'}));
+  testWidgets('following nothing', (t) => shot(t, '24-following-none', const FollowingScreen()));
+  testWidgets('score', (t) => shot(t, '25-score', const Shell(start: 2)));
+  testWidgets('more', (t) => shot(t, '26-more', const Shell(start: 4)));
+  testWidgets('address', (t) => shot(t, '27-address', const Start(), set: false, act: (t) async { await t.enterText(find.byType(TextField), 'hello'); await t.tap(find.text('Open CricLoop')); }));
+  testWidgets('no connection', (t) => shot(t, '28-offline', const Shell(), down: true));
+  testWidgets('small phone, large text: home', (t) => shot(t, '30-small-home', const Shell(), size: const Size(320, 640), text: 1.35));
+  testWidgets('small phone, large text: match', (t) => shot(t, '31-small-match', const MatchScreen('live'), size: const Size(320, 640), text: 1.35));
+  testWidgets('small phone, large text: scorecard', (t) => shot(t, '32-small-card', const MatchScreen('live'), size: const Size(320, 640), text: 1.35, act: (t) async { await t.ensureVisible(find.widgetWithText(Tab, 'Scorecard')); await t.pump(); await tab(t, 'Scorecard'); await t.drag(find.byType(NestedScrollView), const Offset(0, -330)); }));
+  testWidgets('more screens fit a small phone', (t) async {
+    for (final (n, w) in <(String, Widget)>[('table', const SeriesScreen(2)), ('team', const TeamScreen(1)), ('player', const PlayerScreen(1)), ('more', const Shell(start: 4)), ('score', const Shell(start: 2)), ('finished', const MatchScreen('done')), ('next', const MatchScreen('next')), ('address', const SiteScreen()), ('news', const NewsScreen())]) {
+      await shot(t, '33-small-$n', w, size: const Size(320, 640), text: 1.35);
+    }
+  });
+}
