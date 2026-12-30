@@ -111,7 +111,7 @@ void main() {
   });
 
   testWidgets('a match shared only by its link can be followed', (t) async {
-    final asked = await open(t, const MatchScreen('ks8nu9'), (u) => u.path == '/data/ks8nu9.app.json' ? answer(read('live')) : null);
+    final asked = await open(t, const MatchScreen('ks8nu9'), (u) => u.path == '/data/ks8nu9.app.json' ? answer(read('live')) : u.path == '/json/following' ? answer({'ok': true, 'matches': <Object>[]}) : null);
     await t.tap(find.byTooltip('Follow'));
     await wait(t, 3);
     navigator.currentState!.pushNamed('/following');
@@ -120,8 +120,6 @@ void main() {
     expect(q['match'], '14');
     expect(q['code'], 'ks8nu9');
     final name = find.text(FullMatch(live()).name).last;
-    await t.ensureVisible(name);
-    await t.pump();
     asked.clear();
     await t.tap(name);
     await wait(t, 1);
