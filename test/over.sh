@@ -6,6 +6,7 @@ size() { adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1; }
 at() { local s; s=$(size); adb shell input tap $(( ${s%x*} * $1 / 100 )) $(( ${s#*x} * $2 / 100 )); }
 version() { adb shell dumpsys package com.cricloop.app | grep -oE "versionName=[0-9.]+"; }
 adb install old/*.apk; ok $? "the old build installs, $(version)"
+adb shell pm grant com.cricloop.app android.permission.POST_NOTIFICATIONS
 adb logcat -c; adb shell am start -W -n com.cricloop.app/.MainActivity; sleep 8
 at 50 61; sleep 3; adb shell input text "http://10.0.2.2:8088"; sleep 1; adb shell input keyevent 66; sleep 8
 grep -q "^/json/home" site.log; ok $? "the old build is set up"
