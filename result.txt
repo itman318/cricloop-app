@@ -1,0 +1,14 @@
+PASS the real app installs
+PASS the demo installs beside it
+PASS opens on the home screen, without an address and without the internet
+PASS a live match opens
+PASS results are there
+PASS scoring says that it needs the website
+PASS a series has its table
+PASS following has a team
+PASS search finds a team
+PASS a player opens
+package:com.cricloop.app.demo
+package:com.cricloop.app
+PASS no crash
+PASS no errors from the app
