@@ -38,5 +38,7 @@ adb shell input keyevent 3; adb shell am kill com.cricloop.app
 got=1; for i in $(seq 1 30); do adb shell dumpsys notification --noredact | grep -q "Starts at " && { got=0; break; }; sleep 12; done; ok $got "the reminder comes with the app closed"
 adb shell cmd statusbar expand-notifications; sleep 3; shot 9b-reminder; python3 test/find.py tap "Starts at "; sleep 8; shot 9c-opened; front; ok $? "tapping it opens the app"
 adb logcat -d > phone/log.txt; ! grep -A3 "FATAL EXCEPTION" phone/log.txt | grep -q com.cricloop; ok $? "no crash"
+! grep -E "ANR in com.cricloop|Fatal signal|Process com.cricloop.app .* has died" phone/log.txt | grep -v "am kill"; ok $? "the app is not stopped by the phone"
+grep -E "ActivityManager|ActivityTaskManager|cricloop|DEBUG  |libc  |lowmemorykiller|lmkd|chromium|WindowManager" phone/log.txt | cut -c1-400 | head -3000 > phone/log-app.txt; adb logcat -b events -d | grep -E "am_(anr|kill|proc_died|crash|proc_start)" | tail -60 > phone/log-events.txt
 ! grep -E "E/flutter|E flutter" phone/log.txt; ok $? "no errors from the app"
 tail -300 phone/log.txt > phone/log-end.txt; rm phone/log.txt; cp site.log phone/ 2>/dev/null; kill $S; exit $bad
