@@ -1,0 +1,1117 @@
+12-30 16:39:26.576   526   815 W system_server: Long monitor contention with owner binder:526_17 (2483) at android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, java.lang.String, int, boolean, int, java.lang.String, java.lang.String)(ActivityManagerService.java:131
+12-30 16:39:26.594   526   561 W system_server: Long monitor contention with owner binder:526_17 (2483) at android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, java.lang.String, int, boolean, int, java.lang.String, java.lang.String)(ActivityManagerService.java:131
+12-30 16:39:26.711   526   912 W ActivityTaskManager: callingPackage for (uid=2000, pid=3028) has no WPC
+12-30 16:39:26.729   526   554 I ActivityManager: Start proc 3045:com.android.chrome/u0a150 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-30 16:39:26.816   526   912 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.cricloop.app/.MainActivity} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-30 16:39:26.820   526   554 W ActivityManager: Slow operation: 111ms so far, now at startProcess: done updating pids map
+12-30 16:39:26.821   834   868 V WindowManagerShell: Transition requested: android.os.BinderProxy@76e7aed TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.cricloop.app/.MainActivity } baseActivity=ComponentInfo{com.cricloop.app/com.cricloop.app.MainActivity} topActivity=ComponentInfo{com.cricloop.app
+12-30 16:39:26.915   526  2109 D CoreBackPreview: Window{a73b6f4 u0 Splash Screen com.cricloop.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@dc3c13e, mPriority=0, mIsAnimationCallback=false}
+12-30 16:39:27.071   526   554 W ActivityManager: Slow operation: 181ms so far, now at startProcess: returned from zygote!
+12-30 16:39:27.147  3064  3064 I om.cricloop.app: Using CollectorTypeCC GC.
+12-30 16:39:27.150  3064  3064 W om.cricloop.app: Unexpected CPU variant for x86: x86_64.
+12-30 16:39:27.150  3064  3064 W om.cricloop.app: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-30 16:39:27.156  3064  3064 E om.cricloop.app: Not starting debugger since process cannot load the jdwp agent.
+12-30 16:39:27.187   526   543 V WindowManager: Sent Transition #7 createdAt=12-30 16:39:26.722 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.cricloop.app/.MainActivity } baseActivity=ComponentInfo{com.cricloop.app/com.cricloop.app.MainActivity} topActivity=ComponentInfo{com.cricloop.a
+12-30 16:39:27.188   834   868 V WindowManagerShell: onTransitionReady android.os.BinderProxy@76e7aed: {id=7 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@f6a71a6} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x80d360b sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@b5727e7} m=TO_BACK f=SHOW
+12-30 16:39:27.188   834   868 V WindowManagerShell: Playing animation for (#7)android.os.BinderProxy@76e7aed@0
+12-30 16:39:27.188   834   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@3bd6c1c
+12-30 16:39:27.189   834   868 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@83fc025
+12-30 16:39:27.190   834   868 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@14e45fa
+12-30 16:39:27.191   834   868 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@10227ab
+12-30 16:39:27.194   834   868 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@f432e08
+12-30 16:39:27.195   834   868 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@9d139a1
+12-30 16:39:27.195   834   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@12ac7c6
+12-30 16:39:27.195   526   543 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-30 16:39:27.195   834   868 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=7 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@f6a71a6} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x80d360b sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@b5727
+12-30 16:39:27.195   526   543 V WindowManager:     info={id=7 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{ab14603 Task{8820293 #8 type=standard I=com.cricloop.app/.MainActivity}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x779b0bd sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{d75ba0a Task{124cb4a #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(
+12-30 16:39:27.195   834   868 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransi
+12-30 16:39:27.197   834   868 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE 
+12-30 16:39:27.249   526   554 W ActivityManager: Slow operation: 413ms so far, now at startProcess: done updating battery stats
+12-30 16:39:27.249   526   554 W ActivityManager: Slow operation: 413ms so far, now at startProcess: building log message
+12-30 16:39:27.249   526   554 I ActivityManager: Start proc 3064:com.cricloop.app/u0a192 for next-top-activity {com.cricloop.app/com.cricloop.app.MainActivity}
+12-30 16:39:27.249   526   554 W ActivityManager: Slow operation: 414ms so far, now at startProcess: starting to update pids map
+12-30 16:39:27.250   526   554 W ActivityManager: Slow operation: 414ms so far, now at startProcess: done updating pids map
+12-30 16:39:27.283   526  2483 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10134. pid: 2878
+12-30 16:39:27.308   834   868 V WindowManagerShell:  Delegate animation for #7 to null
+12-30 16:39:27.309   834   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@1399387
+12-30 16:39:27.349   526  2608 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10140. pid: 2455
+12-30 16:39:27.383   834   868 V WindowManagerShell: start default transition animation, info = {id=7 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@f6a71a6} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x80d360b sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@b5727e7} m=TO_BACK f=SHOW_WALLPA
+12-30 16:39:27.384   834   868 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@1be0018 animAttr=0x13 type=OPEN isEntrance=false
+12-30 16:39:27.384   834   868 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@69f05c4 animAttr=0x12 type=OPEN isEntrance=true
+12-30 16:39:27.411  3064  3064 D nativeloader: Configuring clns-6 for other apk /data/app/~~zePx5aD9v8Y2_BDCByeLSQ==/com.cricloop.app-vEx3u2GoJQm3qhVXuAEMEA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~zePx5aD9v8Y2_BDCByeLSQ==/com.cricloop.app-vEx3u2GoJQm3qhVXuAEMEA==/lib/x86_64:/data/app/~~zePx5aD9v8Y2_BDCByeLSQ==/com.cricloop.app-vEx3u2GoJQm3qhVXuAEMEA==/base.apk!
+12-30 16:39:27.455  3064  3064 V GraphicsEnvironment: ANGLE GameManagerService for com.cricloop.app: false
+12-30 16:39:27.455  3064  3064 V GraphicsEnvironment: com.cricloop.app is not listed in per-application setting
+12-30 16:39:27.491   834   868 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@1399387
+12-30 16:39:27.571   834   868 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#7)android.os.BinderProxy@76e7aed@0
+12-30 16:39:27.576   834   868 V WindowManagerShell: Track 0 became idle
+12-30 16:39:27.576   834   868 V WindowManagerShell: All active transition animations finished
+12-30 16:39:27.609   526  2613 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 3064
+12-30 16:39:27.642   526  2615 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10150. pid: 3045
+12-30 16:39:27.815   526   543 V WindowManager: Finish Transition #7: created at 12-30 16:39:26.722 collect-started=0.018ms request-sent=94.014ms started=98.599ms ready=460.431ms sent=464.347ms finished=850.742ms
+12-30 16:39:27.833   526   554 W ActivityManager: Slow operation: 109ms so far, now at startProcess: returned from zygote!
+12-30 16:39:27.885   526   554 W ActivityManager: Slow operation: 161ms so far, now at startProcess: done updating battery stats
+12-30 16:39:27.885   526   554 W ActivityManager: Slow operation: 161ms so far, now at startProcess: building log message
+12-30 16:39:27.885   526   554 I ActivityManager: Start proc 3172:com.android.imsserviceentitlement/u0a117 for broadcast {com.android.imsserviceentitlement/com.android.imsserviceentitlement.ImsEntitlementReceiver}
+12-30 16:39:27.885   526   554 W ActivityManager: Slow operation: 161ms so far, now at startProcess: starting to update pids map
+12-30 16:39:27.891   526   554 W ActivityManager: Slow operation: 167ms so far, now at startProcess: done updating pids map
+12-30 16:39:27.995   526   554 W ActivityManager: Slow operation: 113ms so far, now at startProcess: returned from zygote!
+12-30 16:39:28.069  3064  3064 W om.cricloop.app: type=1400 audit(0.0:15): avc:  denied  { read } for  name="max_map_count" dev="proc" ino=54950 scontext=u:r:untrusted_app:s0:c192,c256,c512,c768 tcontext=u:object_r:proc_max_map_count:s0 tclass=file permissive=0 app=com.cricloop.app
+12-30 16:39:28.109   526   554 W ActivityManager: Slow operation: 264ms so far, now at startProcess: done updating battery stats
+12-30 16:39:28.110   526   554 W ActivityManager: Slow operation: 265ms so far, now at startProcess: building log message
+12-30 16:39:28.110   526   554 I ActivityManager: Start proc 3199:com.google.android.gms.unstable/u0a131 for service {com.google.android.gms/com.google.android.gms.droidguard.DroidGuardService}
+12-30 16:39:28.110   526   554 W ActivityManager: Slow operation: 265ms so far, now at startProcess: starting to update pids map
+12-30 16:39:28.110   526   554 W ActivityManager: Slow operation: 265ms so far, now at startProcess: done updating pids map
+12-30 16:39:28.583   526   554 I ActivityManager: Start proc 3268:com.google.android.apps.wallpaper/u0a160 for content provider {com.google.android.apps.wallpaper/com.google.android.apps.wallpaper.provider.RecentWallpapersProvider}
+12-30 16:39:28.918  1470  3034 I IntentFilterIntentOp: Verifying IntentFilter. verificationId:2 scheme:"https" hosts:"not-set.invalid" package:"com.cricloop.app". [CONTEXT service_id=244 ]
+12-30 16:39:29.270  1089  1132 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.cricloop.app/com.cricloop.app.MainActivity}
+12-30 16:39:29.433   526   540 W system_server: Long monitor contention with owner ActivityManager (553) at void com.android.server.am.BroadcastQueueModernImpl.checkPendingColdStartValidity()(BroadcastQueueModernImpl.java:551) waiters=7 in void com.android.server.am.ActivityManagerService.publishService(android.os.IBinder, android.content.Intent, android.os.IBinder) for 413ms
+12-30 16:39:29.491   526   925 D CoreBackPreview: Window{ce11f4a u0 com.cricloop.app/com.cricloop.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a08f177, mPriority=0, mIsAnimationCallback=false}
+12-30 16:39:29.542   526   802 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.cricloop.app, mAppProcessToken='null'}
+12-30 16:39:29.552   526   546 W ActivityTaskManager: Launch timeout has expired, giving up wake lock!
+12-30 16:39:29.692   526   952 W system_server: Long monitor contention with owner ActivityManager (553) at void com.android.server.am.BroadcastQueueModernImpl.checkPendingColdStartValidity()(BroadcastQueueModernImpl.java:551) waiters=14 in boolean com.android.server.am.ActivityManagerService.unbindService(android.app.IServiceConnection) for 409ms
+12-30 16:39:29.887  1045  1045 D CarrierSvcBindHelper: onPackageAdded: com.cricloop.app
+12-30 16:39:29.890   526  1414 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10117. pid: 3172
+12-30 16:39:29.892  1045  1351 D ImsResolver: maybeAddedImsService, packageName: com.cricloop.app
+12-30 16:39:29.905   526  1743 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10160. pid: 3268
+12-30 16:39:30.155   526   952 W system_server: Long monitor contention with owner ActivityManager (553) at void com.android.server.am.BroadcastQueueModernImpl.checkPendingColdStartValidity()(BroadcastQueueModernImpl.java:551) waiters=0 in android.content.Intent com.android.server.am.ActivityManagerService.registerReceiverWithFeature(android.app.IApplicationThread, java.lang.String, java.lang.Stri
+12-30 16:39:30.444   526   952 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.inputmethod.latin; callingUid: 10142; uidState: IMPB; uidBFSL: n/a; intent: Intent { cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService }; code:CURRENT_INPUT_METHOD; tempAllowListReason:<null>; ta
+12-30 16:39:30.816   526   821 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService
+12-30 16:39:30.842  3064  3217 E BLASTBufferQueue: [SurfaceView[com.cricloop.app/com.cricloop.app.MainActivity]#1](f:0,a:0) rejecting buffer:active_size=1080x2400, requested_size=1080x2400 buffer{size=1080x2337 transform=0}
+12-30 16:39:31.250  2903  2903 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-30 16:39:31.250  2903  2903 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys'
+12-30 16:39:31.250  2903  2903 F DEBUG   : Revision: '0'
+12-30 16:39:31.250  2903  2903 F DEBUG   : ABI: 'x86_64'
+12-30 16:39:31.250  2903  2903 F DEBUG   : Timestamp: 2026-12-30 16:39:26.609390673+0000
+12-30 16:39:31.250  2903  2903 F DEBUG   : Process uptime: 8s
+12-30 16:39:31.250  2903  2903 F DEBUG   : Cmdline: com.google.android.googlequicksearchbox:search
+12-30 16:39:31.250  2903  2903 F DEBUG   : pid: 1807, tid: 2385, name: BG Thread #2  >>> com.google.android.googlequicksearchbox:search <<<
+12-30 16:39:31.250  2903  2903 F DEBUG   : uid: 10132
+12-30 16:39:31.250  2903  2903 F DEBUG   : signal 4 (SIGILL), code 2 (ILL_ILLOPN), fault addr 0x000072bf83f99573
+12-30 16:39:31.250  2903  2903 F DEBUG   :     rax 0000000000000000  rbx 0000000000000003  rcx a9e17aa5b74581b2  rdx 0000000000000000
+12-30 16:39:31.250  2903  2903 F DEBUG   :     r8  ffffffffffffffff  r9  00007ffdb819b0a0  r10 00000000000044ae  r11 0000000000000217
+12-30 16:39:31.250  2903  2903 F DEBUG   :     r12 000072bf73d424aa  r13 000072bf7a0a9344  r14 000072c159661890  r15 0000000000000000
+12-30 16:39:31.250  2903  2903 F DEBUG   :     rdi 000072bf88a2af20  rsi 0000000000000000
+12-30 16:39:31.250  2903  2903 F DEBUG   :     rbp 000072bf7a0a9230  rsp 000072bf7a0a9080  rip 000072bf83f99573
+12-30 16:39:31.250  2903  2903 F DEBUG   : 34 total frames
+12-30 16:39:31.250  2903  2903 F DEBUG   : backtrace:
+12-30 16:39:31.250  2903  2903 F DEBUG   :       #00 pc 00000000028a2573  /data/app/~~b4G-rHv5oBMjHaBCF2idpQ==/com.google.android.trichromelibrary_567263637-vChcUgnStU1i0Xd9iduy5g==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-30 16:39:31.250  2903  2903 F DEBUG   :       #01 pc 00000000028a0377  /data/app/~~b4G-rHv5oBMjHaBCF2idpQ==/com.google.android.trichromelibrary_567263637-vChcUgnStU1i0Xd9iduy5g==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (Java_J_N_M81WqFvs+87) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-30 16:39:31.250  2903  2903 F DEBUG   :       #02 pc 0000000000391a4b  /apex/com.android.art/lib64/libart.so (art_quick_generic_jni_trampoline+219) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-30 16:39:31.250  2903  2903 F DEBUG   :       #03 pc 000000000036ec95  /apex/com.android.art/lib64/libart.so (nterp_helper+165) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-30 16:39:31.250  2903  2903 F DEBUG   :       #04 pc 00000000001824aa  /data/app/~~bJdHB0Dlj80n5VvZTrJ-cg==/com.google.android.webview-jQGTfrC86jMQowiQ628PbQ==/WebViewGoogle.apk (gP.d+210)
+12-30 16:39:31.250  2903  2903 F DEBUG   :       #05 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-30 16:39:31.250  2903  2903 F DEBUG   :       #06 pc 000000000018239e  /data/app/~~bJdHB0Dlj80n5VvZTrJ-cg==/com.google.android.webview-jQGTfrC86jMQowiQ628PbQ==/WebViewGoogle.apk (gP.b+38)
+12-30 16:39:31.250  2903  2903 F DEBUG   :       #07 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-30 16:39:31.250  2903  2903 F DEBUG   :       #08 pc 00000000000f05ee  /data/app/~~bJdHB0Dlj80n5VvZTrJ-cg==/com.google.android.webview-jQGTfrC86jMQowiQ628PbQ==/WebViewGoogle.apk (ta.<init>+18)
+12-30 16:39:31.250  2903  2903 F DEBUG   :       #09 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-30 16:39:31.250  2903  2903 F DEBUG   :       #10 pc 000000000026df8a  /data/app/~~bJdHB0Dlj80n5VvZTrJ-cg==/com.google.android.webview-jQGTfrC86jMQowiQ628PbQ==/WebViewGoogle.apk (com.android.webview.chromium.WebViewChromiumFactoryProvider.getCookieManager+26)
+12-30 16:39:31.250  2903  2903 F DEBUG   :       #11 pc 00000000007acc5a  /system/framework/x86_64/boot-framework.oat (android.webkit.CookieManager.getInstance+74) (BuildId: e4c2202f7e80276bcdbfa046249d896342205aa9)
+12-30 16:39:31.250  2903  2903 F DEBUG   :       #12 pc 000000000036ec95  /apex/com.android.art/lib64/libart.so (nterp_helper+165) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-30 16:39:31.250  2903  2903 F DEBUG   :       #13 pc 0000000000437b1a  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.web.webview.i.a.a.a.invokeSuspend+10)
+12-30 16:39:31.250  2903  2903 F DEBUG   :       #14 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-30 16:39:31.250  2903  2903 F DEBUG   :       #15 pc 00000000000da95e  /product/priv-app/Velvet/Velvet.apk (i.c.b.a.a.resumeWith+26)
+12-30 16:39:31.250  2903  2903 F DEBUG   :       #16 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-30 16:39:31.250  2903  2903 F DEBUG   :       #17 pc 0000000000147c9c  /product/priv-app/Velvet/Velvet.apk (kotlinx.coroutines.bk.run+216)
+12-30 16:39:31.250  2903  2903 F DEBUG   :       #18 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-30 16:39:31.250  2903  2903 F DEBUG   :       #19 pc 0000000000504188  /product/priv-app/Velvet/Velvet.apk (com.google.apps.tiktok.coroutines.f.run+4)
+12-30 16:39:31.250  2903  2903 F DEBUG   :       #20 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-30 16:39:31.250  2903  2903 F DEBUG   :       #21 pc 00000000003bcef0  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.i.ae.run+4)
+12-30 16:39:31.250  2903  2903 F DEBUG   :       #22 pc 00000000002f2a29  /system/framework/x86_64/boot.oat (java.util.concurrent.ThreadPoolExecutor.runWorker+857) (BuildId: c78b6b6270062f2e659e76e5f8dac6d757f47ca6)
+12-30 16:39:31.250  2903  2903 F DEBUG   :       #23 pc 00000000002ef4f4  /system/framework/x86_64/boot.oat (java.util.concurrent.ThreadPoolExecutor$Worker.run+68) (BuildId: c78b6b6270062f2e659e76e5f8dac6d757f47ca6)
+12-30 16:39:31.250  2903  2903 F DEBUG   :       #24 pc 000000000037084a  /apex/com.android.art/lib64/libart.so (nterp_helper+7258) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-30 16:39:31.250  2903  2903 F DEBUG   :       #25 pc 00000000003c058a  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.i.k.run+14)
+12-30 16:39:31.250  2903  2903 F DEBUG   :       #26 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-30 16:39:31.250  2903  2903 F DEBUG   :       #27 pc 00000000003c0a5e  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.i.p.run+46)
+12-30 16:39:31.251  2903  2903 F DEBUG   :       #28 pc 0000000000175324  /system/framework/x86_64/boot.oat (java.lang.Thread.run+84) (BuildId: c78b6b6270062f2e659e76e5f8dac6d757f47ca6)
+12-30 16:39:31.251  2903  2903 F DEBUG   :       #29 pc 00000000003784c4  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-30 16:39:31.251  2903  2903 F DEBUG   :       #30 pc 00000000003c535c  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+204) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-30 16:39:31.251  2903  2903 F DEBUG   :       #31 pc 0000000000853176  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallback(void*)+1510) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-30 16:39:31.251  2903  2903 F DEBUG   :       #32 pc 00000000000cd06a  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+58) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-30 16:39:31.251  2903  2903 F DEBUG   :       #33 pc 0000000000062d88  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+56) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-30 16:39:31.301   526  1414 W WindowManager: Failed looking up window session=Session{22ae8b4 1807:u0a10132} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:6034 com.android.server.wm.Session.setOnBackInvokedCallbackInfo:944 android.view.IWindowSession$Stub.onTransact:1145 
+12-30 16:39:31.301   526  1414 I WindowManager: setOnBackInvokedCallback(): No window state for package:com.google.android.googlequicksearchbox
+12-30 16:39:31.359   526   614 D ActivityManager: freezing 1325 com.android.cellbroadcastreceiver
+12-30 16:39:31.504   526   553 I ActivityManager: Killing 1807:com.google.android.googlequicksearchbox:search/u0a132 (adj 0): Can't deliver broadcast
+12-30 16:39:31.506   526   553 W ActivityManager: ProcessRecord{ac3cff8 1807:com.google.android.googlequicksearchbox:search/u0a132} is attached to a previous process
+12-30 16:39:31.506   526   553 W ActivityManager: Existing proc ProcessRecord{ac3cff8 1807:com.google.android.googlequicksearchbox:search/u0a132} was killed 2ms ago when adding ProcessRecord{f3e1074 0:com.google.android.googlequicksearchbox:search/u0a132}
+12-30 16:39:31.518   526  2357 I WindowManager: WIN DEATH: Window{a348c6a u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+12-30 16:39:31.526   526  2615 W ActivityManager: Scheduling restart of crashed service com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService in 1000ms for connection
+12-30 16:39:31.526   526  2615 W ActivityManager: Scheduling restart of crashed service com.google.android.googlequicksearchbox/com.google.android.apps.gsa.nowoverlayservice.DrawerOverlayService in 11000ms for connection
+12-30 16:39:31.526   526  2615 W ActivityManager: Scheduling restart of crashed service com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService in 21000ms for connection
+12-30 16:39:31.526   526  2615 W ActivityManager: Scheduling restart of crashed service com.google.android.googlequicksearchbox/com.google.android.apps.gsa.shared.util.keepalive.StandaloneKeepAlive$KeepAliveService in 31000ms for start-requested
+12-30 16:39:31.723   526   554 W ActivityManager: Slow operation: 217ms so far, now at startProcess: returned from zygote!
+12-30 16:39:31.832   526   614 D ActivityManager: freezing 2087 com.android.carrierdefaultapp
+12-30 16:39:31.857   526   554 W ActivityManager: Slow operation: 351ms so far, now at startProcess: done updating battery stats
+12-30 16:39:31.857   526   554 W ActivityManager: Slow operation: 351ms so far, now at startProcess: building log message
+12-30 16:39:31.857   526   554 I ActivityManager: Start proc 3429:com.google.android.googlequicksearchbox:search/u0a132 for broadcast {com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher}
+12-30 16:39:31.857   526   554 W ActivityManager: Slow operation: 352ms so far, now at startProcess: starting to update pids map
+12-30 16:39:31.858   526   554 W ActivityManager: Slow operation: 352ms so far, now at startProcess: done updating pids map
+12-30 16:39:31.966   526   912 I ImeTracker: com.cricloop.app:b06ccaa4: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-30 16:39:31.966   526   912 I ImeTracker: com.cricloop.app:b06ccaa4: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-30 16:39:32.010   526  2602 W InputManager-JNI: Input channel object 'a73b6f4 Splash Screen com.cricloop.app (client)' was disposed without first being removed with the input manager!
+12-30 16:39:32.011   526  1985 D CoreBackPreview: Window{a73b6f4 u0 Splash Screen com.cricloop.app EXITING}: Setting back callback null
+12-30 16:39:32.021  1562  1562 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.cricloop.app fieldId=0 fieldName=null extras=null}, false)
+12-30 16:39:32.086   526   543 I ActivityTaskManager: Displayed com.cricloop.app/.MainActivity for user 0: +5s240ms
+12-30 16:39:32.086   526   543 I ActivityTaskManager: Fully drawn com.cricloop.app/.MainActivity: +5s240ms
+12-30 16:39:32.187   526  2608 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10131. pid: 3199
+12-30 16:39:32.201   526  2120 W system_server: Long monitor contention with owner binder:526_7 (925) at android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, java.lang.String, int, boolean, int, java.lang.String, java.lang.String)(ActivityManagerService.java:13195
+12-30 16:39:32.286   526   614 D ActivityManager: freezing 1812 com.google.android.googlesdksetup
+12-30 16:39:32.539   835   835 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: com.cricloop.app, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-30 16:39:32.614   526   553 I ActivityManager: com.google.android.packageinstaller is exempt from freezer
+12-30 16:39:32.626   526   554 I ActivityManager: Start proc 3527:com.google.android.packageinstaller/u0a93 for broadcast {com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver}
+12-30 16:39:32.800   526  2109 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10119; uidState: BFGS; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<8fcf76 com.google.android
+12-30 16:39:33.024   526  2608 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10093. pid: 3527
+12-30 16:39:33.085   526  2120 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10132. pid: 3429
+12-30 16:39:33.120   526   553 D ActivityManager: sync unfroze 2087 com.android.carrierdefaultapp for 3
+12-30 16:39:33.194   526   543 I ActivityManager: Posting BOOT_COMPLETED user #0
+12-30 16:39:33.197   526   553 D SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.wm.ActivityTaskManagerService$Lifecycle
+12-30 16:39:33.199   526   553 V SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.wm.ActivityTaskManagerService$Lifecycle took to complete: 2ms
+12-30 16:39:33.199   526   553 D SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.am.ActivityManagerService$Lifecycle
+12-30 16:39:33.199   526   553 V SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.am.ActivityManagerService$Lifecycle took to complete: 0ms
+12-30 16:39:33.703   526   554 I ActivityManager: Start proc 3620:com.android.traceur/u0a116 for broadcast {com.android.traceur/com.android.traceur.Receiver}
+12-30 16:39:33.901   526   614 D ActivityManager: freezing 1563 com.google.android.ext.services
+12-30 16:39:33.953   526   614 D ActivityManager: freezing 2286 com.google.android.partnersetup
+12-30 16:39:34.235   526   597 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10116. pid: 3620
+12-30 16:39:34.250   526   554 I ActivityManager: Start proc 3692:com.google.android.onetimeinitializer/u0a126 for broadcast {com.google.android.onetimeinitializer/com.google.android.onetimeinitializer.OneTimeInitializerReceiver}
+12-30 16:39:34.257   526   614 D ActivityManager: freezing 1449 com.android.carrierconfig
+12-30 16:39:34.333   526   614 D ActivityManager: freezing 1817 com.google.android.youtube
+12-30 16:39:34.334   526   614 D ActivityManager: Reschedule freeze for process 1817 com.google.android.youtube (outstanding txns), timeout=2083
+12-30 16:39:34.393   526   554 I ActivityManager: Start proc 3725:com.google.android.settings.intelligence/u0a118 for broadcast {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.contextualcards.impl.JobBootBroadcastReceiver}
+12-30 16:39:34.416  1470  3393 W libc    : Access denied finding property "ro.hardware.chipname"
+12-30 16:39:34.454   526  2606 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10126. pid: 3692
+12-30 16:39:34.679   526  2613 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10118. pid: 3725
+12-30 16:39:34.828   526  2109 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.home.service.START pkg=com.google.android.gms } U=0: not found
+12-30 16:39:34.838   526   554 I ActivityManager: Start proc 3771:com.android.camera2/u0a145 for broadcast {com.android.camera2/com.android.camera.SetActivitiesCameraReceiver}
+12-30 16:39:34.838   526  2109 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@8df9da8
+12-30 16:39:34.939   526   577 E ActivityManager: Unable to freeze binder for 3725: -11
+12-30 16:39:35.001   526   577 I ActivityManager: Killing 3725:com.google.android.settings.intelligence/u0a118 (adj 0): change com.google.android.settings.intelligence
+12-30 16:39:35.044   526   544 W Looper  : Slow dispatch took 110ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=com.android.server.am.UidObserverController$$ExternalSyntheticLambda0@c38c7a8 m=0
+12-30 16:39:35.060  3064  3797 D ProfileInstaller: Installing profile for com.cricloop.app
+12-30 16:39:35.064   526   821 W system_server: Long monitor contention with owner PackageManager (577) at int com.android.server.am.ActivityManagerService$LocalService.broadcastIntent(android.content.Intent, android.content.IIntentReceiver, java.lang.String[], boolean, int, int[], java.util.function.BiFunction, android.os.Bundle)(ActivityManagerService.java:18097) waiters=2 in android.app.Content
+12-30 16:39:35.064   526  2615 W system_server: Long monitor contention with owner PackageManager (577) at int com.android.server.am.ActivityManagerService$LocalService.broadcastIntent(android.content.Intent, android.content.IIntentReceiver, java.lang.String[], boolean, int, int[], java.util.function.BiFunction, android.os.Bundle)(ActivityManagerService.java:18097) waiters=4 in void com.android.se
+12-30 16:39:35.071   526  2483 V ActivityManager: Got obituary of 3725:com.google.android.settings.intelligence
+12-30 16:39:35.119   526   536 W JavaBinder: BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.server.am.ActivityManagerService$14
+12-30 16:39:35.122   526   536 W JavaBinder: BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.server.am.ActivityManagerService$14
+12-30 16:39:35.159   526  2120 W ActivityManager: finishReceiver: no app for android.os.BinderProxy@3fba5ee
+12-30 16:39:35.162   526   554 I ActivityManager: Start proc 3804:com.google.android.rkpdapp/u0a186 for service {com.google.android.rkpdapp/com.android.rkpdapp.service.RemoteProvisioningService}
+12-30 16:39:35.245   526   554 W ActivityManager: Slow operation: 78ms so far, now at startProcess: returned from zygote!
+12-30 16:39:35.246   526   554 W ActivityManager: Slow operation: 78ms so far, now at startProcess: done updating battery stats
+12-30 16:39:35.246   526   554 W ActivityManager: Slow operation: 78ms so far, now at startProcess: building log message
+12-30 16:39:35.246   526   554 I ActivityManager: Start proc 3806:com.android.dynsystem/1000 for broadcast {com.android.dynsystem/com.android.dynsystem.BootCompletedReceiver}
+12-30 16:39:35.246   526   554 W ActivityManager: Slow operation: 78ms so far, now at startProcess: starting to update pids map
+12-30 16:39:35.246   526   554 W ActivityManager: Slow operation: 78ms so far, now at startProcess: done updating pids map
+12-30 16:39:35.281   526   540 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10145. pid: 3771
+12-30 16:39:35.411   526   554 I ActivityManager: Start proc 3854:com.android.intentresolver/u0a92 for broadcast {com.android.intentresolver/com.android.intentresolver.ChooserActivityReEnabler}
+12-30 16:39:35.515   526   554 I ActivityManager: Start proc 3875:com.android.nfc/1027 for broadcast {com.android.nfc/com.android.nfc.NfcBootCompletedReceiver}
+12-30 16:39:35.516  1657  1657 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.cricloop.app], userId:[0], reason:[package is added.].
+12-30 16:39:35.619   526  2608 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 1000. pid: 3806
+12-30 16:39:35.631   526   554 I ActivityManager: Start proc 3899:com.android.dynsystem:dynsystem/1000 for service {com.android.dynsystem/com.android.dynsystem.DynamicSystemInstallationService}
+12-30 16:39:35.655   526   540 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 1027. pid: 3875
+12-30 16:39:35.675   526   577 I ActivityManager: Killing 3875:com.android.nfc/1027 (adj 0): change com.android.nfc
+12-30 16:39:35.684   526   540 V ActivityManager: Got obituary of 3875:com.android.nfc
+12-30 16:39:35.685   526   553 I ActivityManager: com.android.shell is exempt from freezer
+12-30 16:39:35.691   526   554 I ActivityManager: Start proc 3909:com.android.shell/2000 for broadcast {com.android.shell/com.android.shell.HeapDumpReceiver}
+12-30 16:39:35.714   526   540 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10092. pid: 3854
+12-30 16:39:35.718   526   577 I ActivityManager: Killing 3854:com.android.intentresolver/u0a92 (adj 905): change com.android.intentresolver
+12-30 16:39:35.723   526  2120 V ActivityManager: Got obituary of 3854:com.android.intentresolver
+12-30 16:39:35.985   526  2613 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 1000. pid: 3899
+12-30 16:39:36.066   526  2133 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 2000. pid: 3909
+12-30 16:39:36.093   526   554 I ActivityManager: Start proc 3936:com.google.android.configupdater/u0a129 for broadcast {com.google.android.configupdater/com.google.android.configupdater.MainReceiver}
+12-30 16:39:36.100   526  2570 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10186. pid: 3804
+12-30 16:39:36.421   526   614 D ActivityManager: freezing 1817 com.google.android.youtube
+12-30 16:39:36.468   526  2109 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10129. pid: 3936
+12-30 16:39:36.478   526   577 E ActivityManager: Unable to freeze binder for 2455: -11
+12-30 16:39:36.478   526   577 I ActivityManager: Killing 2455:com.google.android.gm/u0a140 (adj 0): change com.google.android.gm
+12-30 16:39:36.479   526   577 W ActivityManager: Scheduling restart of crashed service com.google.android.gm/com.android.email.job.MigrateDaJob$MigrateDaJobService in 1000ms for connection
+12-30 16:39:36.479   526   577 W ActivityManager: Scheduling restart of crashed service com.google.android.gm/com.android.email.job.BootCompletedJob$BootCompletedJobService in 11000ms for connection
+12-30 16:39:36.519   526  2570 V ActivityManager: Got obituary of 2455:com.google.android.gm
+12-30 16:39:36.612   526   553 D ActivityManager: sync unfroze 2286 com.google.android.partnersetup for 3
+12-30 16:39:36.650   526   614 D ActivityManager: freezing 1968 com.android.printspooler
+12-30 16:39:36.693   526   554 I ActivityManager: Start proc 4049:com.google.android.projection.gearhead:shared/u0a123 for broadcast {com.google.android.projection.gearhead/com.google.android.apps.auto.components.app.fzero.FzeroReceiver}
+12-30 16:39:36.985   526   553 D ActivityManager: sync unfroze 1817 com.google.android.youtube for 3
+12-30 16:39:37.008   526  1414 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10123. pid: 4049
+12-30 16:39:37.066   526   554 I ActivityManager: Start proc 4092:com.google.android.settings.intelligence/u0a118 for broadcast {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.batterywidget.impl.BatteryWidgetBootBroadcastReceiver}
+12-30 16:39:37.348   526   554 I ActivityManager: Start proc 4126:com.google.android.gm/u0a140 for broadcast {com.google.android.gm/androidx.work.impl.background.systemalarm.RescheduleReceiver}
+12-30 16:39:37.478  3199  3316 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-30 16:39:37.484  3199  3316 W libc    : Access denied finding property "service.adb.tls.port"
+12-30 16:39:37.601   526  1414 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10118. pid: 4092
+12-30 16:39:37.867   526   614 D ActivityManager: freezing 3045 com.android.chrome
+12-30 16:39:37.918   526  1414 D ActivityManager: sync unfroze 3045 com.android.chrome for 5
+12-30 16:39:37.993   526  2135 W system_server: Long monitor contention with owner binder:526_10 (2109) at void com.android.server.am.ActivityManagerService.finishAttachApplicationInner(long, int, int)(ActivityManagerService.java:4940) waiters=2 in void com.android.server.am.ContentProviderHelper.removeContentProvider(android.os.IBinder, boolean) for 239ms
+12-30 16:39:38.328   526   553 I ActivityManager: reportOnUserCompletedEvent(0): stored=10, eligible=111
+12-30 16:39:38.341   526  4212 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.wm.ActivityTaskManagerService$Lifecycle
+12-30 16:39:38.341   526  4212 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.wm.ActivityTaskManagerService$Lifecycle took to complete: 0ms
+12-30 16:39:38.341   526  4212 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.am.ActivityManagerService$Lifecycle
+12-30 16:39:38.341   526  4212 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.am.ActivityManagerService$Lifecycle took to complete: 0ms
+12-30 16:39:38.701  1046  1082 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-30 16:39:38.710  1046  1082 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-30 16:39:38.715  1046  1082 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-30 16:39:38.724  1046  1082 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-30 16:39:38.739  1046  1082 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-30 16:39:38.798  3199  3508 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-30 16:39:38.798  3199  3508 W libc    : Access denied finding property "service.adb.tls.port"
+12-30 16:39:39.003  1046  1082 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-30 16:39:39.058   526  2606 W system_server: Long monitor contention with owner binder:526_A (1743) at int com.android.server.am.ActivityManagerService.bindServiceInstance(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, long, java.lang.String, boolean, int, java.lang.String, android.app.IApplicationThread, java.lang.S
+12-30 16:39:39.059   526  2570 W system_server: Long monitor contention with owner binder:526_A (1743) at int com.android.server.am.ActivityManagerService.bindServiceInstance(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, long, java.lang.String, boolean, int, java.lang.String, android.app.IApplicationThread, java.lang.S
+12-30 16:39:39.147   526  2109 W system_server: Long monitor contention with owner binder:526_A (1743) at int com.android.server.am.ActivityManagerService.bindServiceInstance(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, long, java.lang.String, boolean, int, java.lang.String, android.app.IApplicationThread, java.lang.S
+12-30 16:39:40.018  1470  3747 I BlockstoreStorage: Clearing Blockstore Data for package com.cricloop.app [CONTEXT service_id=258 ]
+12-30 16:39:40.603   526  1917 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10140. pid: 4126
+12-30 16:39:40.697  1046  1082 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-30 16:39:40.803   526   554 I ActivityManager: Start proc 4383:com.android.emergency/u0a169 for content provider {com.android.emergency/com.android.emergency.EmergencySearchIndexablesProvider}
+12-30 16:39:40.890   526   554 W ActivityManager: Slow operation: 84ms so far, now at startProcess: returned from zygote!
+12-30 16:39:40.892   526   554 W ActivityManager: Slow operation: 86ms so far, now at startProcess: done updating battery stats
+12-30 16:39:40.893   526   554 W ActivityManager: Slow operation: 87ms so far, now at startProcess: building log message
+12-30 16:39:40.893   526   554 I ActivityManager: Start proc 4392:com.google.android.apps.messaging/u0a130 for content provider {com.google.android.apps.messaging/com.google.android.apps.messaging.settings.search.MessagesSearchIndexablesProvider}
+12-30 16:39:40.894   526   554 W ActivityManager: Slow operation: 88ms so far, now at startProcess: starting to update pids map
+12-30 16:39:40.894   526   554 W ActivityManager: Slow operation: 88ms so far, now at startProcess: done updating pids map
+12-30 16:39:40.975   526   543 I ActivityManager: Finished processing BOOT_COMPLETED for u0
+12-30 16:39:41.023   526   554 I ActivityManager: Start proc 4417:com.google.android.healthconnect.controller/u0a174 for content provider {com.google.android.healthconnect.controller/com.android.healthconnect.controller.searchindexables.HealthConnectSearchIndexablesProvider}
+12-30 16:39:41.043   526   554 I ActivityManager: Start proc 4418:com.google.android.gms.ui/u0a131 for content provider {com.google.android.gms/com.google.android.gms.accountsettings.content.SettingsSearchContentProvider}
+12-30 16:39:41.075   526   554 W ActivityManager: Slow operation: 57ms so far, now at startProcess: returned from zygote!
+12-30 16:39:41.076   526   554 W ActivityManager: Slow operation: 58ms so far, now at startProcess: done updating battery stats
+12-30 16:39:41.076   526   554 W ActivityManager: Slow operation: 58ms so far, now at startProcess: building log message
+12-30 16:39:41.076   526   554 I ActivityManager: Start proc 4420:com.google.android.marvin.talkback/u0a138 for content provider {com.google.android.marvin.talkback/com.google.android.accessibility.talkback.preference.search.TalkBackSearchIndexablesProvider}
+12-30 16:39:41.076   526   554 W ActivityManager: Slow operation: 58ms so far, now at startProcess: starting to update pids map
+12-30 16:39:41.076   526   554 W ActivityManager: Slow operation: 58ms so far, now at startProcess: done updating pids map
+12-30 16:39:41.188  3199  3609 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-30 16:39:41.194  3199  3609 W libc    : Access denied finding property "service.adb.tls.port"
+12-30 16:39:41.385  3064  3064 I ImeTracker: com.cricloop.app:11dcc33a: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-30 16:39:41.434  1562  1562 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x11(Uri) imeOptions=0x2000002 privateImeOptions=null actionName=GO actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.cricloop.app fieldId=1 fieldName=null extras=Bundle[mParcelledData.data
+12-30 16:39:41.518   526  1414 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10174. pid: 4417
+12-30 16:39:41.526   526  2608 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10169. pid: 4383
+12-30 16:39:41.529  1562  1562 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0x11(Uri) imeOptions=0x2000002 privateImeOptions=null actionName=GO actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.cricloop.app fieldId=1 fieldName=null extras=Bundle[{androidx.c
+12-30 16:39:41.623   526   925 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10130. pid: 4392
+12-30 16:39:41.631   526   925 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10138. pid: 4420
+12-30 16:39:41.745   526   925 D ContentCapturePerUserService: Notified activity assist data for activity: Token{cd612d0 ActivityRecord{65a9b82 u0 com.cricloop.app/.MainActivity t8}} without a session Id
+12-30 16:39:41.837   526   526 D ActivityManager: sync unfroze 1563 com.google.android.ext.services for 6
+12-30 16:39:41.839   526   553 W system_server: Long monitor contention with owner main (526) at int com.android.server.am.ActivityManagerService.bindServiceInstance(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, long, java.lang.String, boolean, int, java.lang.String, android.app.IApplicationThread, java.lang.String, in
+12-30 16:39:41.848  1562  1562 I AndroidIME: AbstractIme.onActivate():86 LatinIme.onActivate() : EditorInfo = inputType=0x11(Uri) imeOptions=0x2000002 privateImeOptions=null actionName=GO actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.cricloop.app fieldId=1 fieldName=null extras=Bundle[{androidx.core.view.inputmethod.Edito
+12-30 16:39:41.887   526  2614 E ActivityManager: Sending non-protected broadcast com.android.settings.battery.action.PERIODIC_JOB_RECHECK from system 1046:com.android.settings/1000 pkg com.android.settings
+12-30 16:39:41.887   526  2614 E ActivityManager: java.lang.Throwable
+12-30 16:39:41.887   526  2614 E ActivityManager: 	at com.android.server.am.ActivityManagerService.checkBroadcastFromSystem(ActivityManagerService.java:14306)
+12-30 16:39:41.887   526  2614 E ActivityManager: 	at com.android.server.am.ActivityManagerService.broadcastIntentLockedTraced(ActivityManagerService.java:15131)
+12-30 16:39:41.887   526  2614 E ActivityManager: 	at com.android.server.am.ActivityManagerService.broadcastIntentLocked(ActivityManagerService.java:14370)
+12-30 16:39:41.887   526  2614 E ActivityManager: 	at com.android.server.am.ActivityManagerService.broadcastIntentWithFeature(ActivityManagerService.java:15336)
+12-30 16:39:41.887   526  2614 E ActivityManager: 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2653)
+12-30 16:39:41.887   526  2614 E ActivityManager: 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2720)
+12-30 16:39:41.887   526  2614 E ActivityManager: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-30 16:39:41.887   526  2614 E ActivityManager: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-30 16:39:41.989  1470  3571 W libc    : Access denied finding property "ro.hardware.chipname"
+12-30 16:39:42.092   526   817 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10131. pid: 4418
+12-30 16:39:42.141   526   952 D CoreBackPreview: Window{ce11f4a u0 com.cricloop.app/com.cricloop.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@30d563f, mPriority=0, mIsAnimationCallback=false}
+12-30 16:39:42.751   526   614 D ActivityManager: freezing 2878 com.google.android.webview:webview_service
+12-30 16:39:43.090   526  2614 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.apps.messaging; callingUid: 10130; uidState: CEM ; uidBFSL: n/a; intent: Intent { cmp=com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_FGS_PERMISSION; tempAllowListReason:<null>; targetSdkVersion:34; calle
+12-30 16:39:43.121   526  2614 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService
+12-30 16:39:43.138   526   614 D ActivityManager: freezing 2087 com.android.carrierdefaultapp
+12-30 16:39:43.297  3064  3064 I ImeTracker: com.cricloop.app:11dcc33a: onShown
+12-30 16:39:44.052  3199  3609 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-30 16:39:44.058  3199  3609 W libc    : Access denied finding property "service.adb.tls.port"
+12-30 16:39:45.173  1562  1562 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x11(Uri) imeOptions=0x2000002 privateImeOptions=null actionName=GO actionLabel=null actionId=0 initialSelStart=2 initialSelEnd=2 initialCapsMode=0x0 hintText=null label=null packageName=com.cricloop.app fieldId=1 fieldName=null extras=Bundle[mParcelledData.data
+12-30 16:39:45.189  1562  1562 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0x11(Uri) imeOptions=0x2000002 privateImeOptions=null actionName=GO actionLabel=null actionId=0 initialSelStart=2 initialSelEnd=2 initialCapsMode=0x0 hintText=null label=null packageName=com.cricloop.app fieldId=1 fieldName=null extras=Bundle[{androidx.c
+12-30 16:39:45.275  1562  1562 I AndroidIME: AbstractIme.onActivate():86 LatinIme.onActivate() : EditorInfo = inputType=0x11(Uri) imeOptions=0x2000002 privateImeOptions=null actionName=GO actionLabel=null actionId=0 initialSelStart=2 initialSelEnd=2 initialCapsMode=0x0 hintText=null label=null packageName=com.cricloop.app fieldId=1 fieldName=null extras=Bundle[{androidx.core.view.inputmethod.Edito
+12-30 16:39:45.734  1562  1562 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x11(Uri) imeOptions=0x2000002 privateImeOptions=null actionName=GO actionLabel=null actionId=0 initialSelStart=4 initialSelEnd=4 initialCapsMode=0x0 hintText=null label=null packageName=com.cricloop.app fieldId=1 fieldName=null extras=Bundle[mParcelledData.data
+12-30 16:39:45.736  1562  1562 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0x11(Uri) imeOptions=0x2000002 privateImeOptions=null actionName=GO actionLabel=null actionId=0 initialSelStart=4 initialSelEnd=4 initialCapsMode=0x0 hintText=null label=null packageName=com.cricloop.app fieldId=1 fieldName=null extras=Bundle[{androidx.c
+12-30 16:39:45.738  1562  1562 I AndroidIME: AbstractIme.onActivate():86 LatinIme.onActivate() : EditorInfo = inputType=0x11(Uri) imeOptions=0x2000002 privateImeOptions=null actionName=GO actionLabel=null actionId=0 initialSelStart=4 initialSelEnd=4 initialCapsMode=0x0 hintText=null label=null packageName=com.cricloop.app fieldId=1 fieldName=null extras=Bundle[{androidx.core.view.inputmethod.Edito
+12-30 16:39:46.376  3199  3303 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-30 16:39:46.376  3199  3303 W libc    : Access denied finding property "service.adb.tls.port"
+12-30 16:39:47.145   526   614 D ActivityManager: freezing 2673 com.android.externalstorage
+12-30 16:39:47.610  3064  3064 I ImeTracker: com.cricloop.app:2090fe2e: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-30 16:39:47.619   526   539 D CoreBackPreview: Window{ce11f4a u0 com.cricloop.app/com.cricloop.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@255119a, mPriority=0, mIsAnimationCallback=false}
+12-30 16:39:47.694  3064  3064 I ImeTracker: com.cricloop.app:d1868361: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+12-30 16:39:47.696   526  2109 I ImeTracker: com.cricloop.app:d1868361: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-30 16:39:47.701  3064  3064 I ImeTracker: com.cricloop.app:2090fe2e: onHidden
+12-30 16:39:47.858  1562  1562 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.cricloop.app fieldId=0 fieldName=null extras=null}, true)
+12-30 16:39:48.971  1470  4665 W libc    : Access denied finding property "ro.hardware.chipname"
+12-30 16:39:49.040  3199  3508 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-30 16:39:49.040  3199  3508 W libc    : Access denied finding property "service.adb.tls.port"
+12-30 16:39:49.234  3199  3303 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-30 16:39:49.240  3199  3303 W libc    : Access denied finding property "service.adb.tls.port"
+12-30 16:39:50.426  3199  3303 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-30 16:39:50.426  3199  3303 W libc    : Access denied finding property "service.adb.tls.port"
+12-30 16:39:50.961  1046  1078 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-30 16:39:51.004  1046  1078 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-30 16:39:51.082  1046  1078 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-30 16:39:51.496  3199  3303 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-30 16:39:51.496  3199  3303 W libc    : Access denied finding property "service.adb.tls.port"
+12-30 16:39:52.318   526   614 D ActivityManager: freezing 2356 com.google.android.documentsui
+12-30 16:39:52.551  3199  3629 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-30 16:39:52.551  3199  3629 W libc    : Access denied finding property "service.adb.tls.port"
+12-30 16:39:53.564  3064  3064 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.cricloop.app>
+12-30 16:39:56.826   526   554 I ActivityManager: Start proc 4898:com.google.android.apps.messaging:rcs/u0a130 for broadcast {com.google.android.apps.messaging/com.google.android.ims.receiver.ProvisioningEventReceiver}
+12-30 16:39:56.958   526  1917 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10130. pid: 4898
+12-30 16:39:57.545   526   614 D ActivityManager: freezing 4417 com.google.android.healthconnect.controller
+12-30 16:39:57.571   526   614 D ActivityManager: freezing 4383 com.android.emergency
+12-30 16:39:57.741   526   614 D ActivityManager: freezing 4420 com.google.android.marvin.talkback
+12-30 16:39:58.140  3064  3064 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.cricloop.app>
+12-30 16:39:58.166  3199  4849 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-30 16:39:58.166  3199  4849 W libc    : Access denied finding property "service.adb.tls.port"
+12-30 16:39:58.563  4392  4993 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@b3efd29
+12-30 16:40:00.658  1046  1079 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-30 16:40:00.658  1046  1079 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-30 16:40:00.664  1046  1079 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-30 16:40:00.678   526  2135 W ActivityManager: Unable to start service Intent { act=android.settings.hats.START_SERVICE pkg=com.google.android.settings.intelligence (has extras) } U=0: not found
+12-30 16:40:00.689   526   577 E ActivityManager: Unable to freeze binder for 4092: -11
+12-30 16:40:00.696  1046  1082 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-30 16:40:00.699  1046  1079 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-30 16:40:00.713   526   577 I ActivityManager: Killing 4092:com.google.android.settings.intelligence/u0a118 (adj 0): change com.google.android.settings.intelligence
+12-30 16:40:00.715   526   577 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.appsearchindexing.impl.AppSearchIndexUpdateJobService in 1000ms for connection
+12-30 16:40:00.715   526   577 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.PruneDatabaseJobService in 10999ms for connection
+12-30 16:40:00.716   526   577 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.RoutinesJobIntentService in 20999ms for connection
+12-30 16:40:00.716   526   577 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.ComputeNewInferencesJobService in 30999ms for connection
+12-30 16:40:00.754  1046  1082 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-30 16:40:00.784  1046  1079 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-30 16:40:00.814  1046  1079 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-30 16:40:00.828  1046  1082 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-30 16:40:00.844  1046  1082 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-30 16:40:00.847  1046  1082 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-30 16:40:00.892  1046  1082 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-30 16:40:00.902   526  2609 V ActivityManager: Got obituary of 4092:com.google.android.settings.intelligence
+12-30 16:40:01.003   526   554 I ActivityManager: Start proc 5066:com.google.android.googlequicksearchbox/u0a132 for broadcast {com.google.android.googlequicksearchbox/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+12-30 16:40:01.106   526   821 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-30 16:40:01.261   526  2200 W ActivityManager: Receiver with filter android.content.IntentFilter@baafd2a already registered for pid 5066, callerPackage is com.google.android.googlequicksearchbox
+12-30 16:40:01.416   526  2200 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10132. pid: 5066
+12-30 16:40:01.466   526  2609 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.googlequicksearchbox; callingUid: 10132; uidState: BFGS; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.googlequicksearchbox/com.google.android.libraries.mdi.download.foreground.sting.ForegroundDownloadService (has extras) }; code:ACTIVITY_STARTER; tempAllowListReason:<nu
+12-30 16:40:01.609   526   553 D ActivityManager: sync unfroze 4420 com.google.android.marvin.talkback for 3
+12-30 16:40:01.915  1046  1082 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-30 16:40:03.229   526  2133 W ActivityManager: Unable to start service Intent { act=com.google.android.play.core.splitinstall.BIND_SPLIT_INSTALL_SERVICE pkg=com.android.vending } U=0: not found
+12-30 16:40:03.383   526   912 I ActivityTaskManager: Activity reported stop, but no longer stopping: ActivityRecord{5db41b0 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} STOPPED
+12-30 16:40:04.012   526   614 D ActivityManager: freezing 3620 com.android.traceur
+12-30 16:40:04.022   526   614 D ActivityManager: freezing 1133 com.android.bluetooth
+12-30 16:40:04.372   526   614 D ActivityManager: freezing 3692 com.google.android.onetimeinitializer
+12-30 16:40:04.946   526  2606 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.inputmethod.latin; callingUid: 10142; uidState: IMPB; uidBFSL: n/a; intent: Intent { cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService }; code:CURRENT_INPUT_METHOD; tempAllowListReason:<null>; ta
+12-30 16:40:04.979   526  2608 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService
+12-30 16:40:05.191   526   614 D ActivityManager: freezing 3771 com.android.camera2
+12-30 16:40:05.338   526   614 D ActivityManager: freezing 3172 com.android.imsserviceentitlement
+12-30 16:40:05.399   526   614 D ActivityManager: freezing 1273 com.google.android.cellbroadcastreceiver
+12-30 16:40:05.474   526   614 D ActivityManager: freezing 1987 com.android.providers.calendar
+12-30 16:40:05.755   526   614 D ActivityManager: freezing 3899 com.android.dynsystem:dynsystem
+12-30 16:40:05.756   526   614 D ActivityManager: freezing 3806 com.android.dynsystem
+12-30 16:40:05.756   526   614 D ActivityManager: freezing 2475 com.android.localtransport
+12-30 16:40:05.756   526   614 D ActivityManager: freezing 1924 com.android.keychain
+12-30 16:40:06.291     0     0 I init    : processing action (persist.device_config.lmkd_native.thrashing_limit_critical=*) from (/system/etc/init/lmkd.rc:44)
+12-30 16:40:06.294     0     0 I init    : processing action (lmkd.reinit=1) from (/system/etc/init/lmkd.rc:10)
+12-30 16:40:06.296     0     0 I init    : starting service 'exec 23 (/system/bin/lmkd --reinit)'...
+12-30 16:40:06.301     0     0 I init    : ... started service 'exec 23 (/system/bin/lmkd --reinit)' has pid 5258
+12-30 16:40:06.061   134   134 I lowmemorykiller: lmkd data connection established
+12-30 16:40:06.093   134   134 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-30 16:40:06.093   134   134 I lowmemorykiller: Properties reinitilized
+12-30 16:40:06.093  5258  5258 I lowmemorykiller: lmkd updated properties successfully
+12-30 16:40:06.093   134   134 I lowmemorykiller: lmkd data connection dropped
+12-30 16:40:06.093   134   134 I lowmemorykiller: closing lmkd data connection
+12-30 16:40:06.351     0     0 I init    : Service 'exec 23 (/system/bin/lmkd --reinit)' (pid 5258) exited with status 0 oneshot service took 0.050000 seconds in background
+12-30 16:40:06.354     0     0 I init    : Sending signal 9 to service 'exec 23 (/system/bin/lmkd --reinit)' (pid 5258) process group...
+12-30 16:40:06.906   526   614 D ActivityManager: freezing 3804 com.google.android.rkpdapp
+12-30 16:40:07.600   526   925 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.inputmethod.latin; callingUid: 10142; uidState: IMPB; uidBFSL: n/a; intent: Intent { cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService }; code:CURRENT_INPUT_METHOD; tempAllowListReason:<null>; ta
+12-30 16:40:07.637   526  2133 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService
+12-30 16:40:10.020   526   543 W ActivityManager: Exception when unbinding service com.google.android.gms/com.google.android.location.network.NetworkLocationService
+12-30 16:40:10.020   526   543 W ActivityManager: android.os.DeadObjectException
+12-30 16:40:10.020   526   543 W ActivityManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-30 16:40:10.020   526   543 W ActivityManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-30 16:40:10.020   526   543 W ActivityManager: 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1419)
+12-30 16:40:10.020   526   543 W ActivityManager: 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:5896)
+12-30 16:40:10.020   526   543 W ActivityManager: 	at com.android.server.am.ActiveServices.unbindServiceLocked(ActiveServices.java:3970)
+12-30 16:40:10.020   526   543 W ActivityManager: 	at com.android.server.am.ActivityManagerService.unbindService(ActivityManagerService.java:13426)
+12-30 16:40:10.020   526   543 W ActivityManager: 	at android.app.ContextImpl.unbindService(ContextImpl.java:2171)
+12-30 16:40:10.020   526   543 W ActivityManager: 	at com.android.server.servicewatcher.ServiceWatcherImpl$MyServiceConnection.unbind(ServiceWatcherImpl.java:242)
+12-30 16:40:10.020   526   543 W ActivityManager: 	at com.android.server.servicewatcher.ServiceWatcherImpl.lambda$onServiceChanged$1(ServiceWatcherImpl.java:148)
+12-30 16:40:10.020   526   543 W ActivityManager: 	at com.android.server.servicewatcher.ServiceWatcherImpl.$r8$lambda$uswI7cW5E5IuAwzr9Wxv3XBHti8(ServiceWatcherImpl.java:0)
+12-30 16:40:10.020   526   543 W ActivityManager: 	at com.android.server.servicewatcher.ServiceWatcherImpl$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)
+12-30 16:40:10.020   526   543 W ActivityManager: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-30 16:40:10.020   526   543 W ActivityManager: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-30 16:40:10.020   526   543 W ActivityManager: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-30 16:40:10.020   526   543 W ActivityManager: 	at android.os.Looper.loop(Looper.java:294)
+12-30 16:40:10.020   526   543 W ActivityManager: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-30 16:40:10.020   526   543 W ActivityManager: 	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+12-30 16:40:10.022   526   543 W ActivityManager: Application dead when creating service ServiceRecord{1c11976 u0 com.google.android.gms/com.google.android.location.network.NetworkLocationService}
+12-30 16:40:10.023   526   543 I ActivityManager: Process com.google.android.gms.persistent (pid 1425) has died: fg  BFGS
+12-30 16:40:10.033   526   543 W ActivityManager: Exception when unbinding service com.google.android.gms/.nearby.exposurenotification.WakeUpService
+12-30 16:40:10.033   526   543 W ActivityManager: android.os.DeadObjectException
+12-30 16:40:10.033   526   543 W ActivityManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-30 16:40:10.033   526   543 W ActivityManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-30 16:40:10.033   526   543 W ActivityManager: 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1419)
+12-30 16:40:10.033   526   543 W ActivityManager: 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:5896)
+12-30 16:40:10.033   526   543 W ActivityManager: 	at com.android.server.am.ActiveServices.killServicesLocked(ActiveServices.java:6432)
+12-30 16:40:10.033   526   543 W ActivityManager: 	at com.android.server.am.ActivityManagerService.cleanUpApplicationRecordLocked(ActivityManagerService.java:12989)
+12-30 16:40:10.033   526   543 W ActivityManager: 	at com.android.server.am.ActivityManagerService.handleAppDiedLocked(ActivityManagerService.java:3338)
+12-30 16:40:10.033   526   543 W ActivityManager: 	at com.android.server.am.ActivityManagerService.appDiedLocked(ActivityManagerService.java:3453)
+12-30 16:40:10.033   526   543 W ActivityManager: 	at com.android.server.am.ActivityManagerService.appDiedLocked(ActivityManagerService.java:3398)
+12-30 16:40:10.033   526   543 W ActivityManager: 	at com.android.server.am.ActiveServices.realStartServiceLocked(ActiveServices.java:5346)
+12-30 16:40:10.033   526   543 W ActivityManager: 	at com.android.server.am.ActiveServices.bringUpServiceInnerLocked(ActiveServices.java:5151)
+12-30 16:40:10.033   526   543 W ActivityManager: 	at com.android.server.am.ActiveServices.bringUpServiceLocked(ActiveServices.java:5060)
+12-30 16:40:10.033   526   543 W ActivityManager: 	at com.android.server.am.ActiveServices.bindServiceLocked(ActiveServices.java:3738)
+12-30 16:40:10.033   526   543 W ActivityManager: 	at com.android.server.am.ActivityManagerService.bindServiceInstance(ActivityManagerService.java:13404)
+12-30 16:40:10.033   526   543 W ActivityManager: 	at com.android.server.am.ActivityManagerService.bindServiceInstance(ActivityManagerService.java:13368)
+12-30 16:40:10.033   526   543 W ActivityManager: 	at android.app.ContextImpl.bindServiceCommon(ContextImpl.java:2127)
+12-30 16:40:10.033   526   543 W ActivityManager: 	at android.app.ContextImpl.bindServiceAsUser(ContextImpl.java:2058)
+12-30 16:40:10.033   526   543 W ActivityManager: 	at com.android.server.servicewatcher.ServiceWatcherImpl$MyServiceConnection.bind(ServiceWatcherImpl.java:214)
+12-30 16:40:10.033   526   543 W ActivityManager: 	at com.android.server.servicewatcher.ServiceWatcherImpl.lambda$onServiceChanged$1(ServiceWatcherImpl.java:149)
+12-30 16:40:10.033   526   543 W ActivityManager: 	at com.android.server.servicewatcher.ServiceWatcherImpl.$r8$lambda$uswI7cW5E5IuAwzr9Wxv3XBHti8(ServiceWatcherImpl.java:0)
+12-30 16:40:10.033   526   543 W ActivityManager: 	at com.android.server.servicewatcher.ServiceWatcherImpl$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)
+12-30 16:40:10.033   526   543 W ActivityManager: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-30 16:40:10.033   526   543 W ActivityManager: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-30 16:40:10.033   526   543 W ActivityManager: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-30 16:40:10.033   526   543 W ActivityManager: 	at android.os.Looper.loop(Looper.java:294)
+12-30 16:40:10.033   526   543 W ActivityManager: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-30 16:40:10.033   526   543 W ActivityManager: 	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+12-30 16:40:10.034   526   543 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentIntentOperationService in 31681ms for start-requested
+12-30 16:40:10.034   526   543 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.GoogleLocationService in 41681ms for start-requested
+12-30 16:40:10.034   526   543 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.geotimezone.GeoTimeZoneService in 51681ms for connection
+12-30 16:40:10.034   526   543 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.presencemanager.service.PresenceManagerPresenceReportService in 61681ms for start-requested
+12-30 16:40:10.034   526   543 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.contextmanager.service.ContextManagerService in 71681ms for start-requested
+12-30 16:40:10.034   526   543 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService in 81681ms for start-requested
+12-30 16:40:10.034   526   543 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.gcm.nts.SchedulerService in 91681ms for start-requested
+12-30 16:40:10.034   526   543 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.common.stats.GmsCoreStatsService in 101681ms for start-requested
+12-30 16:40:10.034   526   543 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.lockbox.service.LockboxBrokerService in 111681ms for connection
+12-30 16:40:10.034   526   543 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.deviceconnection.service.DeviceConnectionWatcherService in 121681ms for start-requested
+12-30 16:40:10.035   526   543 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.service.ExposureNotificationInternalService in 131680ms for start-requested
+12-30 16:40:10.035   526   543 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.gcm.GcmService in 141680ms for start-requested
+12-30 16:40:10.035   526   543 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.sharing.ReceiveSurfaceService in 151680ms for start-requested
+12-30 16:40:10.035   526   543 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.HardwareArProviderService in 161680ms for connection
+12-30 16:40:10.035   526   543 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentBoundBrokerService in 171680ms for connection
+12-30 16:40:10.035   526   543 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.clearcut.debug.ClearcutDebugDumpService in 181680ms for start-requested
+12-30 16:40:10.035   526   543 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.messages.service.NearbyMessagesService in 191680ms for start-requested
+12-30 16:40:10.035   526   543 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentApiService in 201680ms for connection
+12-30 16:40:10.035   526   543 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.auth.setup.devicesignals.LockScreenService in 211680ms for start-requested
+12-30 16:40:10.035   526   543 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.location.geocode.GeocodeService in 221680ms for connection
+12-30 16:40:10.035   526   543 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.location.persistent.LocationPersistentService in 231680ms for start-requested
+12-30 16:40:10.035   526   543 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.service.ExposureMatchingService in 241680ms for start-requested
+12-30 16:40:10.035   526   543 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.network.NetworkLocationService in 251680ms for connection
+12-30 16:40:10.035   526   543 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentDirectBootAwareApiService in 261679ms for connection
+12-30 16:40:10.035   526   543 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.fused.FusedLocationService in 271679ms for connection
+12-30 16:40:10.035   526   543 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.thunderbird.EmergencyPersistentService in 281679ms for start-requested
+12-30 16:40:10.037   526   543 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.network.NetworkLocationService in 1006720ms for always
+12-30 16:40:10.037   526   543 W ActivityManager: Exception when starting service com.google.android.gms/com.google.android.location.network.NetworkLocationService
+12-30 16:40:10.037   526   543 W ActivityManager: android.os.DeadObjectException
+12-30 16:40:10.037   526   543 W ActivityManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-30 16:40:10.037   526   543 W ActivityManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-30 16:40:10.037   526   543 W ActivityManager: 	at android.app.IApplicationThread$Stub$Proxy.scheduleCreateService(IApplicationThread.java:1282)
+12-30 16:40:10.037   526   543 W ActivityManager: 	at com.android.server.am.ActiveServices.realStartServiceLocked(ActiveServices.java:5339)
+12-30 16:40:10.037   526   543 W ActivityManager: 	at com.android.server.am.ActiveServices.bringUpServiceInnerLocked(ActiveServices.java:5151)
+12-30 16:40:10.037   526   543 W ActivityManager: 	at com.android.server.am.ActiveServices.bringUpServiceLocked(ActiveServices.java:5060)
+12-30 16:40:10.037   526   543 W ActivityManager: 	at com.android.server.am.ActiveServices.bindServiceLocked(ActiveServices.java:3738)
+12-30 16:40:10.037   526   543 W ActivityManager: 	at com.android.server.am.ActivityManagerService.bindServiceInstance(ActivityManagerService.java:13404)
+12-30 16:40:10.037   526   543 W ActivityManager: 	at com.android.server.am.ActivityManagerService.bindServiceInstance(ActivityManagerService.java:13368)
+12-30 16:40:10.037   526   543 W ActivityManager: 	at android.app.ContextImpl.bindServiceCommon(ContextImpl.java:2127)
+12-30 16:40:10.037   526   543 W ActivityManager: 	at android.app.ContextImpl.bindServiceAsUser(ContextImpl.java:2058)
+12-30 16:40:10.037   526   543 W ActivityManager: 	at com.android.server.servicewatcher.ServiceWatcherImpl$MyServiceConnection.bind(ServiceWatcherImpl.java:214)
+12-30 16:40:10.037   526   543 W ActivityManager: 	at com.android.server.servicewatcher.ServiceWatcherImpl.lambda$onServiceChanged$1(ServiceWatcherImpl.java:149)
+12-30 16:40:10.037   526   543 W ActivityManager: 	at com.android.server.servicewatcher.ServiceWatcherImpl.$r8$lambda$uswI7cW5E5IuAwzr9Wxv3XBHti8(ServiceWatcherImpl.java:0)
+12-30 16:40:10.037   526   543 W ActivityManager: 	at com.android.server.servicewatcher.ServiceWatcherImpl$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)
+12-30 16:40:10.037   526   543 W ActivityManager: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-30 16:40:10.037   526   543 W ActivityManager: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-30 16:40:10.037   526   543 W ActivityManager: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-30 16:40:10.037   526   543 W ActivityManager: 	at android.os.Looper.loop(Looper.java:294)
+12-30 16:40:10.037   526   543 W ActivityManager: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-30 16:40:10.037   526   543 W ActivityManager: 	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+12-30 16:40:10.037   526   597 V ActivityManager: Got obituary of 1425:com.google.android.gms.persistent
+12-30 16:40:10.086   526   597 I ActivityManager: Process com.google.android.gms (pid 1470) has died: fg  BFGS
+12-30 16:40:10.092   526   597 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.icing.service.IndexService in 291623ms for connection
+12-30 16:40:10.092   526   597 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 301622ms for start-requested
+12-30 16:40:10.093   526   597 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.GmsBoundBrokerService in 311622ms for connection
+12-30 16:40:10.093   526   597 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.icing.service.AppIndexingService in 321622ms for connection
+12-30 16:40:10.093   526   597 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.GmsApiService in 331622ms for connection
+12-30 16:40:10.093   526   597 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 341622ms for start-requested
+12-30 16:40:10.093   526   554 I ActivityManager: Start proc 5378:com.google.android.gms.persistent/u0a131 for service {com.google.android.gms/com.google.android.location.fused.FusedLocationService}
+12-30 16:40:10.148   526   553 W ActivityManager: Rescheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.PruneDatabaseJobService in 0ms for other
+12-30 16:40:10.148   526   553 W ActivityManager: Rescheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.ComputeNewInferencesJobService in 0ms for other
+12-30 16:40:10.148   526   553 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.icing.service.IndexService in 944ms for other
+12-30 16:40:10.148   526   553 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 10944ms for other
+12-30 16:40:10.148   526   553 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsBoundBrokerService in 20944ms for other
+12-30 16:40:10.148   526   553 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.icing.service.AppIndexingService in 30944ms for other
+12-30 16:40:10.148   526   553 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsApiService in 40944ms for other
+12-30 16:40:10.148   526   553 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 50944ms for other
+12-30 16:40:10.165   526   554 I ActivityManager: Start proc 5390:com.google.android.settings.intelligence/u0a118 for service {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.routines.impl.PruneDatabaseJobService}
+12-30 16:40:10.258   526   536 W JavaBinder: BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.server.am.ActivityManagerService$14
+12-30 16:40:10.280   526   817 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10118. pid: 5390
+12-30 16:40:10.321   526  2133 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10131. pid: 5378
+12-30 16:40:10.419   526  2357 W ActivityManager: Failed delivering service starts
+12-30 16:40:10.419   526  2357 W ActivityManager: android.os.DeadObjectException
+12-30 16:40:10.419   526  2357 W ActivityManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-30 16:40:10.419   526  2357 W ActivityManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-30 16:40:10.419   526  2357 W ActivityManager: 	at android.app.IApplicationThread$Stub$Proxy.scheduleServiceArgs(IApplicationThread.java:1368)
+12-30 16:40:10.419   526  2357 W ActivityManager: 	at com.android.server.am.ActiveServices.sendServiceArgsLocked(ActiveServices.java:5472)
+12-30 16:40:10.419   526  2357 W ActivityManager: 	at com.android.server.am.ActiveServices.realStartServiceLocked(ActiveServices.java:5388)
+12-30 16:40:10.419   526  2357 W ActivityManager: 	at com.android.server.am.ActiveServices.bringUpServiceInnerLocked(ActiveServices.java:5151)
+12-30 16:40:10.419   526  2357 W ActivityManager: 	at com.android.server.am.ActiveServices.bringUpServiceLocked(ActiveServices.java:5060)
+12-30 16:40:10.419   526  2357 W ActivityManager: 	at com.android.server.am.ActiveServices.startServiceInnerLocked(ActiveServices.java:1368)
+12-30 16:40:10.419   526  2357 W ActivityManager: 	at com.android.server.am.ActiveServices.startServiceInnerLocked(ActiveServices.java:1152)
+12-30 16:40:10.419   526  2357 W ActivityManager: 	at com.android.server.am.ActiveServices.startServiceLocked(ActiveServices.java:1020)
+12-30 16:40:10.419   526  2357 W ActivityManager: 	at com.android.server.am.ActiveServices.startServiceLocked(ActiveServices.java:788)
+12-30 16:40:10.419   526  2357 W ActivityManager: 	at com.android.server.am.ActivityManagerService.startService(ActivityManagerService.java:13190)
+12-30 16:40:10.419   526  2357 W ActivityManager: 	at com.android.server.am.ActivityManagerService.startService(ActivityManagerService.java:13152)
+12-30 16:40:10.419   526  2357 W ActivityManager: 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2818)
+12-30 16:40:10.419   526  2357 W ActivityManager: 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2720)
+12-30 16:40:10.419   526  2357 W ActivityManager: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-30 16:40:10.419   526  2357 W ActivityManager: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-30 16:40:10.421   526   553 I ActivityManager: Killing 4418:com.google.android.gms.ui/u0a131 (adj 0): Can't deliver broadcast
+12-30 16:40:10.423   526  2602 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.UiIntentOperationService in 60669ms for start-requested
+12-30 16:40:10.498   526   614 D ActivityManager: freezing 1791 com.google.android.apps.youtube.music
+12-30 16:40:10.523   526   554 I ActivityManager: Start proc 5467:com.google.android.gms/u0a131 for content provider {com.google.android.gms/com.google.android.gms.people.service.galprovider.PeopleGalProvider}
+12-30 16:40:10.533   526   553 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.UiIntentOperationService in 890ms for other
+12-30 16:40:10.690   526  2602 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10131. pid: 5467
+12-30 16:40:11.371   526  2602 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.home.service.START pkg=com.google.android.gms } U=0: not found
+12-30 16:40:11.372   526  2602 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@54c5596
+12-30 16:40:11.428   526   554 I ActivityManager: Start proc 5619:com.google.android.gms.ui/u0a131 for service {com.google.android.gms/com.google.android.gms.chimera.UiIntentOperationService}
+12-30 16:40:11.469  5467  5606 W libc    : Access denied finding property "ro.hardware.chipname"
+12-30 16:40:11.589   526  2200 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10131. pid: 5619
+12-30 16:40:11.985  3199  5374 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-30 16:40:11.990  3199  5374 W libc    : Access denied finding property "service.adb.tls.port"
+12-30 16:40:12.217   526   614 D ActivityManager: freezing 4420 com.google.android.marvin.talkback
+12-30 16:40:12.388   526   614 D ActivityManager: freezing 4049 com.google.android.projection.gearhead:shared
+12-30 16:40:12.395  5697  5697 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libs
+12-30 16:40:12.449  5697  5697 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-30 16:40:12.449  5697  5697 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-30 16:40:12.449  5697  5697 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-30 16:40:12.515   526   614 D ActivityManager: freezing 3045 com.android.chrome
+12-30 16:40:12.616   526   614 D ActivityManager: freezing 2286 com.google.android.partnersetup
+12-30 16:40:13.788   526  1917 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-30 16:40:14.509  3064  3064 W om.cricloop.app: Entry not found
+12-30 16:40:14.589  3064  5735 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.cricloop.app/app_webview/variations_seed_new"
+12-30 16:40:14.589  3064  5735 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.cricloop.app/app_webview/variations_seed"
+12-30 16:40:14.593   526  1743 D ActivityManager: sync unfroze 2878 com.google.android.webview:webview_service for 6
+12-30 16:40:14.639   526   554 I ActivityManager: Start proc 5743:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.cricloop.app/org.chromium.content.app.SandboxedProcessService0:0}
+12-30 16:40:14.656  3064  5746 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-30 16:40:14.699   526   554 I ActivityManager: Start proc 5766:com.google.android.webview:webview_apk/u0a134 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-30 16:40:14.752  5743  5743 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-30 16:40:14.753   526  1985 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 99000. pid: 5743
+12-30 16:40:14.882   526  1985 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10134. pid: 5766
+12-30 16:40:15.686   526   614 D ActivityManager: freezing 5066 com.google.android.googlequicksearchbox
+12-30 16:40:15.718  5766  5813 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:48)
+12-30 16:40:16.872   526   614 D ActivityManager: freezing 2441 com.google.android.tts
+12-30 16:40:17.835   526   614 D ActivityManager: freezing 1817 com.google.android.youtube
+12-30 16:40:20.041   526   614 D ActivityManager: freezing 3268 com.google.android.apps.wallpaper
+12-30 16:40:20.287   526   614 D ActivityManager: freezing 5390 com.google.android.settings.intelligence
+12-30 16:40:22.717   526   553 D ActivityManager: sync unfroze 2441 com.google.android.tts for 3
+12-30 16:40:22.731   526   553 D ActivityManager: sync unfroze 1791 com.google.android.apps.youtube.music for 3
+12-30 16:40:22.936   526   553 D ActivityManager: sync unfroze 5390 com.google.android.settings.intelligence for 3
+12-30 16:40:22.937   526   554 I ActivityManager: Start proc 5867:com.google.android.webview/u0a134 for broadcast {com.google.android.webview/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+12-30 16:40:23.003   526  2613 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10134. pid: 5867
+12-30 16:40:23.073   526   553 D ActivityManager: sync unfroze 5066 com.google.android.googlequicksearchbox for 3
+12-30 16:40:23.419   526   553 D ActivityManager: sync unfroze 4420 com.google.android.marvin.talkback for 3
+12-30 16:40:23.471  3199  3259 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-30 16:40:23.471  3199  3259 W libc    : Access denied finding property "service.adb.tls.port"
+12-30 16:40:23.491   526   553 D ActivityManager: sync unfroze 4049 com.google.android.projection.gearhead:shared for 3
+12-30 16:40:23.684   526   553 D ActivityManager: sync unfroze 1817 com.google.android.youtube for 3
+12-30 16:40:23.689   526   539 D ActivityManager: sync unfroze 3045 com.android.chrome for 6
+12-30 16:40:23.979  5915  5915 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libs
+12-30 16:40:24.024  5915  5915 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-30 16:40:24.024  5915  5915 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-30 16:40:24.024  5915  5915 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-30 16:40:25.294   526  2131 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-30 16:40:26.629   526   614 D ActivityManager: freezing 5766 com.google.android.webview:webview_apk
+12-30 16:40:26.629   526   614 D ActivityManager: freezing 2878 com.google.android.webview:webview_service
+12-30 16:40:28.135  5994  5994 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libs
+12-30 16:40:28.166  5994  5994 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-30 16:40:28.171  5994  5994 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-30 16:40:28.171  5994  5994 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-30 16:40:28.645   526   614 D ActivityManager: freezing 5619 com.google.android.gms.ui
+12-30 16:40:29.265   526   817 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-30 16:40:30.213  1562  1562 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.cricloop.app fieldId=0 fieldName=null extras=null}, false)
+12-30 16:40:30.637   526  2109 I ActivityTaskManager: START u0 {act=android.intent.action.CHOOSER cmp=com.android.intentresolver/.ChooserActivity (has extras)} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-30 16:40:30.653   526   554 I ActivityManager: Start proc 6022:com.android.intentresolver/u0a92 for next-top-activity {com.android.intentresolver/com.android.intentresolver.ChooserActivity}
+12-30 16:40:30.654   834   868 V WindowManagerShell: Transition requested: android.os.BinderProxy@71a0e88 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.cricloop.app/.MainActivity } baseActivity=ComponentInfo{com.cricloop.app/com.cricloop.app.MainActivity} topActivity=ComponentInfo{com.android.inte
+12-30 16:40:30.854   526  2602 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10092. pid: 6022
+12-30 16:40:31.489   834   868 V WindowManagerShell: onTransitionReady android.os.BinderProxy@71a0e88: {id=8 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{191d236 u0 com.android.intentresolver/.ChooserActivity)/@0xf0dc3a3 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) d=-1->0 r=-1->0:-1}]}
+12-30 16:40:31.490   834   868 V WindowManagerShell: Playing animation for (#8)android.os.BinderProxy@71a0e88@0
+12-30 16:40:31.491   834   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@3bd6c1c
+12-30 16:40:31.491   834   868 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@83fc025
+12-30 16:40:31.491   834   868 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@14e45fa
+12-30 16:40:31.491   834   868 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@10227ab
+12-30 16:40:31.491   834   868 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@f432e08
+12-30 16:40:31.491   834   868 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@9d139a1
+12-30 16:40:31.492   834   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@12ac7c6
+12-30 16:40:31.492   834   868 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=8 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{191d236 u0 com.android.intentresolver/.ChooserActivity)/@0xf0dc3a3 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) d=-1->0 r=-1->0:-1}]}
+12-30 16:40:31.492   834   868 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransi
+12-30 16:40:31.492   834   868 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE 
+12-30 16:40:31.492   834   868 V WindowManagerShell:  Delegate animation for #8 to null
+12-30 16:40:31.492   834   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@1399387
+12-30 16:40:31.492   834   868 V WindowManagerShell: start default transition animation, info = {id=8 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{191d236 u0 com.android.intentresolver/.ChooserActivity)/@0xf0dc3a3 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) d=-1->0 r=-1->0:-1}]}
+12-30 16:40:31.494   834   868 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@bb229b8 animAttr=0x4 type=OPEN isEntrance=true
+12-30 16:40:31.496   834   868 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@1399387
+12-30 16:40:31.497   834   868 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#8)android.os.BinderProxy@71a0e88@0
+12-30 16:40:31.539   526   543 I ActivityTaskManager: Displayed com.android.intentresolver/.ChooserActivity for user 0: +868ms
+12-30 16:40:31.539   526   543 V WindowManager: Sent Transition #8 createdAt=12-30 16:40:30.623 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.cricloop.app/.MainActivity } baseActivity=ComponentInfo{com.cricloop.app/com.cricloop.app.MainActivity} topActivity=ComponentInfo{com.android.in
+12-30 16:40:31.539   526   543 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-30 16:40:31.539   526   543 V WindowManager:     info={id=8 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{191d236 u0 com.android.intentresolver/.ChooserActivity)/@0x642ebec sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) d=-1->0 r=-1->0:-1}]}
+12-30 16:40:31.606   526   543 V WindowManager: Finish Transition #8: created at 12-30 16:40:30.623 collect-started=0.29ms request-sent=10.484ms started=33.106ms ready=114.71ms sent=863.15ms finished=951.597ms
+12-30 16:40:31.606   834   868 V WindowManagerShell: Track 0 became idle
+12-30 16:40:31.607   834   868 V WindowManagerShell: All active transition animations finished
+12-30 16:40:33.045   526   614 D ActivityManager: freezing 5867 com.google.android.webview
+12-30 16:40:33.679   526   614 D ActivityManager: freezing 4420 com.google.android.marvin.talkback
+12-30 16:40:33.794   526   614 D ActivityManager: freezing 4049 com.google.android.projection.gearhead:shared
+12-30 16:40:34.362   526   614 D ActivityManager: freezing 3045 com.android.chrome
+12-30 16:40:35.503   834   868 V WindowManagerShell: Transition requested: android.os.BinderProxy@4a197b0 TransitionRequestInfo { type = CLOSE, triggerTask = null, remoteTransition = null, displayChange = null }
+12-30 16:40:35.511   526   543 V WindowManager: Sent Transition #9 createdAt=12-30 16:40:35.503 via request=TransitionRequestInfo { type = CLOSE, triggerTask = null, remoteTransition = null, displayChange = null }
+12-30 16:40:35.512   834   868 V WindowManagerShell: onTransitionReady android.os.BinderProxy@4a197b0: {id=9 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{191d236 u0 com.android.intentresolver/.ChooserActivity)/@0x7256629 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-30 16:40:35.513   834   868 V WindowManagerShell: Playing animation for (#9)android.os.BinderProxy@4a197b0@0
+12-30 16:40:35.513   834   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@3bd6c1c
+12-30 16:40:35.513   834   868 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@83fc025
+12-30 16:40:35.513   834   868 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@14e45fa
+12-30 16:40:35.513   834   868 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@10227ab
+12-30 16:40:35.513   834   868 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@f432e08
+12-30 16:40:35.513   834   868 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@9d139a1
+12-30 16:40:35.513   834   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@12ac7c6
+12-30 16:40:35.513   834   868 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=9 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{191d236 u0 com.android.intentresolver/.ChooserActivity)/@0x7256629 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-30 16:40:35.513   834   868 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransi
+12-30 16:40:35.513   834   868 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE 
+12-30 16:40:35.514   834   868 V WindowManagerShell:  Delegate animation for #9 to null
+12-30 16:40:35.514   834   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@1399387
+12-30 16:40:35.514   834   868 V WindowManagerShell: start default transition animation, info = {id=9 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{191d236 u0 com.android.intentresolver/.ChooserActivity)/@0x7256629 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-30 16:40:35.523   526   543 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-30 16:40:35.523   526   543 V WindowManager:     info={id=9 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{191d236 u0 com.android.intentresolver/.ChooserActivity)/@0x642ebec sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-30 16:40:35.523   834   868 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@853be5 animAttr=0x7 type=CLOSE isEntrance=false
+12-30 16:40:35.524   834   868 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@1399387
+12-30 16:40:35.533   834   868 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#9)android.os.BinderProxy@4a197b0@0
+12-30 16:40:35.553   526   543 V WindowManager: Finish Transition #9: created at 12-30 16:40:35.503 collect-started=0.02ms request-sent=0.044ms started=1.654ms ready=5.927ms sent=6.975ms finished=30.689ms
+12-30 16:40:35.852   526  2133 W system_server: Long monitor contention with owner binder:526_1B (2606) at void com.android.server.wm.WindowManagerService.onAnimationFinished()(WindowManagerService.java:8599) waiters=0 in void com.android.server.wm.BLASTSyncEngine$SyncGroup$1CommitCallback.onCommitted(android.view.SurfaceControl$Transaction) for 308ms
+12-30 16:40:35.854   834   868 V WindowManagerShell: Track 0 became idle
+12-30 16:40:35.854   834   868 V WindowManagerShell: All active transition animations finished
+12-30 16:40:35.857   526  2615 I ImeTracker: com.cricloop.app:e10bd537: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-30 16:40:35.857   526  2615 I ImeTracker: com.cricloop.app:e10bd537: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-30 16:40:35.862  1562  1562 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.cricloop.app fieldId=0 fieldName=null extras=null}, false)
+12-30 16:40:35.895   526   821 W WindowManager: Failed looking up window session=Session{a8d1e46 6022:u0a10092} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:6034 com.android.server.wm.Session.setOnBackInvokedCallbackInfo:944 android.view.IWindowSession$Stub.onTransact:1145 
+12-30 16:40:35.895   526   821 I WindowManager: setOnBackInvokedCallback(): No window state for package:com.android.intentresolver
+12-30 16:40:36.507   526   614 D ActivityManager: freezing 2441 com.google.android.tts
+12-30 16:40:36.599   526   614 D ActivityManager: freezing 5066 com.google.android.googlequicksearchbox
+12-30 16:40:36.957   526   614 D ActivityManager: freezing 1817 com.google.android.youtube
+12-30 16:40:37.219   526   614 D ActivityManager: freezing 4126 com.google.android.gm
+12-30 16:40:37.684  6108  6108 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libs
+12-30 16:40:37.717  6108  6108 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-30 16:40:37.717  6108  6108 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-30 16:40:37.717  6108  6108 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-30 16:40:37.789   526   614 D ActivityManager: freezing 1791 com.google.android.apps.youtube.music
+12-30 16:40:38.545   526   614 D ActivityManager: freezing 3199 com.google.android.gms.unstable
+12-30 16:40:38.836   526   539 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-30 16:40:39.655   834   868 V WindowManagerShell: Transition requested: android.os.BinderProxy@552b161 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.cricloop.app/.MainActivity } baseActivity=ComponentInfo{com.cricloop.app/com.cricloop.app.MainActivity} topActivity=ComponentInfo{com.google.andro
+12-30 16:40:39.655   526  1808 I ActivityTaskManager: START u0 {act=android.intent.action.GET_CONTENT typ=image/* cmp=com.google.android.providers.media.module/com.android.providers.media.photopicker.PhotoPickerGetContentActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-30 16:40:39.664   526   554 I ActivityManager: Start proc 6136:com.google.android.providers.media.module:PhotoPicker/u0a173 for next-top-activity {com.google.android.providers.media.module/com.android.providers.media.photopicker.PhotoPickerGetContentActivity}
+12-30 16:40:39.858   526   539 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10173. pid: 6136
+12-30 16:40:40.676   834   868 V WindowManagerShell: onTransitionReady android.os.BinderProxy@552b161: {id=10 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{d4bf51f u0 com.google.android.providers.media.module/com.android.providers.media.photopicker.PhotoPickerGetContentActivity)/@0x11bcd74 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2
+12-30 16:40:40.676   834   868 V WindowManagerShell: Playing animation for (#10)android.os.BinderProxy@552b161@0
+12-30 16:40:40.676   834   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@3bd6c1c
+12-30 16:40:40.676   834   868 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@83fc025
+12-30 16:40:40.676   834   868 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@14e45fa
+12-30 16:40:40.676   834   868 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@10227ab
+12-30 16:40:40.676   834   868 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@f432e08
+12-30 16:40:40.676   834   868 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@9d139a1
+12-30 16:40:40.676   834   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@12ac7c6
+12-30 16:40:40.676   834   868 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=10 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{d4bf51f u0 com.google.android.providers.media.module/com.android.providers.media.photopicker.PhotoPickerGetContentActivity)/@0x11bcd74 sb=Rect(0, 0 - 0, 0) eb
+12-30 16:40:40.676   834   868 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransi
+12-30 16:40:40.676   834   868 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE 
+12-30 16:40:40.676   834   868 V WindowManagerShell:  Delegate animation for #10 to null
+12-30 16:40:40.676   834   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@1399387
+12-30 16:40:40.676   834   868 V WindowManagerShell: start default transition animation, info = {id=10 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{d4bf51f u0 com.google.android.providers.media.module/com.android.providers.media.photopicker.PhotoPickerGetContentActivity)/@0x11bcd74 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) d=
+12-30 16:40:40.677   834   868 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@ce24ce0 animAttr=0x4 type=OPEN isEntrance=true
+12-30 16:40:40.679   834   868 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@1399387
+12-30 16:40:40.682   526   543 I ActivityTaskManager: Displayed com.google.android.providers.media.module/com.android.providers.media.photopicker.PhotoPickerGetContentActivity for user 0: +1s26ms
+12-30 16:40:40.682   526   543 V WindowManager: Sent Transition #10 createdAt=12-30 16:40:39.651 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.cricloop.app/.MainActivity } baseActivity=ComponentInfo{com.cricloop.app/com.cricloop.app.MainActivity} topActivity=ComponentInfo{com.google.an
+12-30 16:40:40.682   526   543 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-30 16:40:40.683   526   543 V WindowManager:     info={id=10 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{d4bf51f u0 com.google.android.providers.media.module/com.android.providers.media.photopicker.PhotoPickerGetContentActivity)/@0x2579c3e sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) d=-1->0 r=-1->0:-1}]}
+12-30 16:40:40.705   834   868 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#10)android.os.BinderProxy@552b161@0
+12-30 16:40:40.719   834   868 V WindowManagerShell: Track 0 became idle
+12-30 16:40:40.719   834   868 V WindowManagerShell: All active transition animations finished
+12-30 16:40:40.732   526   543 V WindowManager: Finish Transition #10: created at 12-30 16:40:39.651 collect-started=0.034ms request-sent=2.937ms started=4.586ms ready=115.244ms sent=1023.927ms finished=1066.933ms
+12-30 16:40:41.265   526  2613 I ActivityManager: PendingStartActivityUids startActivity to updateOomAdj delay:1499ms, uid:10173
+12-30 16:40:44.130   526   553 D ActivityManager: sync unfroze 3268 com.google.android.apps.wallpaper for 3
+12-30 16:40:45.530   526   614 D ActivityManager: freezing 6022 com.android.intentresolver
+12-30 16:40:45.952   834   868 V WindowManagerShell: Transition requested: android.os.BinderProxy@cd9023f TransitionRequestInfo { type = CLOSE, triggerTask = null, remoteTransition = null, displayChange = null }
+12-30 16:40:45.958   526   543 V WindowManager: Sent Transition #11 createdAt=12-30 16:40:45.952 via request=TransitionRequestInfo { type = CLOSE, triggerTask = null, remoteTransition = null, displayChange = null }
+12-30 16:40:45.959   526   543 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-30 16:40:45.959   526   543 V WindowManager:     info={id=11 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{d4bf51f u0 com.google.android.providers.media.module/com.android.providers.media.photopicker.PhotoPickerGetContentActivity)/@0x2579c3e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-30 16:40:45.960   834   868 V WindowManagerShell: onTransitionReady android.os.BinderProxy@cd9023f: {id=11 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{d4bf51f u0 com.google.android.providers.media.module/com.android.providers.media.photopicker.PhotoPickerGetContentActivity)/@0x2cf570c sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 -
+12-30 16:40:45.960   834   868 V WindowManagerShell: Playing animation for (#11)android.os.BinderProxy@cd9023f@0
+12-30 16:40:45.960   834   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@3bd6c1c
+12-30 16:40:45.960   834   868 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@83fc025
+12-30 16:40:45.960   834   868 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@14e45fa
+12-30 16:40:45.960   834   868 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@10227ab
+12-30 16:40:45.960   834   868 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@f432e08
+12-30 16:40:45.960   834   868 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@9d139a1
+12-30 16:40:45.960   834   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@12ac7c6
+12-30 16:40:45.961   834   868 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=11 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{d4bf51f u0 com.google.android.providers.media.module/com.android.providers.media.photopicker.PhotoPickerGetContentActivity)/@0x2cf570c sb=Rect(0, 0 - 1080, 
+12-30 16:40:45.961   834   868 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransi
+12-30 16:40:45.961   834   868 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE 
+12-30 16:40:45.961   834   868 V WindowManagerShell:  Delegate animation for #11 to null
+12-30 16:40:45.961   834   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@1399387
+12-30 16:40:45.961   834   868 V WindowManagerShell: start default transition animation, info = {id=11 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{d4bf51f u0 com.google.android.providers.media.module/com.android.providers.media.photopicker.PhotoPickerGetContentActivity)/@0x2cf570c sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 
+12-30 16:40:45.967   834   868 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@4a0d7f8 animAttr=0x7 type=CLOSE isEntrance=false
+12-30 16:40:45.967   834   868 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@1399387
+12-30 16:40:45.992   834   868 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#11)android.os.BinderProxy@cd9023f@0
+12-30 16:40:46.002   526   543 V WindowManager: Finish Transition #11: created at 12-30 16:40:45.952 collect-started=0.02ms request-sent=0.045ms started=1.987ms ready=4.242ms sent=6.438ms finished=41.701ms
+12-30 16:40:46.036   834   868 V WindowManagerShell: Track 0 became idle
+12-30 16:40:46.036   834   868 V WindowManagerShell: All active transition animations finished
+12-30 16:40:46.048   526  2605 I ImeTracker: com.cricloop.app:853fee73: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-30 16:40:46.048   526  2605 I ImeTracker: com.cricloop.app:853fee73: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-30 16:40:46.062  1562  1562 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.cricloop.app fieldId=0 fieldName=null extras=null}, false)
+12-30 16:40:49.155  1562  1562 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.cricloop.app fieldId=0 fieldName=null extras=null}, false)
+12-30 16:40:51.395   526   614 D ActivityManager: freezing 3936 com.google.android.configupdater
+12-30 16:40:52.276   526  2605 I ActivityManager: Killing 5743:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i0 (adj 0): isolated not needed
+12-30 16:40:54.158   526   614 D ActivityManager: freezing 3268 com.google.android.apps.wallpaper
+12-30 16:40:54.511   834   868 V WindowManagerShell: Transition requested: android.os.BinderProxy@77ba4 TransitionRequestInfo { type = CHANGE, triggerTask = null, remoteTransition = null, displayChange = DisplayChange { displayId = 0, startAbsBounds = null, endAbsBounds = null, startRotation = 0, endRotation = 1, physicalDisplayChanged = false } }
+12-30 16:40:54.527   526  2059 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h363dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(128, 0 - 2400, 1017) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=und
+12-30 16:40:54.542   526  2059 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mA
+12-30 16:40:54.543   526  2059 I WindowManager: Override config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h363dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(128, 0 - 2400, 1017) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=
+12-30 16:40:54.630   526  2059 V ActivityTaskManager: Sending to IME proc com.google.android.inputmethod.latin new config {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h363dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(128, 0 - 2400, 1017) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDispl
+12-30 16:40:54.655   834   868 V WindowManagerShell: Display changed: 0
+12-30 16:40:54.686   526   553 D ActivityManager: sync unfroze 3199 com.google.android.gms.unstable for 3
+12-30 16:40:54.738  1562  1562 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.cricloop.app fieldId=0 fieldName=null extras=null}, true)
+12-30 16:40:54.742   526   540 I WindowManager: finishDrawing of orientation change: Window{4a7c6ab u0 ScreenDecorOverlayBottom} 98ms
+12-30 16:40:54.745   526   540 I WindowManager: finishDrawing of orientation change: Window{1b4d76d u0 ScreenDecorOverlay} 101ms
+12-30 16:40:54.891   526   540 I WindowManager: finishDrawing of orientation change: Window{ce11f4a u0 com.cricloop.app/com.cricloop.app.MainActivity} 247ms
+12-30 16:40:54.903   834   868 V WindowManagerShell: onTransitionReady android.os.BinderProxy@77ba4: {id=12 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@568fe7e} m=CHANGE f=NONE p=WCT{android.window.IWindowContainerToken$Stub$Proxy@eb2efdf} leash=Surface(name=Task=8)/@0x2f3053d sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 2400, 1080) d=0 r=0->1:0},{WC
+12-30 16:40:54.903   526   543 V WindowManager: Sent Transition #12 createdAt=12-30 16:40:54.510 via request=TransitionRequestInfo { type = CHANGE, triggerTask = null, remoteTransition = null, displayChange = DisplayChange { displayId = 0, startAbsBounds = null, endAbsBounds = null, startRotation = 0, endRotation = 1, physicalDisplayChanged = false } }
+12-30 16:40:54.904   834   868 V WindowManagerShell: Playing animation for (#12)android.os.BinderProxy@77ba4@0
+12-30 16:40:54.904   834   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@3bd6c1c
+12-30 16:40:54.905   834   868 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@83fc025
+12-30 16:40:54.905   834   868 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@14e45fa
+12-30 16:40:54.905   834   868 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@10227ab
+12-30 16:40:54.905   526   543 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-30 16:40:54.905   834   868 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@f432e08
+12-30 16:40:54.905   834   868 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@9d139a1
+12-30 16:40:54.905   526   543 V WindowManager:     info={id=12 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{ab14603 Task{8820293 #8 type=standard I=com.cricloop.app/.MainActivity}}} m=CHANGE f=NONE p=WCT{RemoteToken{90ddfd1 DefaultTaskDisplayArea@55793219}} leash=Surface(name=Task=8)/@0x779b0bd sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 2400, 1080) d=0 r=0->1:0},{WCT{RemoteToken{90dd
+12-30 16:40:54.907   834   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@12ac7c6
+12-30 16:40:54.907   834   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@1399387
+12-30 16:40:54.907   834   868 V WindowManagerShell: start default transition animation, info = {id=12 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@568fe7e} m=CHANGE f=NONE p=WCT{android.window.IWindowContainerToken$Stub$Proxy@eb2efdf} leash=Surface(name=Task=8)/@0x2f3053d sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 2400, 1080) d=0 r=0->1:0},{WCT{and
+12-30 16:40:54.907   834   868 V WindowManagerShell: Display is changing, resolve the animation hint.
+12-30 16:40:54.907   834   868 V WindowManagerShell:   task 8 isn't requesting seamless, so not seamless.
+12-30 16:40:54.913   834   868 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@1399387
+12-30 16:40:54.933   834   868 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#12)android.os.BinderProxy@77ba4@0
+12-30 16:40:54.936   526   543 V WindowManager: Finish Transition #12: created at 12-30 16:40:54.510 collect-started=0.04ms request-sent=0.057ms started=12.796ms ready=125.006ms sent=384.173ms finished=425.287ms
+12-30 16:40:54.944   834   868 V WindowManagerShell: Track 0 became idle
+12-30 16:40:54.944   834   868 V WindowManagerShell: All active transition animations finished
+12-30 16:40:55.021   526  2059 I WindowManager: finishDrawing of orientation change: Window{913e33c u0 NavigationBar0} 377ms
+12-30 16:40:55.325   526  2059 I WindowManager: finishDrawing of orientation change: Window{ab8ee60 u0 StatusBar} 681ms
+12-30 16:40:55.969   526   614 D ActivityManager: freezing 6136 com.google.android.providers.media.module:PhotoPicker
+12-30 16:40:56.529   526   614 D ActivityManager: freezing 2308 com.google.android.contacts
+12-30 16:40:58.782   834   868 V WindowManagerShell: Transition requested: android.os.BinderProxy@3d98a9c TransitionRequestInfo { type = CHANGE, triggerTask = null, remoteTransition = null, displayChange = DisplayChange { displayId = 0, startAbsBounds = null, endAbsBounds = null, startRotation = 1, endRotation = 0, physicalDisplayChanged = false } }
+12-30 16:40:58.785   526   540 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=unde
+12-30 16:40:58.790   526   540 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h363dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(128, 0 - 2400, 1017) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined m
+12-30 16:40:58.791   526   540 I WindowManager: Override config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=u
+12-30 16:40:58.828   526   540 V ActivityTaskManager: Sending to IME proc com.google.android.inputmethod.latin new config {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDispla
+12-30 16:40:58.858   834   868 V WindowManagerShell: Display changed: 0
+12-30 16:40:58.885  1562  1562 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.cricloop.app fieldId=0 fieldName=null extras=null}, true)
+12-30 16:40:58.905   526   540 I WindowManager: finishDrawing of orientation change: Window{4a7c6ab u0 ScreenDecorOverlayBottom} 61ms
+12-30 16:40:58.923   526   539 I WindowManager: finishDrawing of orientation change: Window{1b4d76d u0 ScreenDecorOverlay} 79ms
+12-30 16:40:58.924   526   539 I WindowManager: finishDrawing of orientation change: Window{913e33c u0 NavigationBar0} 80ms
+12-30 16:40:58.972   526   539 I WindowManager: finishDrawing of orientation change: Window{ce11f4a u0 com.cricloop.app/com.cricloop.app.MainActivity} 128ms
+12-30 16:40:58.988   834   868 V WindowManagerShell: onTransitionReady android.os.BinderProxy@3d98a9c: {id=13 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@8fbf480} m=CHANGE f=NONE p=WCT{android.window.IWindowContainerToken$Stub$Proxy@2c64ab9} leash=Surface(name=Task=8)/@0x2fa5167 sb=Rect(0, 0 - 2400, 1080) eb=Rect(0, 0 - 1080, 2400) d=0 r=1->0:0},{
+12-30 16:40:58.988   834   868 V WindowManagerShell: Playing animation for (#13)android.os.BinderProxy@3d98a9c@0
+12-30 16:40:58.989   834   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@3bd6c1c
+12-30 16:40:58.989   834   868 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@83fc025
+12-30 16:40:58.989   834   868 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@14e45fa
+12-30 16:40:58.989   834   868 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@10227ab
+12-30 16:40:58.989   834   868 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@f432e08
+12-30 16:40:58.989   834   868 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@9d139a1
+12-30 16:40:58.989   834   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@12ac7c6
+12-30 16:40:58.989   834   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@1399387
+12-30 16:40:58.989   834   868 V WindowManagerShell: start default transition animation, info = {id=13 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@8fbf480} m=CHANGE f=NONE p=WCT{android.window.IWindowContainerToken$Stub$Proxy@2c64ab9} leash=Surface(name=Task=8)/@0x2fa5167 sb=Rect(0, 0 - 2400, 1080) eb=Rect(0, 0 - 1080, 2400) d=0 r=1->0:0},{WCT{and
+12-30 16:40:58.989   834   868 V WindowManagerShell: Display is changing, resolve the animation hint.
+12-30 16:40:58.989   834   868 V WindowManagerShell:   task 8 isn't requesting seamless, so not seamless.
+12-30 16:40:58.990   834   868 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@1399387
+12-30 16:40:58.992   526   543 V WindowManager: Sent Transition #13 createdAt=12-30 16:40:58.781 via request=TransitionRequestInfo { type = CHANGE, triggerTask = null, remoteTransition = null, displayChange = DisplayChange { displayId = 0, startAbsBounds = null, endAbsBounds = null, startRotation = 1, endRotation = 0, physicalDisplayChanged = false } }
+12-30 16:40:58.992   526   543 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-30 16:40:58.992   526   543 V WindowManager:     info={id=13 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{ab14603 Task{8820293 #8 type=standard I=com.cricloop.app/.MainActivity}}} m=CHANGE f=NONE p=WCT{RemoteToken{90ddfd1 DefaultTaskDisplayArea@55793219}} leash=Surface(name=Task=8)/@0x779b0bd sb=Rect(0, 0 - 2400, 1080) eb=Rect(0, 0 - 1080, 2400) d=0 r=1->0:0},{WCT{RemoteToken{90dd
+12-30 16:40:59.047   526   540 I WindowManager: finishDrawing of orientation change: Window{ab8ee60 u0 StatusBar} 203ms
+12-30 16:40:59.056   834   868 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#13)android.os.BinderProxy@3d98a9c@0
+12-30 16:40:59.062   526   543 V WindowManager: Finish Transition #13: created at 12-30 16:40:58.781 collect-started=0.051ms request-sent=0.07ms started=2.403ms ready=61.87ms sent=198.213ms finished=280.6ms
+12-30 16:40:59.078   834   868 V WindowManagerShell: Track 0 became idle
+12-30 16:40:59.078   834   868 V WindowManagerShell: All active transition animations finished
+12-30 16:41:01.163   526   614 D ActivityManager: freezing 4392 com.google.android.apps.messaging
+12-30 16:41:01.164   526   614 D ActivityManager: freezing 5390 com.google.android.settings.intelligence
+12-30 16:41:01.164   526   614 D ActivityManager: freezing 1586 com.google.android.apps.wellbeing
+12-30 16:41:01.802   526   539 I ActivityManager: Force stopping com.cricloop.app appid=10192 user=0: from pid 6262
+12-30 16:41:01.804   526   539 I ActivityManager: Killing 3064:com.cricloop.app/u0a192 (adj 0): stop com.cricloop.app due to from pid 6262
+12-30 16:41:01.805   526   539 W ActivityTaskManager: Force removing ActivityRecord{65a9b82 u0 com.cricloop.app/.MainActivity t8 f}}: app died, no saved state
+12-30 16:41:01.806   526   539 W InputManager-JNI: Input channel object 'Letterbox_fullWindow_ActivityRecord{65a9b82 u0 com.cricloop.app/.MainActivity t8} (client)' was disposed without first being removed with the input manager!
+12-30 16:41:01.807   834   868 V WindowManagerShell: Transition requested: android.os.BinderProxy@580116c TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.cricloop.app/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.cricloop.app/com.cricloop.app.M
+12-30 16:41:01.838  1045  1045 D CarrierSvcBindHelper: onHandleForceStop: [com.cricloop.app]
+12-30 16:41:01.851   526  2120 I ImeTracker: com.cricloop.app:32b3b3c5: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-30 16:41:01.851   526  2120 I ImeTracker: com.cricloop.app:32b3b3c5: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-30 16:41:01.851   526  2483 I WindowManager: WIN DEATH: Window{ce11f4a u0 com.cricloop.app/com.cricloop.app.MainActivity}
+12-30 16:41:01.851   526  2483 W InputManager-JNI: Input channel object 'ce11f4a com.cricloop.app/com.cricloop.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-30 16:41:01.853   526  1917 V ActivityManager: Got obituary of 3064:com.cricloop.app
+12-30 16:41:01.887   526  2483 W WindowManager: Failed to deliver inset control state change to w=Window{ce11f4a u0 com.cricloop.app/com.cricloop.app.MainActivity EXITING}
+12-30 16:41:01.887   526  2483 W WindowManager: android.os.DeadObjectException
+12-30 16:41:01.887   526  2483 W WindowManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-30 16:41:01.887   526  2483 W WindowManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-30 16:41:01.887   526  2483 W WindowManager: 	at android.view.IWindow$Stub$Proxy.insetsControlChanged(IWindow.java:479)
+12-30 16:41:01.887   526  2483 W WindowManager: 	at com.android.server.wm.WindowState.notifyInsetsControlChanged(WindowState.java:3802)
+12-30 16:41:01.887   526  2483 W WindowManager: 	at com.android.server.wm.InsetsStateController.lambda$notifyPendingInsetsControlChanged$3(InsetsStateController.java:343)
+12-30 16:41:01.887   526  2483 W WindowManager: 	at com.android.server.wm.InsetsStateController.$r8$lambda$8yykPRG1GyNq_J17QvL9d5xANMc(InsetsStateController.java:0)
+12-30 16:41:01.887   526  2483 W WindowManager: 	at com.android.server.wm.InsetsStateController$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-30 16:41:01.887   526  2483 W WindowManager: 	at com.android.server.wm.WindowAnimator.executeAfterPrepareSurfacesRunnables(WindowAnimator.java:294)
+12-30 16:41:01.887   526  2483 W WindowManager: 	at com.android.server.wm.RootWindowContainer.performSurfacePlacementNoTrace(RootWindowContainer.java:811)
+12-30 16:41:01.887   526  2483 W WindowManager: 	at com.android.server.wm.RootWindowContainer.performSurfacePlacement(RootWindowContainer.java:756)
+12-30 16:41:01.887   526  2483 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacementLoop(WindowSurfacePlacer.java:177)
+12-30 16:41:01.887   526  2483 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacement(WindowSurfacePlacer.java:126)
+12-30 16:41:01.887   526  2483 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacement(WindowSurfacePlacer.java:115)
+12-30 16:41:01.887   526  2483 W WindowManager: 	at com.android.server.wm.WindowState.setupWindowForRemoveOnExit(WindowState.java:2538)
+12-30 16:41:01.887   526  2483 W WindowManager: 	at com.android.server.wm.WindowState.removeIfPossible(WindowState.java:2498)
+12-30 16:41:01.887   526  2483 W WindowManager: 	at com.android.server.wm.WindowState$DeathRecipient.binderDied(WindowState.java:2929)
+12-30 16:41:01.887   526  2483 W WindowManager: 	at android.os.IBinder$DeathRecipient.binderDied(IBinder.java:319)
+12-30 16:41:01.887   526  2483 W WindowManager: 	at android.os.BinderProxy.sendDeathNotice(BinderProxy.java:704)
+12-30 16:41:01.935   526  2200 W ActivityTaskManager: callingPackage for (uid=2000, pid=6268) has no WPC
+12-30 16:41:01.944   526  2200 I ActivityTaskManager: Add Task{8820293 #8 type=standard I=com.cricloop.app/.MainActivity} to hidden list because adding Task{23c8fb6 #9 type=standard I=com.cricloop.app/.MainActivity}
+12-30 16:41:01.945   526  2200 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.cricloop.app/.MainActivity} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-30 16:41:01.979   526   554 I ActivityManager: Start proc 6271:com.cricloop.app/u0a192 for next-top-activity {com.cricloop.app/com.cricloop.app.MainActivity}
+12-30 16:41:02.046   526  1985 D CoreBackPreview: Window{1fa0553 u0 Splash Screen com.cricloop.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@f223389, mPriority=0, mIsAnimationCallback=false}
+12-30 16:41:02.063  6271  6271 I om.cricloop.app: Using CollectorTypeCC GC.
+12-30 16:41:02.067  6271  6271 W om.cricloop.app: Unexpected CPU variant for x86: x86_64.
+12-30 16:41:02.067  6271  6271 W om.cricloop.app: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-30 16:41:02.122  6271  6271 E om.cricloop.app: Not starting debugger since process cannot load the jdwp agent.
+12-30 16:41:02.326  6271  6271 D nativeloader: Configuring clns-6 for other apk /data/app/~~zePx5aD9v8Y2_BDCByeLSQ==/com.cricloop.app-vEx3u2GoJQm3qhVXuAEMEA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~zePx5aD9v8Y2_BDCByeLSQ==/com.cricloop.app-vEx3u2GoJQm3qhVXuAEMEA==/lib/x86_64:/data/app/~~zePx5aD9v8Y2_BDCByeLSQ==/com.cricloop.app-vEx3u2GoJQm3qhVXuAEMEA==/base.apk!
+12-30 16:41:02.330  6271  6271 V GraphicsEnvironment: ANGLE GameManagerService for com.cricloop.app: false
+12-30 16:41:02.330  6271  6271 V GraphicsEnvironment: com.cricloop.app is not listed in per-application setting
+12-30 16:41:02.333   526  1985 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 6271
+12-30 16:41:02.443   526   546 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{5db41b0 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+12-30 16:41:02.444   526   546 W ActivityTaskManager: Activity pause timeout for ActivityRecord{5db41b0 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+12-30 16:41:02.600   834   868 V WindowManagerShell: onTransitionReady android.os.BinderProxy@580116c: {id=14 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@4a3d521} m=OPEN f=MOVE_TO_TOP leash=Surface(name=Task=9)/@0x4ab237a sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@d37fd46} m=CLOSE
+12-30 16:41:02.600   834   868 V WindowManagerShell: Playing animation for (#14)android.os.BinderProxy@580116c@0
+12-30 16:41:02.600   834   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@3bd6c1c
+12-30 16:41:02.600   834   868 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@83fc025
+12-30 16:41:02.600   834   868 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@14e45fa
+12-30 16:41:02.600   834   868 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@10227ab
+12-30 16:41:02.600   834   868 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@f432e08
+12-30 16:41:02.600   834   868 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@9d139a1
+12-30 16:41:02.600   834   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@12ac7c6
+12-30 16:41:02.600   834   868 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=14 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@4a3d521} m=OPEN f=MOVE_TO_TOP leash=Surface(name=Task=9)/@0x4ab237a sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Pr
+12-30 16:41:02.600   834   868 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransi
+12-30 16:41:02.600   834   868 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE 
+12-30 16:41:02.600   834   868 V WindowManagerShell:  Delegate animation for #14 to null
+12-30 16:41:02.600   834   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@1399387
+12-30 16:41:02.600   834   868 V WindowManagerShell: start default transition animation, info = {id=14 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@4a3d521} m=OPEN f=MOVE_TO_TOP leash=Surface(name=Task=9)/@0x4ab237a sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@d37fd46} m=CLOSE f=NONE
+12-30 16:41:02.601   834   868 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@8c7a25d animAttr=0xb type=CLOSE isEntrance=false
+12-30 16:41:02.602   834   868 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@ecf3fa0 animAttr=0xa type=CLOSE isEntrance=true
+12-30 16:41:02.602   526   546 W WindowManager: Failed to deliver inset control state change to w=Window{ce11f4a u0 com.cricloop.app/com.cricloop.app.MainActivity EXITING}
+12-30 16:41:02.602   526   546 W WindowManager: android.os.DeadObjectException
+12-30 16:41:02.602   526   546 W WindowManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-30 16:41:02.602   526   546 W WindowManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-30 16:41:02.602   526   546 W WindowManager: 	at android.view.IWindow$Stub$Proxy.insetsControlChanged(IWindow.java:479)
+12-30 16:41:02.602   526   546 W WindowManager: 	at com.android.server.wm.WindowState.notifyInsetsControlChanged(WindowState.java:3802)
+12-30 16:41:02.602   526   546 W WindowManager: 	at com.android.server.wm.InsetsStateController.lambda$notifyPendingInsetsControlChanged$3(InsetsStateController.java:343)
+12-30 16:41:02.602   526   546 W WindowManager: 	at com.android.server.wm.InsetsStateController.$r8$lambda$8yykPRG1GyNq_J17QvL9d5xANMc(InsetsStateController.java:0)
+12-30 16:41:02.602   526   546 W WindowManager: 	at com.android.server.wm.InsetsStateController$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-30 16:41:02.602   526   546 W WindowManager: 	at com.android.server.wm.WindowAnimator.executeAfterPrepareSurfacesRunnables(WindowAnimator.java:294)
+12-30 16:41:02.602   526   546 W WindowManager: 	at com.android.server.wm.RootWindowContainer.performSurfacePlacementNoTrace(RootWindowContainer.java:811)
+12-30 16:41:02.602   526   546 W WindowManager: 	at com.android.server.wm.RootWindowContainer.performSurfacePlacement(RootWindowContainer.java:756)
+12-30 16:41:02.602   526   546 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacementLoop(WindowSurfacePlacer.java:177)
+12-30 16:41:02.602   526   546 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacement(WindowSurfacePlacer.java:126)
+12-30 16:41:02.602   526   546 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacement(WindowSurfacePlacer.java:115)
+12-30 16:41:02.602   526   546 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.continueLayout(WindowSurfacePlacer.java:97)
+12-30 16:41:02.602   526   546 W WindowManager: 	at com.android.server.wm.ActivityTaskManagerService.continueWindowLayout(ActivityTaskManagerService.java:4660)
+12-30 16:41:02.602   526   546 W WindowManager: 	at com.android.server.wm.ActivityRecord.activityPaused(ActivityRecord.java:6353)
+12-30 16:41:02.602   526   546 W WindowManager: 	at com.android.server.wm.ActivityRecord$1.run(ActivityRecord.java:996)
+12-30 16:41:02.602   526   546 W WindowManager: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-30 16:41:02.602   526   546 W WindowManager: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-30 16:41:02.602   526   546 W WindowManager: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-30 16:41:02.602   526   546 W WindowManager: 	at android.os.Looper.loop(Looper.java:294)
+12-30 16:41:02.602   526   546 W WindowManager: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-30 16:41:02.602   526   546 W WindowManager: 	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+12-30 16:41:02.606   526   543 V WindowManager: Sent Transition #14 createdAt=12-30 16:41:01.805 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.cricloop.app/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.cricloop.app/com.cricloop.ap
+12-30 16:41:02.606   526   543 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-30 16:41:02.606   526   543 V WindowManager:     info={id=14 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{9f52ef2 Task{23c8fb6 #9 type=standard I=com.cricloop.app/.MainActivity}}} m=OPEN f=MOVE_TO_TOP leash=Surface(name=Task=9)/@0xfe65266 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{ab14603 Task{8820293 #8 type=standard I=com.cricloop.app/.MainActivit
+12-30 16:41:02.607   834   868 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@1399387
+12-30 16:41:02.645   834   868 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#14)android.os.BinderProxy@580116c@0
+12-30 16:41:02.646   526   543 V WindowManager: Finish Transition #14: created at 12-30 16:41:01.805 collect-started=0.031ms request-sent=0.07ms started=3.722ms ready=656.592ms sent=794.173ms finished=840.404ms
+12-30 16:41:02.647   526   597 W WindowManager: Exception thrown during dispatchAppVisibility Window{ce11f4a u0 com.cricloop.app/com.cricloop.app.MainActivity EXITING}
+12-30 16:41:02.647   526   597 W WindowManager: android.os.DeadObjectException
+12-30 16:41:02.647   526   597 W WindowManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-30 16:41:02.647   526   597 W WindowManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-30 16:41:02.647   526   597 W WindowManager: 	at android.view.IWindow$Stub$Proxy.dispatchAppVisibility(IWindow.java:546)
+12-30 16:41:02.647   526   597 W WindowManager: 	at com.android.server.wm.WindowState.sendAppVisibilityToClients(WindowState.java:3271)
+12-30 16:41:02.647   526   597 W WindowManager: 	at com.android.server.wm.WindowContainer.sendAppVisibilityToClients(WindowContainer.java:1221)
+12-30 16:41:02.647   526   597 W WindowManager: 	at com.android.server.wm.WindowToken.setClientVisible(WindowToken.java:409)
+12-30 16:41:02.647   526   597 W WindowManager: 	at com.android.server.wm.ActivityRecord.setClientVisible(ActivityRecord.java:6946)
+12-30 16:41:02.647   526   597 W WindowManager: 	at com.android.server.wm.ActivityRecord.postApplyAnimation(ActivityRecord.java:5637)
+12-30 16:41:02.647   526   597 W WindowManager: 	at com.android.server.wm.ActivityRecord.commitVisibility(ActivityRecord.java:5580)
+12-30 16:41:02.647   526   597 W WindowManager: 	at com.android.server.wm.Transition.finishTransition(Transition.java:1151)
+12-30 16:41:02.647   526   597 W WindowManager: 	at com.android.server.wm.TransitionController.finishTransition(TransitionController.java:868)
+12-30 16:41:02.647   526   597 W WindowManager: 	at com.android.server.wm.WindowOrganizerController.finishTransition(WindowOrganizerController.java:396)
+12-30 16:41:02.647   526   597 W WindowManager: 	at android.window.IWindowOrganizerController$Stub.onTransact(IWindowOrganizerController.java:286)
+12-30 16:41:02.647   526   597 W WindowManager: 	at com.android.server.wm.WindowOrganizerController.onTransact(WindowOrganizerController.java:181)
+12-30 16:41:02.647   526   597 W WindowManager: 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-30 16:41:02.647   526   597 W WindowManager: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-30 16:41:02.650   526   597 W WindowManager: Failed to deliver inset control state change to w=Window{ce11f4a u0 com.cricloop.app/com.cricloop.app.MainActivity EXITING}
+12-30 16:41:02.650   526   597 W WindowManager: android.os.DeadObjectException
+12-30 16:41:02.650   526   597 W WindowManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-30 16:41:02.650   526   597 W WindowManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-30 16:41:02.650   526   597 W WindowManager: 	at android.view.IWindow$Stub$Proxy.insetsControlChanged(IWindow.java:479)
+12-30 16:41:02.650   526   597 W WindowManager: 	at com.android.server.wm.WindowState.notifyInsetsControlChanged(WindowState.java:3802)
+12-30 16:41:02.650   526   597 W WindowManager: 	at com.android.server.wm.InsetsStateController.lambda$notifyPendingInsetsControlChanged$3(InsetsStateController.java:343)
+12-30 16:41:02.650   526   597 W WindowManager: 	at com.android.server.wm.InsetsStateController.$r8$lambda$8yykPRG1GyNq_J17QvL9d5xANMc(InsetsStateController.java:0)
+12-30 16:41:02.650   526   597 W WindowManager: 	at com.android.server.wm.InsetsStateController$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-30 16:41:02.650   526   597 W WindowManager: 	at com.android.server.wm.WindowAnimator.executeAfterPrepareSurfacesRunnables(WindowAnimator.java:294)
+12-30 16:41:02.650   526   597 W WindowManager: 	at com.android.server.wm.RootWindowContainer.performSurfacePlacementNoTrace(RootWindowContainer.java:811)
+12-30 16:41:02.650   526   597 W WindowManager: 	at com.android.server.wm.RootWindowContainer.performSurfacePlacement(RootWindowContainer.java:756)
+12-30 16:41:02.650   526   597 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacementLoop(WindowSurfacePlacer.java:177)
+12-30 16:41:02.650   526   597 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacement(WindowSurfacePlacer.java:126)
+12-30 16:41:02.650   526   597 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacement(WindowSurfacePlacer.java:115)
+12-30 16:41:02.650   526   597 W WindowManager: 	at com.android.server.wm.WindowState.setupWindowForRemoveOnExit(WindowState.java:2538)
+12-30 16:41:02.650   526   597 W WindowManager: 	at com.android.server.wm.WindowState.removeIfPossible(WindowState.java:2498)
+12-30 16:41:02.650   526   597 W WindowManager: 	at com.android.server.wm.WindowToken.removeAllWindowsIfPossible(WindowToken.java:249)
+12-30 16:41:02.650   526   597 W WindowManager: 	at com.android.server.wm.ActivityRecord.removeIfPossible(ActivityRecord.java:4259)
+12-30 16:41:02.650   526   597 W WindowManager: 	at com.android.server.wm.ActivityRecord.handleCompleteDeferredRemoval(ActivityRecord.java:4266)
+12-30 16:41:02.650   526   597 W WindowManager: 	at com.android.server.wm.WindowContainer.handleCompleteDeferredRemoval(WindowContainer.java:1396)
+12-30 16:41:02.650   526   597 W WindowManager: 	at com.android.server.wm.TaskFragment.handleCompleteDeferredRemoval(TaskFragment.java:2844)
+12-30 16:41:02.650   526   597 W WindowManager: 	at com.android.server.wm.WindowContainer.handleCompleteDeferredRemoval(WindowContainer.java:1396)
+12-30 16:41:02.650   526   597 W WindowManager: 	at com.android.server.wm.WindowContainer.handleCompleteDeferredRemoval(WindowContainer.java:1396)
+12-30 16:41:02.650   526   597 W WindowManager: 	at com.android.server.wm.WindowContainer.handleCompleteDeferredRemoval(WindowContainer.java:1396)
+12-30 16:41:02.650   526   597 W WindowManager: 	at com.android.server.wm.WindowContainer.handleCompleteDeferredRemoval(WindowContainer.java:1396)
+12-30 16:41:02.650   526   597 W WindowManager: 	at com.android.server.wm.WindowContainer.handleCompleteDeferredRemoval(WindowContainer.java:1396)
+12-30 16:41:02.650   526   597 W WindowManager: 	at com.android.server.wm.WindowContainer.handleCompleteDeferredRemoval(WindowContainer.java:1396)
+12-30 16:41:02.650   526   597 W WindowManager: 	at com.android.server.wm.DisplayContent.handleCompleteDeferredRemoval(DisplayContent.java:3382)
+12-30 16:41:02.650   526   597 W WindowManager: 	at com.android.server.wm.Transition.finishTransition(Transition.java:1322)
+12-30 16:41:02.650   526   597 W WindowManager: 	at com.android.server.wm.TransitionController.finishTransition(TransitionController.java:868)
+12-30 16:41:02.650   526   597 W WindowManager: 	at com.android.server.wm.WindowOrganizerController.finishTransition(WindowOrganizerController.java:396)
+12-30 16:41:02.650   526   597 W WindowManager: 	at android.window.IWindowOrganizerController$Stub.onTransact(IWindowOrganizerController.java:286)
+12-30 16:41:02.650   526   597 W WindowManager: 	at com.android.server.wm.WindowOrganizerController.onTransact(WindowOrganizerController.java:181)
+12-30 16:41:02.650   526   597 W WindowManager: 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-30 16:41:02.650   526   597 W WindowManager: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-30 16:41:02.651   526   546 W ActivityManager: setHasOverlayUi called on unknown pid: 3064
+12-30 16:41:02.653   834   868 V WindowManagerShell: Track 0 became idle
+12-30 16:41:02.653   834   868 V WindowManagerShell: All active transition animations finished
+12-30 16:41:02.737  6271  6271 W om.cricloop.app: type=1400 audit(0.0:54): avc:  denied  { read } for  name="max_map_count" dev="proc" ino=72000 scontext=u:r:untrusted_app:s0:c192,c256,c512,c768 tcontext=u:object_r:proc_max_map_count:s0 tclass=file permissive=0 app=com.cricloop.app
+12-30 16:41:03.060   526   597 D CoreBackPreview: Window{76a107f u0 com.cricloop.app/com.cricloop.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@3baf4e4, mPriority=0, mIsAnimationCallback=false}
+12-30 16:41:03.673   526   543 I ActivityTaskManager: Displayed com.cricloop.app/.MainActivity for user 0: +1s727ms
+12-30 16:41:03.674   526   543 I ActivityTaskManager: Fully drawn com.cricloop.app/.MainActivity: +1s727ms
+12-30 16:41:03.677   526  2131 D CoreBackPreview: Window{1fa0553 u0 Splash Screen com.cricloop.app EXITING}: Setting back callback null
+12-30 16:41:03.677   526  2570 W InputManager-JNI: Input channel object '1fa0553 Splash Screen com.cricloop.app (client)' was disposed without first being removed with the input manager!
+12-30 16:41:03.703   526  2570 I ImeTracker: com.cricloop.app:c58365ef: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-30 16:41:03.703   526  2570 I ImeTracker: com.cricloop.app:c58365ef: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-30 16:41:03.710  1562  1562 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.cricloop.app fieldId=0 fieldName=null extras=null}, false)
+12-30 16:41:04.696   526   614 D ActivityManager: freezing 3199 com.google.android.gms.unstable
+12-30 16:41:05.525   526   597 D ActivityManager: sync unfroze 3199 com.google.android.gms.unstable for 6
+12-30 16:41:05.552  3199  6328 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-30 16:41:05.553  3199  6328 W libc    : Access denied finding property "service.adb.tls.port"
+12-30 16:41:06.593   526   614 D ActivityManager: freezing 835 com.google.android.permissioncontroller
+12-30 16:41:06.897   526   614 D ActivityManager: freezing 1958 com.google.android.as.oss
+12-30 16:41:07.736  6271  6333 D ProfileInstaller: Skipping profile installation for com.cricloop.app
+12-30 16:41:11.827   526   614 D ActivityManager: freezing 1046 com.android.settings
+12-30 16:41:17.159  6358  6358 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libs
+12-30 16:41:17.187  6358  6358 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-30 16:41:17.187  6358  6358 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-30 16:41:17.187  6358  6358 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-30 16:41:18.399   526  2200 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-30 16:41:20.597   526   614 D ActivityManager: freezing 3199 com.google.android.gms.unstable
+12-30 16:41:27.485   834   868 V WindowManagerShell: Transition requested: android.os.BinderProxy@a81d0d0 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=7 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity } baseActivity=Componen
+12-30 16:41:27.486   526   544 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=2
+12-30 16:41:27.491   834   868 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+12-30 16:41:27.505   526   546 I ActivityManager: updateOomAdj start time is before than pendingPid added, don't delete it
+12-30 16:41:27.773   526   543 V WindowManager: Sent Transition #15 createdAt=12-30 16:41:27.481 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=7 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity } baseActivity=Compo
+12-30 16:41:27.773   834   868 V WindowManagerShell: onTransitionReady android.os.BinderProxy@a81d0d0: {id=15 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@4ee9e8} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0x47b29fc sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy
+12-30 16:41:27.773   834   868 V WindowManagerShell: Playing animation for (#15)android.os.BinderProxy@a81d0d0@0
+12-30 16:41:27.774   526   543 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-30 16:41:27.774   834   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@3bd6c1c
+12-30 16:41:27.774   834   868 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@83fc025
+12-30 16:41:27.774   834   868 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@14e45fa
+12-30 16:41:27.774   834   868 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@10227ab
+12-30 16:41:27.774   834   868 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@f432e08
+12-30 16:41:27.774   834   868 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@9d139a1
+12-30 16:41:27.774   834   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@12ac7c6
+12-30 16:41:27.774   834   868 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=15 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@4ee9e8} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0x47b29fc sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowConta
+12-30 16:41:27.774   834   868 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransi
+12-30 16:41:27.774   834   868 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE 
+12-30 16:41:27.774   834   868 V WindowManagerShell:  Delegate animation for #15 to RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@a2ef6ff, appThread = android.app.IApplicationThread$Stub$Proxy@d7b0ccc, debugName = QuickstepLaunchHome }
+12-30 16:41:27.775   526   543 V WindowManager:     info={id=15 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{d75ba0a Task{124cb4a #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0x629af85 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{9f52ef2 Task{23c8fb6 #9 type=standard I=com.cricloop.app/.MainActivity}}} m=TO_BACK f=NO
+12-30 16:41:27.775   834   868 V WindowManagerShell:  animated by com.android.wm.shell.transition.RemoteTransitionHandler@12ac7c6
+12-30 16:41:28.499   834   868 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#15)android.os.BinderProxy@a81d0d0@0
+12-30 16:41:28.576   526   543 V WindowManager: Finish Transition #15: created at 12-30 16:41:27.481 collect-started=0.026ms request-sent=3.664ms started=7.851ms ready=7.839ms sent=291.124ms finished=1095.219ms
+12-30 16:41:28.578   834   868 V WindowManagerShell: Track 0 became idle
+12-30 16:41:28.578   834   868 V WindowManagerShell: All active transition animations finished
+12-30 16:41:28.845   526   553 W system_server: Long monitor contention with owner binder:526_2 (540) at void com.android.server.am.ActivityManagerService.trimApplications(boolean, int)(ActivityManagerService.java:16730) waiters=0 in boolean com.android.server.am.BroadcastQueueModernImpl.lambda$new$0(android.os.Message) for 115ms
+12-30 16:41:30.690   526   614 D ActivityManager: freezing 5467 com.google.android.gms
+12-30 16:41:34.061   526   618 D ActivityManager: sync unfroze 5467 com.google.android.gms for 6
+12-30 16:41:34.631   526   618 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.drive.ApiService.RESET_AFTER_BOOT flg=0x4 cmp=com.google.android.gms/.drive.api.ApiService (has extras) } U=0: not found
+12-30 16:41:37.505   526   614 D ActivityManager: freezing 1972 com.google.process.gapps
+12-30 16:41:37.506   526   614 D ActivityManager: freezing 1519 android.process.acore
+12-30 16:41:37.506   526   614 D ActivityManager: freezing 2269 android.process.media
+12-30 16:42:11.551   526   614 D ActivityManager: freezing 5467 com.google.android.gms
+12-30 16:42:15.447   526   553 D ActivityManager: sync unfroze 5467 com.google.android.gms for 3
+12-30 16:42:15.495   526  2131 D ActivityManager: sync unfroze 3199 com.google.android.gms.unstable for 6
+12-30 16:42:15.528  3199  6484 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-30 16:42:15.529  3199  6484 W libc    : Access denied finding property "service.adb.tls.port"
+12-30 16:42:26.506   526   553 D ActivityManager: sync unfroze 5619 com.google.android.gms.ui for 3
+12-30 16:42:30.562   526   614 D ActivityManager: freezing 3199 com.google.android.gms.unstable
+12-30 16:42:32.533   526   614 D ActivityManager: freezing 5467 com.google.android.gms
+12-30 16:42:36.522   526   614 D ActivityManager: freezing 5619 com.google.android.gms.ui
+12-30 16:42:55.865   526   553 D ActivityManager: sync unfroze 5066 com.google.android.googlequicksearchbox for 3
+12-30 16:43:05.619   526   539 D ActivityManager: sync unfroze 5467 com.google.android.gms for 6
+12-30 16:43:05.866   526   614 D ActivityManager: freezing 5066 com.google.android.googlequicksearchbox
+12-30 16:43:30.712   526   614 D ActivityManager: freezing 5467 com.google.android.gms
+12-30 16:43:46.651   526   553 D ActivityManager: sync unfroze 5467 com.google.android.gms for 3
+12-30 16:44:03.729   526   614 D ActivityManager: freezing 5467 com.google.android.gms
+12-30 16:44:17.337   526  2131 D ActivityManager: sync unfroze 5467 com.google.android.gms for 6
+12-30 16:44:27.136   526   539 D ActivityManager: sync unfroze 3199 com.google.android.gms.unstable for 6
+12-30 16:44:27.169  3199  6581 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-30 16:44:27.169  3199  6581 W libc    : Access denied finding property "service.adb.tls.port"
+12-30 16:44:27.315   526   620 I RescueParty: Starting to observe: [android], updated namespace: lmkd_native
+12-30 16:44:27.573     0     0 I init    : processing action (persist.device_config.lmkd_native.thrashing_limit_critical=*) from (/system/etc/init/lmkd.rc:44)
+12-30 16:44:27.576     0     0 I init    : processing action (lmkd.reinit=1) from (/system/etc/init/lmkd.rc:10)
+12-30 16:44:27.578     0     0 I init    : starting service 'exec 24 (/system/bin/lmkd --reinit)'...
+12-30 16:44:27.594     0     0 I init    : ... started service 'exec 24 (/system/bin/lmkd --reinit)' has pid 6589
+12-30 16:44:27.343   134   134 I lowmemorykiller: lmkd data connection established
+12-30 16:44:27.373   134   134 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-30 16:44:27.373   134   134 I lowmemorykiller: Properties reinitilized
+12-30 16:44:27.373  6589  6589 I lowmemorykiller: lmkd updated properties successfully
+12-30 16:44:27.373   134   134 I lowmemorykiller: lmkd data connection dropped
+12-30 16:44:27.373   134   134 I lowmemorykiller: closing lmkd data connection
+12-30 16:44:27.630     0     0 I init    : Service 'exec 24 (/system/bin/lmkd --reinit)' (pid 6589) exited with status 0 oneshot service took 0.050000 seconds in background
+12-30 16:44:27.633     0     0 I init    : Sending signal 9 to service 'exec 24 (/system/bin/lmkd --reinit)' (pid 6589) process group...
+12-30 16:44:34.362   526   614 D ActivityManager: freezing 5467 com.google.android.gms
+12-30 16:44:42.212   526   614 D ActivityManager: freezing 3199 com.google.android.gms.unstable
+12-30 16:44:50.573   526   618 D ActivityManager: sync unfroze 5467 com.google.android.gms for 6
+12-30 16:44:50.596   526  2131 D ActivityManager: sync unfroze 1519 android.process.acore for 7
+12-30 16:45:07.629   526   614 D ActivityManager: freezing 5467 com.google.android.gms
+12-30 16:45:13.745   526   614 D ActivityManager: freezing 2695 com.google.android.dialer
+12-30 16:45:39.293   526   607 D ActivityManager: sync unfroze 4049 com.google.android.projection.gearhead:shared for 6
+12-30 16:45:39.327   526   539 D ActivityManager: sync unfroze 5467 com.google.android.gms for 6
+12-30 16:45:39.985   526   553 D ActivityManager: sync unfroze 1586 com.google.android.apps.wellbeing for 3
+12-30 16:45:39.993   526   553 D ActivityManager: sync unfroze 1791 com.google.android.apps.youtube.music for 3
+12-30 16:45:39.996   526   553 D ActivityManager: sync unfroze 2441 com.google.android.tts for 3
+12-30 16:45:40.002   526   553 D ActivityManager: sync unfroze 4392 com.google.android.apps.messaging for 3
+12-30 16:45:40.250   526   553 D ActivityManager: sync unfroze 5390 com.google.android.settings.intelligence for 3
+12-30 16:45:40.289   526   553 D ActivityManager: sync unfroze 5066 com.google.android.googlequicksearchbox for 3
+12-30 16:45:40.417   526   553 D ActivityManager: sync unfroze 2308 com.google.android.contacts for 3
+12-30 16:45:40.508   526   553 D ActivityManager: sync unfroze 2695 com.google.android.dialer for 3
+12-30 16:45:40.544   526   553 D ActivityManager: sync unfroze 4126 com.google.android.gm for 3
+12-30 16:45:40.774   526   553 D ActivityManager: sync unfroze 4420 com.google.android.marvin.talkback for 3
+12-30 16:45:40.866   526   553 D ActivityManager: sync unfroze 1817 com.google.android.youtube for 3
+12-30 16:45:40.886   526  2614 D ActivityManager: sync unfroze 3045 com.android.chrome for 4
+12-30 16:45:50.295   526   614 D ActivityManager: freezing 2441 com.google.android.tts
+12-30 16:45:50.296   526   614 D ActivityManager: freezing 1791 com.google.android.apps.youtube.music
+12-30 16:45:50.385   526   614 D ActivityManager: freezing 5390 com.google.android.settings.intelligence
+12-30 16:45:50.757   526   614 D ActivityManager: freezing 5066 com.google.android.googlequicksearchbox
+12-30 16:45:50.770   526   614 D ActivityManager: freezing 2308 com.google.android.contacts
+12-30 16:45:50.794   526   614 D ActivityManager: freezing 4420 com.google.android.marvin.talkback
+12-30 16:45:50.827   526   614 D ActivityManager: freezing 4049 com.google.android.projection.gearhead:shared
+12-30 16:45:50.894   526   614 D ActivityManager: freezing 2695 com.google.android.dialer
+12-30 16:45:53.595   526   614 D ActivityManager: freezing 4126 com.google.android.gm
+12-30 16:45:53.595   526   614 D ActivityManager: freezing 1817 com.google.android.youtube
+12-30 16:46:08.812   526   614 D ActivityManager: freezing 5467 com.google.android.gms
+12-30 16:47:23.548   526   553 D ActivityManager: sync unfroze 5467 com.google.android.gms for 3
+12-30 16:47:23.553   526   607 D ActivityManager: sync unfroze 2695 com.google.android.dialer for 6
+12-30 16:47:32.141  6802  6802 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libs
+12-30 16:47:32.167  6802  6802 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-30 16:47:32.171  6802  6802 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-30 16:47:32.171  6802  6802 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-30 16:47:33.297   526  2357 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-30 16:47:33.625   526   614 D ActivityManager: freezing 2695 com.google.android.dialer
+12-30 16:47:36.207  6826  6826 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libs
+12-30 16:47:36.230  6826  6826 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-30 16:47:36.230  6826  6826 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-30 16:47:36.230  6826  6826 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-30 16:47:37.322   526   597 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-30 16:47:40.237  6845  6845 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libs
+12-30 16:47:40.260  6845  6845 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-30 16:47:40.260  6845  6845 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-30 16:47:40.260  6845  6845 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-30 16:47:41.332   526  2131 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-30 16:47:43.730   526   553 D ActivityManager: sync unfroze 3199 com.google.android.gms.unstable for 3
+12-30 16:47:43.731   526   553 D ActivityManager: sync unfroze 5619 com.google.android.gms.ui for 3
+12-30 16:47:44.275  6872  6872 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libs
+12-30 16:47:44.298  6872  6872 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-30 16:47:44.298  6872  6872 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-30 16:47:44.298  6872  6872 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-30 16:47:45.394   526  2483 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-30 16:47:50.805   526  2131 I ActivityManager: Process com.google.android.apps.wellbeing (pid 1586) has died: prev LAST
+12-30 16:47:53.762   526   614 D ActivityManager: freezing 3199 com.google.android.gms.unstable
+12-30 16:47:53.762   526   614 D ActivityManager: freezing 5619 com.google.android.gms.ui
