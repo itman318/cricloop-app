@@ -1,5 +1,6 @@
 #!/bin/bash
 # Installs the real APK on an emulator and walks through it.
+adb shell settings put global hide_error_dialogs 1 # a slow launcher of the emulator must not stand in the way
 mkdir -p phone; python3 test/site.py & S=$!
 bad=0; ok() { if [ "$1" = 0 ]; then echo "PASS $2" >> phone/result.txt; else echo "FAIL $2" >> phone/result.txt; bad=1; fi; tail -1 phone/result.txt; }
 shot() { adb exec-out screencap -p > "phone/$1.png"; }
@@ -11,6 +12,7 @@ adb logcat -c; adb shell am start -W -n com.cricloop.app/.MainActivity | tee -a 
 front; ok $? "opens"
 at 50 61; sleep 3; shot 1b-typing; adb shell input text "http://10.0.2.2:8088"; sleep 1; adb shell input keyevent 66; sleep 8; shot 2-home
 grep -q "^/json/home" site.log; ok $? "the address is checked and the home screen loads"
+[ $bad = 0 ] || { kill $S; exit 1; } # nothing after this can work
 at 45 22; sleep 7; shot 3-match
 grep -q "^/data/.*app.json" site.log; ok $? "a card opens its match"
 adb shell input swipe 500 1700 500 500 300; sleep 2; shot 4-commentary

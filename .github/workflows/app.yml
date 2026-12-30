@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       phone: {description: 'Try the APK on an emulator too', type: boolean, default: true}
-      over: {description: 'Build nothing: try an update from one build to another, both from Releases, such as 9 12', type: string, default: ''}
+      over: {description: 'Build nothing: walk through a build from Releases, such as 12, or try the update from one to another, such as 9 12', type: string, default: ''}
 concurrency: {group: 'app-${{ github.ref }}${{ inputs.over }}', cancel-in-progress: true}
 permissions: {contents: write}
 env: # a build of another branch keeps its pictures and its APK beside those of main
@@ -102,10 +102,10 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
-        with: {api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, script: "bash test/${{ inputs.over && 'over' || 'phone' }}.sh"}
+        with: {api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, script: "bash test/${{ contains(inputs.over, ' ') && 'over' || 'phone' }}.sh"}
       - name: Keep the pictures on their own branch
         if: always()
-        env: {OVER: "${{ inputs.over && '-over' || '' }}"}
+        env: {OVER: "${{ contains(inputs.over, ' ') && '-over' || '' }}"}
         run: |
           mkdir -p phone && cd phone && git init -q -b "phone$AT$OVER" && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Phone test of build ${{ github.run_number }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "phone$AT$OVER"
