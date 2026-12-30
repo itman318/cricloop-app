@@ -45,6 +45,10 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         manifestPlaceholders["host"] = host
+        // the demo app has its own name and place on the phone, beside the real one
+        val demo = System.getenv("CRICLOOP_DEMO") == "true"
+        manifestPlaceholders["label"] = if (demo) "CricLoop Demo" else "CricLoop"
+        if (demo) applicationIdSuffix = ".demo"
     }
 
     buildTypes {

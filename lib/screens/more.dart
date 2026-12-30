@@ -29,7 +29,7 @@ class MoreScreen extends StatelessWidget {
         refRow(context, 'Privacy', '', Icons.lock_outline, () => Navigator.pushNamed(context, '/page/privacy')),
         refRow(context, 'Terms', '', Icons.description_outlined, () => Navigator.pushNamed(context, '/page/terms')),
         if (!app.fixedSite) refRow(context, 'Website address', Uri.parse(app.site).host, Icons.link, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SiteScreen()))),
-        Note('CricLoop $appVersion'),
+        const Note(demo ? 'CricLoop demo $appVersion. The matches, players and scores are samples.' : 'CricLoop $appVersion'),
       ]),
     );
   }

@@ -45,7 +45,7 @@ class _MatchPage extends StatelessWidget {
       );
 }
 
-String shareText(FullMatch m) => [m.name, for (final t in [m.a, m.b]) if (t.score.isNotEmpty) '${t.name} ${t.score}${t.overs.isEmpty ? '' : ' (${t.overs})'}', matchNote(m), m.share].where((s) => s.isNotEmpty).join('\n');
+String shareText(FullMatch m) => [m.name, for (final t in [m.a, m.b]) if (t.score.isNotEmpty) '${t.name} ${t.score}${t.overs.isEmpty ? '' : ' (${t.overs})'}', matchNote(m), m.share, if (demo) 'A sample match from the CricLoop demo, not a real score.'].where((s) => s.isNotEmpty).join('\n');
 
 class MatchView extends StatefulWidget {
   final FullMatch m;
@@ -427,6 +427,7 @@ List<Widget> facts(BuildContext context, FullMatch m) {
     if (m.venue.isNotEmpty) ('Ground', m.venue, null),
     if (m.toss.isNotEmpty) ('Toss', m.toss, null),
     if (m.over && m.note.isNotEmpty) ('Result', m.note, null),
+    if (demo) ('Demo', 'A sample match with made-up players', null),
   ];
   return [factPanel(context, l), const SizedBox(height: 10), for (final t in [m.a, m.b]) if (t.id > 0) Padding(padding: const EdgeInsets.only(bottom: 10), child: Panel(onTap: () => openTeam(context, t.id), child: Row(children: [Badge(t), const SizedBox(width: 12), Expanded(child: Text(t.name, style: st(16.5, b: true))), Icon(Icons.chevron_right, color: Pal.of(context).mu)])))];
 }

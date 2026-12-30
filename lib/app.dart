@@ -6,7 +6,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'models.dart';
 
 /// Set when the app is built (--dart-define=SITE=https://...). Empty: the app asks once.
-const builtSite = String.fromEnvironment('SITE');
+const builtSite = demo ? 'https://demo.invalid' : String.fromEnvironment('SITE');
+
+/// The demo app (--dart-define=DEMO=true): sample matches from a file inside the app, and no website. See demo.dart.
+const demo = bool.fromEnvironment('DEMO');
 
 /// The time now. Tests set it.
 DateTime Function() clock = DateTime.now;

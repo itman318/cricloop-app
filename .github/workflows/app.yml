@@ -6,13 +6,14 @@ on:
     inputs:
       phone: {description: 'Try the APK on an emulator too', type: boolean, default: true}
       over: {description: 'Build nothing: walk through a build from Releases, such as 12, or try the update from one to another, such as 9 12', type: string, default: ''}
-concurrency: {group: 'app-${{ github.ref }}${{ inputs.over }}', cancel-in-progress: true}
+      demo: {description: 'Build the demo app instead: sample matches, no website', type: boolean, default: false}
+concurrency: {group: 'app-${{ github.ref }}${{ inputs.over }}${{ inputs.demo }}', cancel-in-progress: true}
 permissions: {contents: write}
 env: # a build of another branch keeps its pictures and its APK beside those of main
   AT: ${{ github.ref_name != 'main' && format('-{0}', github.ref_name) || '' }}
 jobs:
   check:
-    if: ${{ !inputs.over }}
+    if: ${{ !inputs.over && !inputs.demo }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -109,3 +110,57 @@ jobs:
         run: |
           mkdir -p phone && cd phone && git init -q -b "phone$AT$OVER" && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Phone test of build ${{ github.run_number }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "phone$AT$OVER"
+
+  demo: # its own name and place on the phone, so the real app stays as it is
+    if: ${{ inputs.demo }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env: {CRICLOOP_DEMO: 'true'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21', cache: gradle}
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable, flutter-version: 3.50.4, cache: true}
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test --dart-define=DEMO=true test/demo_test.dart -r expanded
+      - run: flutter test test/logic_test.dart test/bugs_test.dart # the real app, unchanged
+      - name: Build
+        run: |
+          sed -i 's|^  uses-material-design: true|&\n  assets: [demo/sample.json]|' pubspec.yaml # only the demo carries the sample matches
+          flutter build apk --release --target-platform android-arm64,android-arm,android-x64 --build-number ${{ github.run_number }} --dart-define=DEMO=true
+      - name: Sign with v1, v2 and v3 and check the result
+        run: |
+          T=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); V=$(grep -oP '^version: \K[0-9.]+' pubspec.yaml); mkdir -p out; F=out/cricloop-demo-$V-${{ github.run_number }}.apk
+          $T/zipalign -f -P 16 4 build/app/outputs/flutter-apk/app-release.apk $F
+          $T/apksigner sign --ks android/app/test.keystore --ks-key-alias test --ks-pass pass:android --min-sdk-version 21 --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false $F
+          $T/apksigner verify -v --print-certs --min-sdk-version 21 $F
+          $T/aapt2 dump badging $F | grep -E "^package|sdkVersion|targetSdk|native-code|application-label:"
+      - uses: actions/upload-artifact@v4
+        with: {name: demo, path: out}
+      - name: Keep the APK on a release
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: gh release create "demo-${{ github.run_number }}" out/*.apk -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "CricLoop demo, build ${{ github.run_number }}" --notes "Opens without a website, on sample matches. The matches, players and scores are not real. Installs beside the real app."
+
+  demo-phone:
+    needs: demo
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: demo, path: out}
+      - run: gh release download build-12 -R "$GITHUB_REPOSITORY" -p '*.apk' -D real
+        env: {GH_TOKEN: '${{ github.token }}'}
+      - name: Let the emulator use hardware help
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with: {api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, script: bash test/demo.sh}
+      - name: Keep the pictures on their own branch
+        if: always()
+        run: |
+          mkdir -p phone && cd phone && git init -q -b "phone$AT" && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Phone test of demo ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "phone$AT"

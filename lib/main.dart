@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'package:flutter/material.dart' hide Badge;
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'app.dart';
+import 'demo.dart';
 import 'reminders.dart';
 import 'screens/browse.dart';
 import 'screens/home.dart';
@@ -16,7 +18,14 @@ final navigator = GlobalKey<NavigatorState>();
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-  app = AppState(await SharedPreferences.getInstance());
+  final prefs = await SharedPreferences.getInstance();
+  if (demo) {
+    final site = DemoSite(await rootBundle.loadString('demo/sample.json'));
+    if (!prefs.containsKey('follows')) await prefs.setString('follows', jsonEncode(site.follows));
+    app = AppState(prefs, client: site);
+  } else {
+    app = AppState(prefs);
+  }
   runApp(const CricLoop());
   Reminders.start((path) => navigator.currentState?.pushNamed(path));
 }
@@ -86,7 +95,7 @@ Widget? screenFor(List<String> p, [Object? args]) {
     case 'following':
       return const FollowingScreen();
     case 'web':
-      return args is (String, String) ? WebScreen(args.$1, args.$2) : null;
+      return args is! (String, String) ? null : demo ? DemoStop(args.$1, args.$2) : WebScreen(args.$1, args.$2);
   }
   return null;
 }

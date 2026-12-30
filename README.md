@@ -6,3 +6,4 @@ The CricLoop app, made with Flutter. Its screens are its own: home, matches, bal
 - **Address**: `site.properties` (`site=https://cricloop.com`). Empty: the app asks once, for testing.
 - **Build**: every push to `main` checks the code, draws every screen (artifact `checks`) and builds an APK (Releases) and an AAB for Google Play (artifact `apk`).
 - **Key**: `android/app/test.keystore` is public and signs test builds only. The store version needs its own private key, which never goes into this repository.
+- **Demo**: run the workflow by hand with `demo` on. That app opens without a website on made-up matches (`demo/sample.json`, `lib/demo.dart`), is called CricLoop Demo and installs beside the real one.

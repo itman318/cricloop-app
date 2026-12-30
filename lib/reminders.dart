@@ -58,7 +58,7 @@ class Reminders {
       [for (final m in all) if (m.upcoming && m.start != null && m.start!.subtract(before).isAfter(now)) m].take(40).toList();
 
   /// Says the time and not "in 10 minutes": a phone that saves its battery may show it a little later.
-  static String words(Match m) => ['Starts at ${clockTime(m.start!)}', if (m.series != null) m.series!.name].join('. ');
+  static String words(Match m) => [if (demo) 'Sample match', 'Starts at ${clockTime(m.start!)}', if (m.series != null) m.series!.name].join('. ');
 
   static int number(String code) => code.codeUnits.fold(7, (a, c) => (a * 31 + c) & 0x3fffffff);
 
