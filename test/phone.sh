@@ -18,11 +18,23 @@ adb shell input keyevent 4; sleep 2; front; ok $? "back stays in the app"
 at 50 95; sleep 3; shot 5-score
 python3 test/find.py tap "Score a match"; sleep 9; shot 6-web
 grep "^/score?app=1" site.log | grep -q "CricLoopApp/1"; ok $? "scoring opens inside the app"
+top() { adb shell dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity"; }
+python3 test/find.py tap "Send picture"; sleep 5; shot 6b-share; top | tee -a phone/top.txt | grep -qiE "chooser|resolver|intentresolver"; ok $? "a picture of the score opens the share list"
+adb shell input keyevent 4; sleep 2
+python3 test/find.py tap "Choose"; sleep 6; shot 6c-logo; top | tee -a phone/top.txt | grep -qiE "photopicker|picker|documentsui"; ok $? "choosing a logo opens the pictures of the phone"
+adb shell input keyevent 4; sleep 3
 adb shell input keyevent 4; sleep 3; shot 7-back; front; ok $? "back closes the scoring page"
 at 90 95; sleep 2; shot 7b-more
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 4; shot 7c-turned; front; ok $? "turns sideways"; adb shell settings put system user_rotation 0; sleep 3
 adb shell am force-stop com.cricloop.app; adb shell am start -W -n com.cricloop.app/.MainActivity >/dev/null; sleep 7; shot 8-again
 front; ok $? "opens again and remembers the address"
+adb shell pm grant com.cricloop.app android.permission.POST_NOTIFICATIONS
+at 45 22; sleep 6; python3 test/find.py tap "Follow"; sleep 8; shot 9-followed
+adb shell dumpsys alarm | grep -q "com.cricloop.app.*\|com.cricloop.app/com.dexterous"; adb shell dumpsys alarm | grep -A3 "com.cricloop.app" | head -8 >> phone/top.txt
+grep -q "^/json/following?match=" site.log; ok $? "following asks what is on"
+adb shell input keyevent 3; adb shell am kill com.cricloop.app
+got=1; for i in $(seq 1 30); do adb shell dumpsys notification --noredact | grep -q "Starts in 10 minutes" && { got=0; break; }; sleep 12; done; ok $got "the reminder comes with the app closed"
+adb shell cmd statusbar expand-notifications; sleep 3; shot 9b-reminder; python3 test/find.py tap "Starts in 10 minutes"; sleep 8; shot 9c-opened; front; ok $? "tapping it opens the app"
 adb logcat -d > phone/log.txt; ! grep -A3 "FATAL EXCEPTION" phone/log.txt | grep -q com.cricloop; ok $? "no crash"
 ! grep -E "E/flutter|E flutter" phone/log.txt; ok $? "no errors from the app"
 tail -300 phone/log.txt > phone/log-end.txt; rm phone/log.txt; cp site.log phone/ 2>/dev/null; kill $S; exit $bad
