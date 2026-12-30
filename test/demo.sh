@@ -30,7 +30,7 @@ python3 test/find.py tap "Stats"; sleep 3; shot 13-stats; adb shell input keyeve
 python3 test/find.py tap "Sunday Street League"; sleep 3; python3 test/find.py tap "Knockout"; sleep 3; shot 14-knockout; adb shell input keyevent 4; sleep 2
 at 90 95; sleep 3; shot 15-more; python3 test/find.py tap "Following"; sleep 4; see "Pakistan"; ok $? "following has a team"; shot 16-following
 adb shell input keyevent 4; sleep 2; at 10 95; sleep 2; adb shell input swipe 500 700 500 1900 200; at 80 6; sleep 3; adb shell input text "mum"; sleep 4; see "Mumbai"; ok $? "search finds a team"; shot 17-search
-python3 test/find.py tap "Mumbai"; sleep 4; python3 test/find.py tap "Players"; sleep 3; shot 18-team; at 40 30; sleep 4; shot 19-player; see "Batting"; ok $? "a player opens"
+at 40 23; sleep 4; python3 test/find.py tap "Players"; sleep 3; shot 18-team; at 40 30; sleep 4; shot 19-player; see "Recent innings"; ok $? "a team and its player open"
 adb shell am force-stop $P; adb shell cmd uimode night yes; sleep 2; adb shell am start -W -n $P/com.cricloop.app.MainActivity; sleep 7; shot 20-home-dark; at 40 22; sleep 4; shot 21-live-dark
 adb shell pm list packages | grep cricloop | tee -a phone/result.txt
 adb logcat -d > phone/log.txt; ! grep -A3 "FATAL EXCEPTION" phone/log.txt | grep -q com.cricloop; ok $? "no crash"
