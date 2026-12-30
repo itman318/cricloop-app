@@ -30,6 +30,12 @@ jobs:
             *.txt
             pubspec.lock
             test/shots
+      - name: Keep the pictures of the screens on their own branch
+        if: always()
+        run: |
+          mkdir -p /tmp/s && cp -r test/shots *.txt pubspec.lock /tmp/s/ 2>/dev/null || true
+          cd /tmp/s && git init -q -b screens && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Screens of build ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" screens
   apk:
     needs: check
     runs-on: ubuntu-latest
@@ -37,7 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with: {distribution: temurin, java-version: '17', cache: gradle}
+        with: {distribution: temurin, java-version: '21', cache: gradle}
       - uses: subosito/flutter-action@v2
         with: {channel: stable, flutter-version: 3.50.4, cache: true}
       - run: flutter pub get
@@ -62,3 +68,7 @@ jobs:
       - name: Keep the APK on a release
         env: {GH_TOKEN: '${{ github.token }}'}
         run: gh release create "build-${{ github.run_number }}" out/*.apk -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "CricLoop, build ${{ github.run_number }}" --notes "For testing on Android 7 and newer. Signed with the test key, not for the store."
+      - name: Keep the newest APK on its own branch
+        run: |
+          mkdir -p /tmp/a && cp out/*.apk /tmp/a/ && cd /tmp/a && git init -q -b apk && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Build ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" apk
