@@ -326,10 +326,15 @@ class Grid extends StatelessWidget {
     final p = Pal.of(context);
     final k = MediaQuery.textScalerOf(context).scale(14) / 14;
     Widget cell(String s, double w, TextStyle t) => SizedBox(width: w * k, child: Text(s, maxLines: 1, softWrap: false, overflow: TextOverflow.visible, textAlign: TextAlign.right, style: t));
+    // large text on a small phone: the name gets its own line and the numbers go under it
+    final under = MediaQuery.sizeOf(context).width - 52 - heads.fold(0.0, (s, h) => s + h.$2 * k) < 92;
+    Widget line(Widget name, List<Widget> cells) => under
+        ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [name, const SizedBox(height: 2), Row(mainAxisAlignment: MainAxisAlignment.end, children: cells)])
+        : Row(children: [Expanded(child: name), ...cells]);
     return Panel(
       padding: EdgeInsets.zero,
       child: Column(children: [
-        Padding(padding: const EdgeInsets.fromLTRB(14, 10, 14, 8), child: Row(children: [Expanded(child: Text(first, style: st(13, c: p.mu))), for (final h in heads) cell(h.$1, h.$2, st(13, c: p.mu))])),
+        Padding(padding: const EdgeInsets.fromLTRB(14, 10, 14, 8), child: line(Text(first, style: st(13, c: p.mu)), [for (final h in heads) cell(h.$1, h.$2, st(13, c: p.mu))])),
         for (final r in rows)
           InkWell(
             onTap: r.onTap,
@@ -337,13 +342,13 @@ class Grid extends StatelessWidget {
               constraints: const BoxConstraints(minHeight: 48),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(border: Border(top: BorderSide(color: p.line)), color: r.lit ? p.soft.withValues(alpha: .35) : null),
-              child: Row(children: [
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              child: line(
+                Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                   Text(r.name, style: st(15.5, b: r.bold)),
                   if (r.sub.isNotEmpty) Text(r.sub, style: st(13, c: p.mu)),
-                ])),
-                for (var i = 0; i < heads.length && i < r.cells.length; i++) cell(r.cells[i], heads[i].$2, st(15, b: i == strong)),
-              ]),
+                ]),
+                [for (var i = 0; i < heads.length && i < r.cells.length; i++) cell(r.cells[i], heads[i].$2, st(15, b: i == strong))],
+              ),
             ),
           ),
       ]),
@@ -498,8 +503,8 @@ class PineBar extends StatelessWidget implements PreferredSizeWidget {
       );
 }
 
-TabBar pineTabs(List<String> names, {TabController? controller, bool? scroll}) => TabBar(
-      controller: controller, isScrollable: scroll ?? names.length > 3, tabAlignment: scroll ?? names.length > 3 ? TabAlignment.start : TabAlignment.fill,
+TabBar pineTabs(List<String> names) => TabBar(
+      isScrollable: true, tabAlignment: TabAlignment.start,
       indicatorColor: gold, indicatorWeight: 3, indicatorSize: TabBarIndicatorSize.label, dividerColor: Colors.transparent, labelColor: Colors.white, unselectedLabelColor: mist,
       labelStyle: st(16, b: true), unselectedLabelStyle: st(16), labelPadding: const EdgeInsets.symmetric(horizontal: 12), padding: const EdgeInsets.symmetric(horizontal: 6), tabs: [for (final n in names) Tab(text: n, height: 46)],
     );

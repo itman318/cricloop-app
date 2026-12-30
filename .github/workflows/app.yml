@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      phone: {description: 'Try the APK on an emulator too', type: boolean, default: true}
 concurrency: {group: app, cancel-in-progress: true}
 permissions: {contents: write}
 jobs:
@@ -72,3 +74,24 @@ jobs:
         run: |
           mkdir -p /tmp/a && cp out/*.apk /tmp/a/ && cd /tmp/a && git init -q -b apk && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Build ${{ github.run_number }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" apk
+
+  phone: # takes longer, so only when asked: by hand, or [phone] in the commit message
+    needs: apk
+    if: inputs.phone || contains(github.event.head_commit.message, '[phone]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: apk, path: out}
+      - name: Let the emulator use hardware help
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with: {api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, script: bash test/phone.sh}
+      - name: Keep the pictures on their own branch
+        if: always()
+        run: |
+          mkdir -p phone && cd phone && git init -q -b phone && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Phone test of build ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" phone

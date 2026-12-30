@@ -65,7 +65,7 @@ class MatchView extends StatelessWidget {
             actions: [if (m.id > 0) FollowButton('match', m.id, m.name), ShareButton(() => shareText(m)), const SizedBox(width: 4)],
           ),
           SliverToBoxAdapter(child: ScoreHead(m)),
-          SliverPersistentHeader(pinned: true, delegate: _Tabs(pineTabs([for (final t in tabs) t.$1], scroll: true))),
+          SliverPersistentHeader(pinned: true, delegate: _Tabs(pineTabs([for (final t in tabs) t.$1]))),
         ],
         body: RefreshIndicator(onRefresh: again, notificationPredicate: (n) => n.depth <= 2, child: TabBarView(children: [for (final t in tabs) t.$2])),
       ),
@@ -165,7 +165,7 @@ class _CommentaryState extends State<Commentary> {
     final p = Pal.of(context);
     final rows = <Object>[]; // an over bar, a ball, or the end of an innings
     for (final i in m.innings.reversed) {
-      if (only.isEmpty && i.closed.isNotEmpty) rows.add(i);
+      if (only.isEmpty ? i.closed.isNotEmpty : i.balls.any((b) => b.dot.kind == only)) rows.add(i);
       final overs = {for (final o in i.byOver) o.no: o};
       int? at;
       for (final b in i.balls.reversed) {
@@ -203,7 +203,7 @@ class _CommentaryState extends State<Commentary> {
         if (k == 0) return Column(crossAxisAlignment: CrossAxisAlignment.start, children: top);
         final r = rows[k - 1];
         if (r is BallLine) return _ball(r, p);
-        if (r is Innings) return _bar(p, r.superOver ? 'End of super over' : 'End of innings', '${m.side(r.team).name} ${r.score} (${r.overs})', '', true);
+        if (r is Innings) return only.isEmpty ? _bar(p, r.superOver ? 'End of super over' : 'End of innings', '${m.side(r.team).name} ${r.score} (${r.overs})', '', true) : _bar(p, m.side(r.team).name, '${r.score} (${r.overs})', r.superOver ? 'super over' : m.innings.length > 2 ? 'innings ${r.no}' : '', true);
         final (i, o) = r as (Innings, OverLine);
         return _bar(p, 'End of over ${o.no}', '${m.side(i.team).short} ${o.total}/${o.down}', count(o.runs, 'run') + (o.wickets > 0 ? ', ${count(o.wickets, 'wicket')}' : ''), false);
       },
@@ -423,7 +423,7 @@ Widget factPanel(BuildContext context, List<(String, String, VoidCallback?)> l) 
     for (final (k, f) in l.indexed)
       InkWell(onTap: f.$3, child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12), decoration: BoxDecoration(border: k == 0 ? null : Border(top: BorderSide(color: p.line))),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [SizedBox(width: 92, child: Text(f.$1, style: st(15, c: p.mu))), Expanded(child: Text(f.$2, style: st(15.5, b: true))), if (f.$3 != null) Icon(Icons.chevron_right, size: 20, color: p.mu)]),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [SizedBox(width: 100, child: Text(f.$1, style: st(15, c: p.mu))), const SizedBox(width: 10), Expanded(child: Text(f.$2, style: st(15.5, b: true))), if (f.$3 != null) Icon(Icons.chevron_right, size: 20, color: p.mu)]),
       )),
   ]));
 }

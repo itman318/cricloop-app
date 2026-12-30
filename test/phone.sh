@@ -1,0 +1,26 @@
+#!/bin/bash
+# Installs the real APK on an emulator and walks through it.
+mkdir -p phone; python3 test/site.py & S=$!
+bad=0; ok() { if [ "$1" = 0 ]; then echo "PASS $2"; else echo "FAIL $2"; bad=1; fi | tee -a phone/result.txt; }
+shot() { adb exec-out screencap -p > "phone/$1.png"; }
+size() { adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1; }
+at() { local s; s=$(size); adb shell input tap $(( ${s%x*} * $1 / 100 )) $(( ${s#*x} * $2 / 100 )); }
+front() { adb shell dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity" | grep -q com.cricloop.app; }
+adb install -r out/*.apk; ok $? "installs"
+adb logcat -c; adb shell am start -W -n com.cricloop.app/.MainActivity | tee -a phone/result.txt; sleep 8; shot 1-address
+front; ok $? "opens"
+python3 test/find.py tap "Website address" ; sleep 2; adb shell input text "http://10.0.2.2:8088"; sleep 1; adb shell input keyevent 66; sleep 8; shot 2-home
+grep -q "^/json/home" site.log; ok $? "the address is checked and the home screen loads"
+at 45 22; sleep 7; shot 3-match
+grep -q "^/data/.*app.json" site.log; ok $? "a card opens its match"
+adb shell input swipe 500 1700 500 500 300; sleep 2; shot 4-commentary
+adb shell input keyevent 4; sleep 2; front; ok $? "back stays in the app"
+at 50 95; sleep 3; shot 5-score
+python3 test/find.py tap "Score a match"; sleep 9; shot 6-web
+grep "^/score?app=1" site.log | grep -q "CricLoopApp/1"; ok $? "scoring opens inside the app"
+adb shell input keyevent 4; sleep 3; shot 7-back
+adb shell am force-stop com.cricloop.app; adb shell am start -W -n com.cricloop.app/.MainActivity >/dev/null; sleep 7; shot 8-again
+front; ok $? "opens again and remembers the address"
+adb logcat -d > phone/log.txt; ! grep -A3 "FATAL EXCEPTION" phone/log.txt | grep -q com.cricloop; ok $? "no crash"
+! grep -E "E/flutter|E flutter" phone/log.txt; ok $? "no errors from the app"
+tail -300 phone/log.txt > phone/log-end.txt; rm phone/log.txt; cp site.log phone/; kill $S; exit $bad

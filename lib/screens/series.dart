@@ -72,8 +72,9 @@ class _Frame extends StatelessWidget {
   final Widget child;
   const _Frame(this.child);
   @override
-  Widget build(BuildContext context) => Scaffold(appBar: const PreferredSize(preferredSize: Size.zero, child: SizedBox()), body: Stack(children: [
-        const Column(children: [PineBar(''), Expanded(child: SizedBox())]),
+  Widget build(BuildContext context) => Scaffold(body: Stack(children: [
+        // no Scaffold appBar here: it would take away the room for the status bar from the screen on top
+        Positioned(left: 0, right: 0, top: 0, height: 56 + MediaQuery.paddingOf(context).top, child: const PineBar('')),
         Positioned.fill(child: child),
       ]));
 }
@@ -82,10 +83,11 @@ List<Widget> knockout(BuildContext c, List<Slot> l) {
   final p = Pal.of(c);
   final out = <Widget>[];
   var round = -1;
+  var head = '';
   for (final x in l) {
     if (x.round != round) {
       round = x.round;
-      out.add(Head(x.label.replaceFirst(RegExp(r'\s+\d+$'), '')));
+      out.add(Head(head = x.label.replaceFirst(RegExp(r'\s+\d+$'), '')));
     }
     if (x.bye) {
       out.add(Padding(padding: const EdgeInsets.only(bottom: 10), child: Panel(child: Text('${x.sides.map((s) => s.name).firstWhere((n) => n.isNotEmpty, orElse: () => 'To be decided')} goes straight to the next round', style: st(15.5, c: p.mu)))));
@@ -95,7 +97,7 @@ List<Widget> knockout(BuildContext c, List<Slot> l) {
     out.add(Padding(padding: const EdgeInsets.only(bottom: 10), child: Panel(
       onTap: x.code.isEmpty ? null : () => openMatch(c, x.code),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(x.label, style: st(13.5, c: p.mu)),
+        if (x.label != head) Text(x.label, style: st(13.5, c: p.mu)),
         for (final s in x.sides) Padding(padding: const EdgeInsets.only(top: 6), child: Row(children: [Expanded(child: Text(s.name, style: st(16.5, b: s.known, c: s.known && !s.lost ? p.tx : p.mu))), Text(s.score, style: st(16.5, b: true, c: s.lost ? p.mu : p.tx))])),
         const SizedBox(height: 8),
         Text(x.status == 'completed' || live ? x.note : starts(x.start), style: st(14.5, b: live, c: live ? p.hot : p.mu)),

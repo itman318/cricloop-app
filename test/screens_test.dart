@@ -7,6 +7,7 @@ import 'package:cricloop/screens/browse.dart';
 import 'package:cricloop/screens/match.dart';
 import 'package:cricloop/screens/more.dart';
 import 'package:cricloop/screens/series.dart';
+import 'package:cricloop/widgets.dart' show PullList, tableView;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -90,9 +91,21 @@ void main() {
   testWidgets('small phone, large text: home', (t) => shot(t, '30-small-home', const Shell(), size: const Size(320, 640), text: 1.35));
   testWidgets('small phone, large text: match', (t) => shot(t, '31-small-match', const MatchScreen('live'), size: const Size(320, 640), text: 1.35));
   testWidgets('small phone, large text: scorecard', (t) => shot(t, '32-small-card', const MatchScreen('live'), size: const Size(320, 640), text: 1.35, act: (t) async { await t.ensureVisible(find.widgetWithText(Tab, 'Scorecard')); await t.pump(); await tab(t, 'Scorecard'); await t.drag(find.byType(NestedScrollView), const Offset(0, -330)); }));
+  testWidgets('titles stay below the status bar', (t) async {
+    for (final w in <Widget>[const MatchScreen('live'), const SeriesScreen(2), const TeamScreen(1), const PlayerScreen(1), const StoryScreen(1), const PageScreen('about')]) {
+      await shot(t, '34-bar', w, act: (t) async => expect(t.getCenter(find.byType(AppBar).last).dy, greaterThan(40), reason: '$w'));
+    }
+  });
   testWidgets('more screens fit a small phone', (t) async {
-    for (final (n, w) in <(String, Widget)>[('table', const SeriesScreen(2)), ('team', const TeamScreen(1)), ('player', const PlayerScreen(1)), ('more', const Shell(start: 4)), ('score', const Shell(start: 2)), ('finished', const MatchScreen('done')), ('next', const MatchScreen('next')), ('address', const SiteScreen()), ('news', const NewsScreen())]) {
+    for (final (n, w) in <(String, Widget)>[('table', const SeriesScreen(2)), ('team', const TeamScreen(1)), ('player', const PlayerScreen(1)), ('more', const Shell(start: 4)), ('score', const Shell(start: 2)), ('finished', const MatchScreen('done')), ('next', const MatchScreen('next')), ('address', const SiteScreen()), ('news', const NewsScreen()), ('series-table', const SeriesTableOnly())]) {
       await shot(t, '33-small-$n', w, size: const Size(320, 640), text: 1.35);
     }
   });
+}
+
+/// The table on a small phone with large text.
+class SeriesTableOnly extends StatelessWidget {
+  const SeriesTableOnly({super.key});
+  @override
+  Widget build(BuildContext context) => Scaffold(body: SafeArea(child: PullList(children: tableView(context, SeriesData(obj(jsonDecode(read('series-2')))).table))));
 }
