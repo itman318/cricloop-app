@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'package:flutter/material.dart' hide Badge;
+import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
 import '../app.dart';
 import '../main.dart' show screenFor;
 import '../models.dart';
@@ -17,12 +19,12 @@ class ScoreScreen extends StatelessWidget {
           Container(color: pine, padding: const EdgeInsets.fromLTRB(16, 4, 16, 22), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Your match, live', style: big(33, c: Colors.white)),
             const SizedBox(height: 6),
-            Text('Tap in every ball. Friends follow with one link. It keeps working when the signal drops.', style: st(16.5, c: mist, h: 1.4)),
+            Text('Start a new match, or carry on one from this phone. Friends follow with one link, and it keeps working when the signal drops.', style: st(16.5, c: mist, h: 1.4)),
             const SizedBox(height: 16),
             Pill('Score a match', goldy: true, icon: Icons.add, onTap: () => openWeb(context, 'score', 'Score a match')),
           ])),
           Padding(padding: const EdgeInsets.fromLTRB(12, 14, 12, 28), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            for (final x in const [('Run a tournament', 'Fixtures, points table and knockout, made for you.', Icons.account_tree_outlined, 'tournaments'), ('My matches', 'Carry on scoring, or change a match.', Icons.history, 'account')])
+            for (final x in const [('Run a tournament', 'Fixtures, points table and knockout, made for you.', Icons.account_tree_outlined, 'tournaments'), ('My account', 'Your matches, tournaments, club and player records.', Icons.person_outline, 'account')])
               refRow(context, x.$1, x.$2, x.$3, () => openWeb(context, x.$4, x.$1)),
             Load<(List<Match>, bool)>(get: () => app.matches('local'), every: (_) => const Duration(seconds: 30), show: (c, d, _) => d.$1.isEmpty ? const SizedBox() : Column(children: [const Head('Local matches'), ...matchList(d.$1.take(10).toList())])),
           ])),
@@ -60,33 +62,60 @@ class _WebScreenState extends State<WebScreen> {
     super.initState();
     web = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(const Color(0xFFEDF1EF))
       ..addJavaScriptChannel('AppShare', onMessageReceived: (m) {
         try {
           final j = obj(jsonDecode(m.message));
           final t = [str(j['text']), str(j['url'])].where((s) => s.isNotEmpty).join('\n');
-          if (t.isNotEmpty) SharePlus.instance.share(ShareParams(text: t));
+          final picture = str(j['image']);
+          if (picture.isNotEmpty) {
+            SharePlus.instance.share(ShareParams(text: t, files: [XFile.fromData(base64Decode(picture), mimeType: 'image/png')], fileNameOverrides: const ['cricloop-score.png']));
+          } else if (t.isNotEmpty) {
+            SharePlus.instance.share(ShareParams(text: t));
+          }
         } catch (_) {/* not a share message */}
       })
       ..setNavigationDelegate(NavigationDelegate(
         onNavigationRequest: go,
         onProgress: (n) { if (mounted) setState(() => done = n); },
-        onPageStarted: (u) { if (mounted) setState(() { failed = false; bar = !isScorer(u); }); },
+        onPageStarted: (u) {
+          if (!mounted) return;
+          // after signing out or deleting the account the site goes to its home page: here that is the app itself
+          if (Uri.tryParse(u)?.path.replaceAll(RegExp(r'/+$'), '') == home.path) {
+            if (ModalRoute.of(context)?.isCurrent ?? false) Navigator.pop(context);
+            return;
+          }
+          setState(() { failed = false; bar = !isScorer(u); });
+        },
         onPageFinished: (u) async {
           // the site asks the browser to share; inside the app the app does it
+          if (!mounted) return;
           await web.runJavaScript('navigator.share=function(d){AppShare.postMessage(JSON.stringify({text:d.text||d.title||"",url:d.url||""}));return Promise.resolve();};');
           final t = await web.getTitle();
           if (mounted && t != null && t.isNotEmpty && !t.startsWith('http')) setState(() => title = t.split(' | ').first);
         },
         onWebResourceError: (e) { if (mounted && (e.isForMainFrame ?? false)) setState(() => failed = true); },
       ));
-    start();
+    WidgetsBinding.instance.addPostFrameCallback((_) => start());
   }
 
   Future<void> start() async {
+    await web.setBackgroundColor(Pal.of(context).bg);
     // the site leaves out its own menu for this name
     final agent = await web.getUserAgent() ?? 'Mozilla/5.0 (Linux; Android)';
-    await web.setUserAgent('$agent CricLoopApp/1');
+    if (!mounted) return;
+    await web.setUserAgent('$agent CricLoopApp/1 ${Pal.of(context).dark ? 'dark' : 'light'}');
+    final own = web.platform;
+    if (own is AndroidWebViewController) {
+      // "Choose file" for the logo of a team or club
+      await own.setOnShowFileSelector((_) async {
+        try {
+          final x = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1600, maxHeight: 1600);
+          return x == null ? <String>[] : [Uri.file(x.path).toString()];
+        } catch (_) {
+          return <String>[];
+        }
+      });
+    }
     await web.setOnJavaScriptConfirmDialog((r) => ask(r.message, true));
     await web.setOnJavaScriptAlertDialog((r) => ask(r.message, false));
     await web.loadRequest(Uri.parse('${app.site}/${widget.path}?app=1'));
@@ -106,7 +135,11 @@ class _WebScreenState extends State<WebScreen> {
       outside(r.url);
       return NavigationDecision.prevent;
     }
-    final p = u.path.startsWith(home.path) ? u.path.substring(home.path.length).split('/').where((s) => s.isNotEmpty).toList() : <String>[];
+    if (u.path != home.path && !u.path.startsWith('${home.path}/')) {
+      outside(r.url); // the same address, but outside the folder of our site
+      return NavigationDecision.prevent;
+    }
+    final p = u.path.length > home.path.length ? u.path.substring(home.path.length).split('/').where((s) => s.isNotEmpty).toList() : <String>[];
     if (p.isEmpty) {
       if (mounted) Navigator.maybePop(context);
       return NavigationDecision.prevent;

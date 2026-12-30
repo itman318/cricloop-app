@@ -42,13 +42,13 @@ void main() {
   final made = DateTime.parse(obj(jsonDecode(read('made')))['at'] as String);
   setUp(() => clock = () => made);
 
-  Future<void> shot(WidgetTester t, String name, Widget home, {Size size = const Size(390, 844), bool dark = false, double text = 1, bool down = false, bool set = true, Map<String, String> follows = const {}, Future<void> Function(WidgetTester)? act}) async {
+  Future<void> shot(WidgetTester t, String name, Widget home, {Size size = const Size(390, 844), bool dark = false, double text = 1, bool down = false, bool set = true, http.Client? client, Map<String, String> follows = const {}, Future<void> Function(WidgetTester)? act}) async {
     SharedPreferences.setMockInitialValues({if (set) 'site': 'https://x.test', 'theme': dark ? 2 : 1, 'follows': jsonEncode(follows)});
     t.view..physicalSize = size * 2..devicePixelRatio = 2..padding = const FakeViewPadding(top: 60, bottom: 40)..viewPadding = const FakeViewPadding(top: 60, bottom: 40);
     t.platformDispatcher.textScaleFactorTestValue = text;
     addTearDown(t.view.reset);
     addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
-    app = AppState(await SharedPreferences.getInstance(), client: site(down: down));
+    app = AppState(await SharedPreferences.getInstance(), client: client ?? site(down: down), saved: Saved(Directory.systemTemp.createTempSync()));
     await t.pumpWidget(CricLoop(home: home));
     Future<void> settle() async { for (var i = 0; i < 10; i++) await t.pump(const Duration(milliseconds: 60)); }
     await settle();
@@ -91,6 +91,43 @@ void main() {
   testWidgets('small phone, large text: home', (t) => shot(t, '30-small-home', const Shell(), size: const Size(320, 640), text: 1.35));
   testWidgets('small phone, large text: match', (t) => shot(t, '31-small-match', const MatchScreen('live'), size: const Size(320, 640), text: 1.35));
   testWidgets('small phone, large text: scorecard', (t) => shot(t, '32-small-card', const MatchScreen('live'), size: const Size(320, 640), text: 1.35, act: (t) async { await t.ensureVisible(find.widgetWithText(Tab, 'Scorecard')); await t.pump(); await tab(t, 'Scorecard'); await t.drag(find.byType(NestedScrollView), const Offset(0, -330)); }));
+  testWidgets('the open tab stays open when a new tab appears', (t) async {
+    final j = obj(jsonDecode(read('live')));
+    var first = true;
+    final c = MockClient((r) async {
+      final m = Map<String, dynamic>.of(obj(j['match']));
+      if (first) m['inn'] = [for (final i in m['inn'] as List) {...obj(i), 'ov': <Object>[]}]; // before the first over is done
+      return http.Response.bytes(utf8.encode(jsonEncode({'ok': true, 'match': m})), 200);
+    });
+    await shot(t, '35-tabs', const MatchScreen('live'), client: c, act: (t) async {
+      expect(find.widgetWithText(Tab, 'Overs'), findsNothing);
+      await tab(t, 'Details');
+      first = false;
+      await t.pump(const Duration(seconds: 9));
+      await t.pump(const Duration(milliseconds: 400));
+      await t.pump(const Duration(milliseconds: 400));
+      expect(find.widgetWithText(Tab, 'Overs'), findsOneWidget);
+      expect(find.text('Ground').hitTestable(), findsOneWidget);
+    });
+  });
+  testWidgets('scores come back by themselves after the signal does', (t) async {
+    var down = true;
+    final good = site();
+    final c = MockClient((r) async => down ? throw const SocketException('down') : http.Response.fromStream(await good.send(http.Request('GET', r.url))));
+    await shot(t, '36-back', const PlayerScreen(1), client: c, act: (t) async {
+      expect(find.text('No connection'), findsOneWidget);
+      down = false;
+      await t.pump(const Duration(seconds: 11));
+      await t.pump(const Duration(milliseconds: 100));
+      expect(find.text('Kashif Shah'), findsOneWidget);
+    });
+  });
+  testWidgets('a turned phone and a tablet', (t) async {
+    for (final (n, w) in <(String, Widget)>[('home', const Shell()), ('match', const MatchScreen('live')), ('player', const PlayerScreen(1)), ('series', const SeriesScreen(2))]) {
+      await shot(t, '37-turned-$n', w, size: const Size(844, 390));
+      await shot(t, '38-tablet-$n', w, size: const Size(1000, 1300));
+    }
+  });
   testWidgets('titles stay below the status bar', (t) async {
     for (final w in <Widget>[const MatchScreen('live'), const SeriesScreen(2), const TeamScreen(1), const PlayerScreen(1), const StoryScreen(1), const PageScreen('about')]) {
       await shot(t, '34-bar', w, act: (t) async => expect(t.getCenter(find.byType(AppBar).last).dy, greaterThan(40), reason: '$w'));

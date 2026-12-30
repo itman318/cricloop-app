@@ -1,7 +1,7 @@
 import 'dart:math' as math;
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart' hide Badge;
 import '../app.dart';
-import '../main.dart' show OfflineLine;
 import '../models.dart';
 import '../theme.dart';
 import '../when.dart';
@@ -24,7 +24,6 @@ class MatchScreen extends StatelessWidget {
   const MatchScreen(this.code, {super.key});
   @override
   Widget build(BuildContext context) => Scaffold(
-        bottomNavigationBar: const SafeArea(top: false, child: OfflineLine()),
         body: Load<FullMatch>(
           get: () => app.match(code),
           every: (m) => Duration(seconds: m.status == 'live' ? 8 : m.status == 'break' ? 20 : 60),
@@ -36,16 +35,40 @@ class MatchScreen extends StatelessWidget {
 
 String shareText(FullMatch m) => [m.name, for (final t in [m.a, m.b]) if (t.score.isNotEmpty) '${t.name} ${t.score}${t.overs.isEmpty ? '' : ' (${t.overs})'}', matchNote(m), m.share].where((s) => s.isNotEmpty).join('\n');
 
-class MatchView extends StatelessWidget {
+class MatchView extends StatefulWidget {
   final FullMatch m;
   final Future<void> Function() again;
-  final int tab;
-  const MatchView(this.m, this.again, {super.key, this.tab = 0});
+  const MatchView(this.m, this.again, {super.key});
+  @override
+  State<MatchView> createState() => _MatchViewState();
+}
+
+class _MatchViewState extends State<MatchView> with TickerProviderStateMixin {
+  List<String> names = const [];
+  TabController? tabs;
+
+  /// Tabs come and go during a match (the first ball, the first over). The one being read stays open.
+  TabController control(List<String> now) {
+    final old = tabs;
+    if (old != null && listEquals(names, now)) return old;
+    final open = old == null ? 0 : now.indexOf(names[old.index]);
+    names = now;
+    tabs = TabController(length: now.length, vsync: this, initialIndex: open < 0 ? 0 : open);
+    if (old != null) WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    return tabs!;
+  }
+
+  @override
+  void dispose() {
+    tabs?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final m = widget.m;
     final played = m.innings.isNotEmpty;
-    final tabs = <(String, Widget)>[
+    final list = <(String, Widget)>[
       if (played) ('Commentary', Commentary(m)) else ('Details', PullList(id: 'info', children: facts(context, m))),
       if (played) ('Scorecard', Scorecard(m)),
       if (played && m.innings.any((i) => i.byOver.isNotEmpty)) ('Overs', OversView(m)),
@@ -53,29 +76,26 @@ class MatchView extends StatelessWidget {
       ('Squads', SquadsView(m)),
       if (m.series != null) ('Table', SeriesTable(m)),
     ];
-    return DefaultTabController(
-      key: ValueKey(tabs.map((t) => t.$1).join()),
-      length: tabs.length,
-      initialIndex: tab.clamp(0, tabs.length - 1),
-      child: NestedScrollView(
-        headerSliverBuilder: (c, _) => [
-          SliverAppBar(
-            pinned: true, backgroundColor: pine, foregroundColor: Colors.white, surfaceTintColor: Colors.transparent, scrolledUnderElevation: 0, titleSpacing: 0,
-            title: Text(m.live && m.now != null ? '${m.side(m.now!.team).short} ${m.side(m.now!.team).score}  v ${m.side(1 - m.now!.team).short}' : m.shortName, style: st(18, b: true, c: Colors.white)),
-            actions: [if (m.id > 0) FollowButton('match', m.id, m.name), ShareButton(() => shareText(m)), const SizedBox(width: 4)],
-          ),
-          SliverToBoxAdapter(child: ScoreHead(m)),
-          SliverPersistentHeader(pinned: true, delegate: _Tabs(pineTabs([for (final t in tabs) t.$1]))),
-        ],
-        body: RefreshIndicator(onRefresh: again, notificationPredicate: (n) => n.depth <= 2, child: TabBarView(children: [for (final t in tabs) t.$2])),
-      ),
+    final c = control([for (final t in list) t.$1]);
+    return NestedScrollView(
+      headerSliverBuilder: (_, _) => [
+        SliverAppBar(
+          pinned: true, backgroundColor: pine, foregroundColor: Colors.white, surfaceTintColor: Colors.transparent, scrolledUnderElevation: 0, titleSpacing: Navigator.canPop(context) ? 0 : 16,
+          title: Text(m.live && m.now != null ? '${m.side(m.now!.team).short} ${m.now!.superOver ? m.innings.last.score : m.side(m.now!.team).score}  v ${m.side(1 - m.now!.team).short}' : m.shortName, style: st(18, b: true, c: Colors.white)),
+          actions: [if (m.id > 0) FollowButton('match', m.id, m.name), ShareButton(() => shareText(m)), const SizedBox(width: 4)],
+        ),
+        SliverToBoxAdapter(child: ScoreHead(m)),
+        SliverPersistentHeader(pinned: true, delegate: _Tabs(pineTabs(names, c), names.join())),
+      ],
+      body: RefreshIndicator(onRefresh: widget.again, notificationPredicate: (n) => n.depth <= 2, child: TabBarView(controller: c, children: [for (final t in list) t.$2])),
     );
   }
 }
 
 class _Tabs extends SliverPersistentHeaderDelegate {
   final TabBar bar;
-  _Tabs(this.bar);
+  final String names;
+  _Tabs(this.bar, this.names);
   @override
   double get minExtent => bar.preferredSize.height;
   @override
@@ -83,7 +103,7 @@ class _Tabs extends SliverPersistentHeaderDelegate {
   @override
   Widget build(BuildContext c, double shrink, bool overlaps) => Material(color: pine, child: Align(alignment: Alignment.centerLeft, child: bar));
   @override
-  bool shouldRebuild(_Tabs old) => old.bar.tabs.length != bar.tabs.length;
+  bool shouldRebuild(_Tabs old) => old.names != names || old.bar.controller != bar.controller;
 }
 
 /* ---------- the score at the top ---------- */
@@ -92,7 +112,7 @@ class ScoreHead extends StatelessWidget {
   const ScoreHead(this.m, {super.key});
   @override
   Widget build(BuildContext context) => Container(
-        color: pine, width: double.infinity, padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+        color: pine, width: double.infinity, padding: EdgeInsets.fromLTRB(edge(context) + 4, 4, edge(context) + 4, 12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Tag(m), const SizedBox(width: 10),
@@ -197,7 +217,7 @@ class _CommentaryState extends State<Commentary> {
     ];
     return ListView.builder(
       key: const PageStorageKey('comm'),
-      padding: EdgeInsets.fromLTRB(12, 14, 12, 24 + MediaQuery.paddingOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(edge(context), 14, edge(context), 24 + MediaQuery.paddingOf(context).bottom),
       itemCount: rows.length + 1,
       itemBuilder: (c, k) {
         if (k == 0) return Column(crossAxisAlignment: CrossAxisAlignment.start, children: top);

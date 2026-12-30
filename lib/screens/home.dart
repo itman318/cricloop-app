@@ -17,7 +17,7 @@ class HomeScreen extends StatelessWidget {
         body: ListenableBuilder(
           listenable: app,
           builder: (_, _) => Load<(HomeData, List<Match>)>(
-            key: ValueKey(app.followQuery),
+            tag: app.followQuery,
             get: () async {
               final h = await app.home();
               try {
@@ -62,7 +62,7 @@ class _Home extends StatelessWidget {
         ),
         if (h.sample) Container(color: gold, padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8), child: Text('Sample data. These matches, players and scores are not real.', textAlign: TextAlign.center, style: st(14, b: true, c: ink))),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: EdgeInsets.symmetric(horizontal: edge(context)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (app.follows.isNotEmpty) ...[
               Head('Following', more: 'All', onMore: () => Navigator.pushNamed(context, '/following')),
@@ -72,7 +72,7 @@ class _Home extends StatelessWidget {
               Head('Series', more: 'All', onMore: () => go(3)),
               SizedBox(
                 height: 50 * MediaQuery.textScalerOf(context).scale(14) / 14,
-                child: ListView.separated(scrollDirection: Axis.horizontal, itemCount: h.series.length, separatorBuilder: (_, _) => const SizedBox(width: 8), itemBuilder: (c, i) => Material(color: p.card, borderRadius: BorderRadius.circular(14), clipBehavior: Clip.antiAlias, child: InkWell(onTap: () => openSeries(c, h.series[i].id), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 18), child: Center(child: Text(h.series[i].short, style: st(16, b: true))))))),
+                child: ListView.separated(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, itemCount: h.series.length, separatorBuilder: (_, _) => const SizedBox(width: 8), itemBuilder: (c, i) => Material(color: p.card, borderRadius: BorderRadius.circular(14), clipBehavior: Clip.antiAlias, child: InkWell(onTap: () => openSeries(c, h.series[i].id), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 18), child: Center(child: Text(h.series[i].short, style: st(16, b: true))))))),
               ),
             ],
             if (h.news.isNotEmpty) ...[Head('News', more: 'All', onMore: () => Navigator.pushNamed(context, '/news')), for (final s in h.news.take(4)) StoryTile(s)],

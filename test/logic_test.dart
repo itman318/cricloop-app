@@ -3,9 +3,11 @@ import 'dart:io';
 import 'package:cricloop/app.dart';
 import 'package:cricloop/main.dart';
 import 'package:cricloop/models.dart';
+import 'package:cricloop/reminders.dart';
 import 'package:cricloop/screens/browse.dart';
 import 'package:cricloop/screens/match.dart';
 import 'package:cricloop/when.dart';
+import 'package:flutter/widgets.dart' show RouteSettings;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -71,16 +73,61 @@ void main() {
           if (r.headers['If-None-Match'] == '"1"') return http.Response('', 304);
           return http.Response.bytes(utf8.encode(body), 200, headers: {'etag': '"1"'});
         });
-    var a = AppState(prefs, client: c());
+    final saved = Saved(Directory.systemTemp.createTempSync());
+    var a = AppState(prefs, client: c(), saved: saved);
     final code = (await a.match('abcdef')).code;
     expect(asked.last.url.toString(), 'https://x.test/data/abcdef.app.json');
     await a.match('abcdef');
     expect(asked.last.headers['If-None-Match'], '"1"');
     mode = 'down';
-    a = AppState(prefs, client: c()); // the app was closed and opened again
+    a = AppState(prefs, client: c(), saved: saved); // the app was closed and opened again
     expect((await a.match('abcdef')).code, code);
     expect(a.offline.value, isTrue);
     expect(() => a.match('other1'), throwsA(isA<NoAnswer>()));
+  });
+  test('saved answers: the newest stay, damaged ones do not matter', () {
+    final d = Directory.systemTemp.createTempSync();
+    final s = Saved(d);
+    for (var i = 0; i < Saved.most + 5; i++) {
+      s.write('json/x?n=$i', '{"n":$i}');
+    }
+    expect(d.listSync().length, lessThanOrEqualTo(Saved.most));
+    s.write('data/a.app.json', 'x' * 900000);
+    expect(s.read('data/a.app.json')!.length, 900000);
+    expect(s.read('nothing'), isNull);
+    s.clear();
+    expect(s.read('data/a.app.json'), isNull);
+    Saved(Directory('/proc/none')).write('a', 'b'); // a place that cannot be written
+  });
+  test('an Apache tag is sent back without its ending', () async {
+    SharedPreferences.setMockInitialValues({'site': 'https://x.test'});
+    String? sent;
+    final a = AppState(await SharedPreferences.getInstance(), saved: Saved(Directory.systemTemp.createTempSync()), client: MockClient((r) async {
+      sent = r.headers['If-None-Match'];
+      return http.Response('{"ok":true}', 200, headers: {'etag': '"5a-6b-gzip"'});
+    }));
+    await a.get('json/home');
+    await a.get('json/home');
+    expect(sent, '"5a-6b"');
+  });
+  test('reminders: only matches still to come', () {
+    final now = DateTime.utc(2026, 12, 30, 10);
+    Match m(String code, String st, String? start) => Match({'code': code, 'st': st, 'start': start});
+    final l = Reminders.wanted([m('a', 'upcoming', '2026-12-30T10:30:00Z'), m('b', 'upcoming', '2026-12-30T10:05:00Z'), m('c', 'live', '2026-12-30T12:00:00Z'), m('d', 'upcoming', null), m('e', 'upcoming', '2027-01-02T10:00:00Z')], now);
+    expect([for (final x in l) x.code], ['a', 'e']);
+    expect(Reminders.number('abc123'), isNot(Reminders.number('abc124')));
+  });
+  test('a site in a folder', () async {
+    SharedPreferences.setMockInitialValues({'site': 'https://x.test/cric'});
+    app = AppState(await SharedPreferences.getInstance());
+    expect(route(const RouteSettings(name: 'https://x.test/cric/m/abc123')), isNotNull);
+    expect(route(const RouteSettings(name: '/m/abc123')), isNotNull);
+    expect(app.at('/cric/uploads/a.webp'), 'https://x.test/cric/uploads/a.webp');
+    app.follow('team', 1, 'Pakistan', true);
+    app.setSite('https://x.test/cric');
+    expect(app.follows, isNotEmpty);
+    app.setSite('https://y.test');
+    expect(app.follows, isEmpty);
   });
   test('following', () async {
     SharedPreferences.setMockInitialValues({'site': 'https://x.test'});

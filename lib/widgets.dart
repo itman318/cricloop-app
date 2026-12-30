@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'app.dart';
 import 'models.dart';
+import 'reminders.dart';
 import 'theme.dart';
 import 'when.dart';
 
@@ -16,7 +17,9 @@ class Load<T> extends StatefulWidget {
   final Widget Function(BuildContext c, T data, Future<void> Function() again) show;
   final Duration? Function(T data)? every;
   final String goneText;
-  const Load({super.key, required this.get, required this.show, this.every, this.goneText = 'This is no longer on the site.'});
+  /// When this changes the data is asked for again, and the old data stays until the new is here.
+  final Object? tag;
+  const Load({super.key, required this.get, required this.show, this.every, this.tag, this.goneText = 'This is no longer on the site.'});
   @override
   State<Load<T>> createState() => _LoadState<T>();
 }
@@ -25,7 +28,7 @@ class _LoadState<T> extends State<Load<T>> {
   T? data;
   Object? error;
   Timer? timer;
-  bool busy = false;
+  bool busy = false, twice = false;
   late final AppLifecycleListener life;
 
   @override
@@ -33,6 +36,12 @@ class _LoadState<T> extends State<Load<T>> {
     super.initState();
     life = AppLifecycleListener(onResume: again, onPause: () => timer?.cancel());
     again();
+  }
+
+  @override
+  void didUpdateWidget(Load<T> old) {
+    super.didUpdateWidget(old);
+    if (old.tag != widget.tag) again();
   }
 
   @override
@@ -45,7 +54,10 @@ class _LoadState<T> extends State<Load<T>> {
   bool get front => TickerMode.of(context) && (ModalRoute.of(context)?.isCurrent ?? true);
 
   Future<void> again() async {
-    if (busy) return;
+    if (busy) {
+      twice = true; // asked for something new while the old answer was on its way
+      return;
+    }
     busy = true;
     timer?.cancel();
     try {
@@ -55,13 +67,22 @@ class _LoadState<T> extends State<Load<T>> {
       if (mounted) setState(() => error = e);
     } finally {
       busy = false;
-      if (mounted) plan();
+      if (mounted) {
+        if (twice) {
+          twice = false;
+          again();
+        } else {
+          plan();
+        }
+      }
     }
   }
 
   void plan() {
     final d = data;
-    final wait = d == null ? const Duration(seconds: 15) : widget.every?.call(d);
+    var wait = d == null ? const Duration(seconds: 10) : widget.every?.call(d);
+    // without a connection old scores are on the screen: look again soon, whatever the screen is
+    if (app.offline.value && (wait == null || wait > const Duration(seconds: 10))) wait = const Duration(seconds: 10);
     if (wait == null || error is Gone) return;
     timer = Timer(wait, () {
       if (!mounted) return;
@@ -454,6 +475,7 @@ class FollowButton extends StatelessWidget {
             icon: Icon(on ? Icons.favorite : Icons.favorite_border, color: on ? ball : onPine ? Colors.white : null),
             onPressed: () {
               app.follow(kind, id, name, !on);
+              if (!on) Reminders.ask();
               ScaffoldMessenger.of(c)
                 ..clearSnackBars()
                 ..showSnackBar(SnackBar(duration: const Duration(seconds: 2), content: Text(on ? 'You no longer follow $name' : 'You follow $name')));
@@ -503,11 +525,15 @@ class PineBar extends StatelessWidget implements PreferredSizeWidget {
       );
 }
 
-TabBar pineTabs(List<String> names) => TabBar(
+TabBar pineTabs(List<String> names, [TabController? controller]) => TabBar(
+      controller: controller,
       isScrollable: true, tabAlignment: TabAlignment.start,
       indicatorColor: gold, indicatorWeight: 3, indicatorSize: TabBarIndicatorSize.label, dividerColor: Colors.transparent, labelColor: Colors.white, unselectedLabelColor: mist,
       labelStyle: st(16, b: true), unselectedLabelStyle: st(16), labelPadding: const EdgeInsets.symmetric(horizontal: 12), padding: const EdgeInsets.symmetric(horizontal: 6), tabs: [for (final n in names) Tab(text: n, height: 46)],
     );
+
+/// The room left and right: on a tablet or a turned phone the lines do not get too long.
+double edge(BuildContext c) => math.max(12, (MediaQuery.sizeOf(c).width - 720) / 2);
 
 /// A scrolling page of blocks that can be pulled down to load again.
 class PullList extends StatelessWidget {
@@ -517,7 +543,7 @@ class PullList extends StatelessWidget {
   const PullList({super.key, required this.children, this.again, this.id});
   @override
   Widget build(BuildContext context) {
-    final list = ListView(key: id == null ? null : PageStorageKey(id!), physics: const AlwaysScrollableScrollPhysics(), padding: EdgeInsets.fromLTRB(12, 10, 12, 24 + MediaQuery.paddingOf(context).bottom), children: children);
+    final list = ListView(key: id == null ? null : PageStorageKey(id!), physics: const AlwaysScrollableScrollPhysics(), padding: EdgeInsets.fromLTRB(edge(context), 10, edge(context), 24 + MediaQuery.paddingOf(context).bottom), children: children);
     return again == null ? list : RefreshIndicator(onRefresh: again!, child: list);
   }
 }

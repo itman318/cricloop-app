@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' hide Badge;
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'app.dart';
+import 'reminders.dart';
 import 'screens/browse.dart';
 import 'screens/home.dart';
 import 'screens/match.dart';
@@ -10,11 +11,14 @@ import 'screens/score.dart';
 import 'screens/series.dart';
 import 'theme.dart';
 
+final navigator = GlobalKey<NavigatorState>();
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   app = AppState(await SharedPreferences.getInstance());
   runApp(const CricLoop());
+  Reminders.start((path) => navigator.currentState?.pushNamed(path));
 }
 
 class CricLoop extends StatelessWidget {
@@ -25,7 +29,7 @@ class CricLoop extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: app,
         builder: (context, _) => MaterialApp(
-          title: 'CricLoop', debugShowCheckedModeBanner: false,
+          title: 'CricLoop', debugShowCheckedModeBanner: false, navigatorKey: navigator,
           theme: themeOf(Pal.day), darkTheme: themeOf(Pal.night), themeMode: app.theme,
           onGenerateRoute: route,
           onGenerateInitialRoutes: (first) {
@@ -34,16 +38,27 @@ class CricLoop extends StatelessWidget {
           },
           builder: (c, w) => AnnotatedRegion<SystemUiOverlayStyle>(
             value: SystemUiOverlayStyle(statusBarColor: Colors.transparent, statusBarIconBrightness: Brightness.light, statusBarBrightness: Brightness.dark, systemNavigationBarColor: Colors.transparent, systemNavigationBarIconBrightness: Pal.of(c).dark ? Brightness.light : Brightness.dark),
-            child: MediaQuery.withClampedTextScaling(maxScaleFactor: 1.35, child: w!),
+            child: MediaQuery.withClampedTextScaling(maxScaleFactor: 1.35, child: Sideways(w!)),
           ),
         ),
       );
 }
 
+/// On a turned phone the camera and the buttons are at the sides: stay clear of them.
+class Sideways extends StatelessWidget {
+  final Widget child;
+  const Sideways(this.child, {super.key});
+  @override
+  Widget build(BuildContext context) => ColoredBox(color: pine, child: SafeArea(top: false, bottom: false, child: child));
+}
+
 /// Every screen by its address, so links from the site and from WhatsApp open the same screens.
 Route<dynamic>? route(RouteSettings s) {
   final u = Uri.tryParse(s.name ?? '');
-  final p = u == null ? const <String>[] : u.pathSegments.where((x) => x.isNotEmpty).toList();
+  var p = u == null ? const <String>[] : u.pathSegments.where((x) => x.isNotEmpty).toList();
+  // a link from a site that lives in a folder, such as example.com/cricket/m/abc123
+  final folder = app.site.isEmpty ? const <String>[] : Uri.parse(app.site).pathSegments;
+  if (u != null && u.hasAuthority && folder.isNotEmpty && p.length > folder.length && p.take(folder.length).join('/') == folder.join('/')) p = p.sublist(folder.length);
   final screen = p.isEmpty ? null : screenFor(p, s.arguments);
   return screen == null ? null : MaterialPageRoute(settings: s, builder: (_) => screen);
 }
@@ -134,6 +149,6 @@ class OfflineLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
         valueListenable: app.offline,
-        builder: (_, off, _) => off ? Container(width: double.infinity, color: gold, padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 14), child: Text('No connection. These scores may be old.', textAlign: TextAlign.center, style: st(14, b: true, c: ink))) : const SizedBox.shrink(),
+        builder: (_, off, _) => off ? Container(width: double.infinity, color: gold, padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 14), child: Text('No connection. Scores may be old.', textAlign: TextAlign.center, style: st(14, b: true, c: ink))) : const SizedBox.shrink(),
       );
 }

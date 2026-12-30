@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart' hide Badge;
 import '../app.dart';
+import '../main.dart' show OfflineLine;
 import '../models.dart';
+import '../reminders.dart';
 import '../theme.dart';
 import '../when.dart';
 import '../widgets.dart';
@@ -45,7 +47,7 @@ class StoryScreen extends StatelessWidget {
         get: () => app.story(id),
         show: (c, s, _) => Scaffold(
           appBar: PineBar(s.category, actions: [if (s.share.isNotEmpty) ShareButton(() => '${s.title}\n${s.share}')]),
-          body: ListView(padding: EdgeInsets.fromLTRB(16, 18, 16, 28 + MediaQuery.paddingOf(c).bottom), children: [
+          body: ListView(padding: EdgeInsets.fromLTRB(edge(c) + 4, 18, edge(c) + 4, 28 + MediaQuery.paddingOf(c).bottom), children: [
             Text(s.title, style: st(27, b: true, h: 1.22)),
             const SizedBox(height: 8),
             Text([ago(s.at), if (s.by.isNotEmpty) 'by ${s.by}'].join(', '), style: st(15, c: Pal.of(c).mu)),
@@ -63,7 +65,7 @@ class PageScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Load<(String, List<Block>)>(
         get: () => app.page(slug),
-        show: (c, d, _) => Scaffold(appBar: PineBar(d.$1), body: ListView(padding: EdgeInsets.fromLTRB(16, 10, 16, 28 + MediaQuery.paddingOf(c).bottom), children: [Blocks(d.$2)])),
+        show: (c, d, _) => Scaffold(appBar: PineBar(d.$1), body: ListView(padding: EdgeInsets.fromLTRB(edge(c) + 4, 10, edge(c) + 4, 28 + MediaQuery.paddingOf(c).bottom), children: [Blocks(d.$2)])),
       ).framed();
 }
 
@@ -125,6 +127,12 @@ class _SearchScreenState extends State<SearchScreen> {
 
 class FollowingScreen extends StatelessWidget {
   const FollowingScreen({super.key});
+
+  static void remind(bool on) {
+    app.setRemind(on);
+    if (on) Reminders.ask();
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: app,
@@ -133,6 +141,7 @@ class FollowingScreen extends StatelessWidget {
           const kinds = {'team': ('Teams', Icons.shield_outlined), 'series': ('Series', Icons.emoji_events_outlined), 'player': ('Players', Icons.person_outline), 'match': ('Matches', Icons.sports_cricket_outlined)};
           return Scaffold(
             appBar: const PineBar('Following'),
+            bottomNavigationBar: const SafeArea(top: false, child: OfflineLine()),
             body: f.isEmpty
                 ? PullList(children: [
                     const SizedBox(height: 30), Icon(Icons.favorite_border, size: 54, color: Pal.of(context).mu),
@@ -140,8 +149,17 @@ class FollowingScreen extends StatelessWidget {
                     Center(child: Pill('Find a team', onTap: () => Navigator.pushNamed(context, '/search'))),
                   ])
                 : Load<List<Match>>(
-                    key: ValueKey(app.followQuery), get: app.following, every: (l) => Duration(seconds: l.any((m) => m.live) ? 12 : 90),
+                    tag: app.followQuery, get: app.following, every: (l) => Duration(seconds: l.any((m) => m.live) ? 12 : 90),
                     show: (c, l, again) => PullList(again: again, id: 'following', children: [
+                      Panel(
+                        padding: const EdgeInsets.fromLTRB(14, 4, 6, 4),
+                        onTap: () => remind(!app.remind),
+                        child: MergeSemantics(child: Row(children: [
+                          Icon(Icons.notifications_none, color: Pal.of(c).mu), const SizedBox(width: 14),
+                          Expanded(child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Remind me before a match', style: st(16.5, b: true)), Text('10 minutes before it starts', style: st(14, c: Pal.of(c).mu))]))),
+                          Switch(value: app.remind, onChanged: remind),
+                        ])),
+                      ),
                       const Head('Matches'),
                       if (l.isEmpty) Panel(child: Text('Nothing on right now for what you follow.', style: st(15.5, c: Pal.of(c).mu))) else ...matchList(l),
                       for (final k in kinds.entries)

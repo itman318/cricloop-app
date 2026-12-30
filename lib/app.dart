@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,6 +17,44 @@ class NoAnswer implements Exception {}
 
 class Gone implements Exception {}
 
+/// The last answers of the site, as files in the phone's cache. A long match is too big for the settings.
+class Saved {
+  final Directory dir;
+  Saved([Directory? d]) : dir = d ?? Directory('${Directory.systemTemp.path}/cricloop');
+  static const most = 40;
+  File _file(String path) => File('${dir.path}/${base64Url.encode(utf8.encode(path)).replaceAll('=', '')}');
+
+  String? read(String path) {
+    try {
+      return _file(path).readAsStringSync();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  void write(String path, String body) {
+    try {
+      dir.createSync(recursive: true);
+      final f = _file(path), t = File('${f.path}.new');
+      t.writeAsStringSync(body);
+      t.renameSync(f.path); // a phone that stops half way keeps the old copy
+      final all = dir.listSync().whereType<File>().toList();
+      if (all.length > most) {
+        all.sort((a, b) => a.lastModifiedSync().compareTo(b.lastModifiedSync()));
+        for (final x in all.take(all.length - most)) {
+          x.deleteSync();
+        }
+      }
+    } catch (_) {/* a full phone still shows live scores */}
+  }
+
+  void clear() {
+    try {
+      dir.deleteSync(recursive: true);
+    } catch (_) {/* nothing was saved */}
+  }
+}
+
 /// Settings, the follow list and the way to the site.
 class AppState extends ChangeNotifier {
   final SharedPreferences prefs;
@@ -23,19 +62,25 @@ class AppState extends ChangeNotifier {
   /// True while the site does not answer, so the screens can say that scores may be old.
   final offline = ValueNotifier<bool>(false);
   final _seen = <String, ({String tag, String body})>{};
+  final Saved saved;
 
-  AppState(this.prefs, {http.Client? client}) : client = client ?? http.Client();
+  AppState(this.prefs, {http.Client? client, Saved? saved}) : client = client ?? http.Client(), saved = saved ?? Saved();
 
   String get site => builtSite.isNotEmpty ? builtSite : prefs.getString('site') ?? '';
   bool get fixedSite => builtSite.isNotEmpty;
   void setSite(String s) {
+    final other = s != site;
     prefs.setString('site', s);
     _seen.clear();
-    for (final k in _kept) {
-      prefs.remove('k:$k');
-    }
-    prefs.remove('kept');
+    saved.clear();
+    if (other) prefs.remove('follows'); // the numbers of another site mean other teams
     offline.value = false;
+    notifyListeners();
+  }
+
+  bool get remind => prefs.getBool('remind') ?? true;
+  void setRemind(bool on) {
+    prefs.setBool('remind', on);
     notifyListeners();
   }
 
@@ -76,8 +121,6 @@ class AppState extends ChangeNotifier {
   }
 
   /* ---------- reading the site ---------- */
-  List<String> get _kept => prefs.getStringList('kept') ?? [];
-
   /// "cricloop.com/" becomes "https://cricloop.com". Null when it cannot be an address.
   static String? cleanSite(String typed) {
     var s = typed.trim();
@@ -114,15 +157,17 @@ class AppState extends ChangeNotifier {
       final j = jsonDecode(body);
       if (j is! Map || j['ok'] != true) throw NoAnswer();
       offline.value = false;
-      _seen[path] = (tag: r.headers['etag'] ?? '', body: body);
-      if (_seen.length > 60) _seen.remove(_seen.keys.first);
-      if (keep && (had == null || had.body != body)) _keep(path, body);
+      _seen.remove(path); // so the oldest is always first
+      // Apache adds -gzip to the tag it sends, and does not know its own tag when it comes back with it
+      _seen[path] = (tag: (r.headers['etag'] ?? '').replaceFirst('-gzip"', '"'), body: body);
+      if (_seen.length > 30) _seen.remove(_seen.keys.first);
+      if (keep && (had == null || had.body != body)) saved.write(path, body);
       return obj(j);
     } on Gone {
       rethrow;
     } catch (_) {
       offline.value = true;
-      final old = had?.body ?? prefs.getString('k:$path');
+      final old = had?.body ?? saved.read(path);
       if (old != null) {
         try {
           return obj(jsonDecode(old));
@@ -130,16 +175,6 @@ class AppState extends ChangeNotifier {
       }
       throw NoAnswer();
     }
-  }
-
-  void _keep(String path, String body) {
-    if (body.length > 400000) return;
-    final l = _kept..remove(path)..add(path);
-    while (l.length > 20) {
-      prefs.remove('k:${l.removeAt(0)}');
-    }
-    prefs.setStringList('kept', l);
-    prefs.setString('k:$path', body);
   }
 
   Future<HomeData> home() async => HomeData(await get('json/home', keep: true));

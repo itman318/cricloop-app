@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide Badge;
 import '../app.dart';
+import '../main.dart' show OfflineLine;
 import '../models.dart';
 import '../theme.dart';
 import '../when.dart';
@@ -76,7 +77,7 @@ class _Frame extends StatelessWidget {
         // no Scaffold appBar here: it would take away the room for the status bar from the screen on top
         Positioned(left: 0, right: 0, top: 0, height: 56 + MediaQuery.paddingOf(context).top, child: const PineBar('')),
         Positioned.fill(child: child),
-      ]));
+      ]), bottomNavigationBar: const SafeArea(top: false, child: OfflineLine()));
 }
 
 List<Widget> knockout(BuildContext c, List<Slot> l) {
@@ -145,12 +146,12 @@ class PlayerScreen extends StatelessWidget {
           return Scaffold(
             appBar: PineBar('Player', actions: [FollowButton('player', d.id, d.name)]),
             body: RefreshIndicator(onRefresh: again, child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(c).bottom), children: [
-              Container(color: pine, padding: const EdgeInsets.fromLTRB(16, 4, 16, 20), child: Row(children: [
+              Container(color: pine, padding: EdgeInsets.fromLTRB(edge(c) + 4, 4, edge(c) + 4, 20), child: Row(children: [
                 ClipRRect(borderRadius: BorderRadius.circular(18), child: d.image.isEmpty ? face : Image.network(app.at(d.image), width: 76, height: 76, fit: BoxFit.cover, errorBuilder: (_, _, _) => face)),
                 const SizedBox(width: 16),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(d.name, style: st(23, b: true, c: Colors.white)), Text([d.role, d.team].where((s) => s.isNotEmpty).join(', '), style: st(16, c: mist))])),
               ])),
-              Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Padding(padding: EdgeInsets.symmetric(horizontal: edge(c)), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 if (d.batting.isNotEmpty) ...[const Head('Batting'), wide(c, const ['Format', 'M', 'Inns', 'Runs', 'HS', 'Avg', 'SR', '100', '50'], d.batting, 3)],
                 if (d.bowling.isNotEmpty) ...[const Head('Bowling'), wide(c, const ['Format', 'M', 'Overs', 'Runs', 'Wkts', 'Avg', 'Econ'], d.bowling, 4)],
                 if (d.batting.isEmpty && d.bowling.isEmpty) const Note('No innings recorded yet.') else Padding(padding: const EdgeInsets.fromLTRB(4, 8, 4, 0), child: Text('From the matches on CricLoop, not a whole career.', style: st(14, c: p.mu))),
@@ -177,7 +178,7 @@ class PlayerScreen extends StatelessWidget {
 Widget wide(BuildContext c, List<String> heads, List<List<String>> rows, int strong) {
   final p = Pal.of(c);
   Widget cell(String s, int i, bool head) => Padding(padding: EdgeInsets.fromLTRB(i == 0 ? 14 : 0, 11, 16, 11), child: Text(s, textAlign: i == 0 ? TextAlign.left : TextAlign.right, style: head ? st(13, c: p.mu) : st(15.5, b: i == 0 || i == strong)));
-  return Panel(padding: EdgeInsets.zero, child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: ConstrainedBox(constraints: BoxConstraints(minWidth: MediaQuery.sizeOf(c).width - 24), child: Table(
+  return Panel(padding: EdgeInsets.zero, child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: ConstrainedBox(constraints: BoxConstraints(minWidth: MediaQuery.sizeOf(c).width - 2 * edge(c)), child: Table(
     defaultColumnWidth: const IntrinsicColumnWidth(flex: 1),
     children: [
       TableRow(children: [for (var i = 0; i < heads.length; i++) cell(heads[i], i, true)]),
