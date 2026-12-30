@@ -1,0 +1,16 @@
+00:00 +0: loading /home/runner/work/cricloop-app/cricloop-app/test/logic_test.dart
+00:00 +0: addresses
+00:00 +1: links open screens
+00:00 +2: a full match is read whole
+00:00 +3: odd answers do not break
+00:00 +4: times
+00:00 +5: saved scores without a connection, and small answers when nothing changed
+00:00 +6: saved answers: the newest stay, damaged ones do not matter
+00:00 +7: an Apache tag is sent back without its ending
+00:00 +8: reminders: only matches still to come
+00:00 +9: a reminder says the time, because it can come a little late
+00:00 +10: a site that sends its visitors on
+00:00 +11: the version is the same everywhere
+00:00 +12: a site in a folder
+00:00 +13: following
+00:00 +14: All tests passed!
