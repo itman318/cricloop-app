@@ -1,6 +1,7 @@
 #!/bin/bash
 # Installs an older build, sets it up, then puts the newer one over it, as a person does on the phone.
-adb shell settings put global hide_error_dialogs 1 # a slow launcher of the emulator must not stand in the way
+sleep 60 # a new emulator is busy with itself: its launcher or Google Play services can stop, and take the app with them
+python3 test/find.py tap "Wait" 1 || true
 mkdir -p phone; python3 test/site.py & S=$!
 bad=0; ok() { if [ "$1" = 0 ]; then echo "PASS $2" >> phone/result.txt; else echo "FAIL $2" >> phone/result.txt; bad=1; fi; tail -1 phone/result.txt; }
 size() { adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1; }

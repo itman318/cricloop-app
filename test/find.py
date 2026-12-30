@@ -1,7 +1,7 @@
 # Taps something on the emulator by its words, as a screen reader would find it.
 import re, subprocess, sys, time
 sh = lambda *a: subprocess.run(['adb', 'shell', *a], capture_output=True, text=True).stdout
-for _ in range(4):
+for _ in range(int(sys.argv[3]) if len(sys.argv) > 3 else 4):
     sh('uiautomator', 'dump', '/sdcard/u.xml'); x = sh('cat', '/sdcard/u.xml')
     hits = [m for m in re.finditer(r'<node [^>]*>', x) if sys.argv[2] in m[0] and re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', m[0])]
     if hits:
