@@ -130,7 +130,7 @@ class Pill extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Pal.of(context);
     final fg = goldy ? ink : line ? p.tx : p.dark ? ink : Colors.white;
-    return Material(
+    return Semantics(container: true, button: true, child: Material(
       color: goldy ? gold : line ? Colors.transparent : p.dark ? gold : pine,
       shape: StadiumBorder(side: line ? BorderSide(color: p.mu.withValues(alpha: .6)) : BorderSide.none),
       clipBehavior: Clip.antiAlias,
@@ -138,7 +138,7 @@ class Pill extends StatelessWidget {
         if (icon != null) ...[Icon(icon, size: 20, color: fg), const SizedBox(width: 8)],
         Flexible(child: Text(text, style: st(16, b: true, c: fg), textAlign: TextAlign.center)),
       ])))),
-    );
+    ));
   }
 }
 
@@ -148,12 +148,12 @@ class Panel extends StatelessWidget {
   final VoidCallback? onTap;
   const Panel({super.key, required this.child, this.padding = const EdgeInsets.all(14), this.onTap});
   @override
-  Widget build(BuildContext context) => Material(
+  Widget build(BuildContext context) => Semantics(container: true, child: Material(
         color: Pal.of(context).card,
         borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
         child: InkWell(onTap: onTap, child: Padding(padding: padding, child: SizedBox(width: double.infinity, child: child))),
-      );
+      ));
 }
 
 class Head extends StatelessWidget {

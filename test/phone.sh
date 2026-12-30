@@ -18,7 +18,7 @@ adb shell input keyevent 4; sleep 2; front; ok $? "back stays in the app"
 at 50 95; sleep 3; shot 5-score
 python3 test/find.py tap "Score a match"; sleep 9; shot 6-web
 grep "^/score?app=1" site.log | grep -q "CricLoopApp/1"; ok $? "scoring opens inside the app"
-adb shell input keyevent 4; sleep 3; shot 7-back
+adb shell input keyevent 4; sleep 3; shot 7-back; front; ok $? "back closes the scoring page"
 adb shell am force-stop com.cricloop.app; adb shell am start -W -n com.cricloop.app/.MainActivity >/dev/null; sleep 7; shot 8-again
 front; ok $? "opens again and remembers the address"
 adb logcat -d > phone/log.txt; ! grep -A3 "FATAL EXCEPTION" phone/log.txt | grep -q com.cricloop; ok $? "no crash"
