@@ -7,6 +7,7 @@ import 'package:cricloop/models.dart';
 import 'package:cricloop/reminders.dart';
 import 'package:cricloop/screens/match.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,6 +16,11 @@ void main() {
   final file = File('demo/sample.json').readAsStringSync();
   final start = DateTime(2027, 2, 9, 21, 10);
   setUp(() => clock = () => start);
+  setUpAll(() async {
+    Future<ByteData> f(String p) async => ByteData.sublistView(await File(p).readAsBytes());
+    await (FontLoader('DM Sans')..addFont(f('assets/fonts/DMSans-400.ttf'))..addFont(f('assets/fonts/DMSans-700.ttf'))).load();
+    await (FontLoader('Anton')..addFont(f('assets/fonts/Anton.ttf'))).load();
+  });
   Json ask(DemoSite s, String path) => s.answer(Uri.parse('https://demo.invalid/$path')) ?? (throw StateError('no answer: $path'));
   List<Match> list(DemoSite s, String path) => many(ask(s, path)['matches'], Match.new);
 
@@ -96,9 +102,11 @@ void main() {
     expect(shareText(FullMatch(obj(ask(s, 'data/${m.code}.app.json')['match']))), contains('not a real score'));
   });
 
-  testWidgets('every screen opens without an address', (t) async {
-    t.view..physicalSize = const Size(780, 1688)..devicePixelRatio = 2;
+  for (final (phone, size, text) in const [('a usual phone', Size(780, 1688), 1.0), ('a small phone with large text', Size(640, 1280), 1.35)]) testWidgets('every screen opens without an address, $phone', (t) async {
+    t.view..physicalSize = size..devicePixelRatio = 2;
+    t.platformDispatcher.textScaleFactorTestValue = text;
     addTearDown(t.view.reset);
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
     SharedPreferences.setMockInitialValues({'theme': 1});
     final prefs = await SharedPreferences.getInstance();
     final site = DemoSite(file);
@@ -129,10 +137,12 @@ void main() {
       await settle();
     }
     for (final s in ['Matches', 'Score', 'Series', 'More']) {
-      await t.tap(find.text(s).last);
+      await t.tap(find.text(s).last, warnIfMissed: false);
       await settle();
       expect(t.takeException(), isNull, reason: s);
     }
+    await t.drag(find.byType(ListView).last, const Offset(0, -900));
+    await settle();
     expect(find.textContaining('CricLoop demo', skipOffstage: false), findsOneWidget);
     expect(find.text('Website address', skipOffstage: false), findsNothing);
     await t.pumpWidget(const SizedBox());
