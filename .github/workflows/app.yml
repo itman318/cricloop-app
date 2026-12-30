@@ -5,8 +5,10 @@ on:
   workflow_dispatch:
     inputs:
       phone: {description: 'Try the APK on an emulator too', type: boolean, default: true}
-concurrency: {group: app, cancel-in-progress: true}
+concurrency: {group: 'app-${{ github.ref }}', cancel-in-progress: true}
 permissions: {contents: write}
+env: # a build of another branch keeps its pictures and its APK beside those of main
+  AT: ${{ github.ref_name != 'main' && format('-{0}', github.ref_name) || '' }}
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -19,6 +21,9 @@ jobs:
       - run: flutter analyze --no-fatal-infos 2>&1 | tee analyze.txt; exit ${PIPESTATUS[0]}
         shell: bash
       - run: flutter test test/logic_test.dart -r expanded 2>&1 | tee logic.txt; exit ${PIPESTATUS[0]}
+        if: always()
+        shell: bash
+      - run: flutter test test/bugs_test.dart -r expanded 2>&1 | tee bugs.txt; exit ${PIPESTATUS[0]}
         if: always()
         shell: bash
       - run: flutter test test/screens_test.dart --update-goldens -r expanded 2>&1 | tee screens.txt; exit ${PIPESTATUS[0]}
@@ -36,8 +41,8 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/s && cp -r test/shots *.txt pubspec.lock /tmp/s/ 2>/dev/null || true
-          cd /tmp/s && git init -q -b screens && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Screens of build ${{ github.run_number }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" screens
+          cd /tmp/s && git init -q -b "screens$AT" && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Screens of build ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "screens$AT"
   apk:
     needs: check
     runs-on: ubuntu-latest
@@ -71,8 +76,8 @@ jobs:
         run: gh release create "build-${{ github.run_number }}" out/*.apk -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "CricLoop, build ${{ github.run_number }}" --notes "For testing on Android 7 and newer. Signed with the test key, not for the store."
       - name: Keep the newest APK on its own branch
         run: |
-          mkdir -p /tmp/a && cp out/*.apk /tmp/a/ && cd /tmp/a && git init -q -b apk && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Build ${{ github.run_number }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" apk
+          mkdir -p /tmp/a && cp out/*.apk /tmp/a/ && cd /tmp/a && git init -q -b "apk$AT" && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Build ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "apk$AT"
 
   phone: # takes longer, so only when asked: by hand, or [phone] in the commit message
     needs: apk
@@ -92,5 +97,5 @@ jobs:
       - name: Keep the pictures on their own branch
         if: always()
         run: |
-          mkdir -p phone && cd phone && git init -q -b phone && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Phone test of build ${{ github.run_number }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" phone
+          mkdir -p phone && cd phone && git init -q -b "phone$AT" && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Phone test of build ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "phone$AT"
