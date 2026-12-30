@@ -1,0 +1,7 @@
+PASS the old build installs, versionName=1.1.0
+PASS the old build is set up
+PASS the new build installs over it, versionName=1.2.0
+PASS it remembers the address
+PASS and what is followed
+PASS no crash
+PASS no errors from the app
