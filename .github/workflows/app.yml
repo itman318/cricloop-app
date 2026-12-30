@@ -5,12 +5,14 @@ on:
   workflow_dispatch:
     inputs:
       phone: {description: 'Try the APK on an emulator too', type: boolean, default: true}
-concurrency: {group: 'app-${{ github.ref }}', cancel-in-progress: true}
+      over: {description: 'Build nothing: try an update from one build to another, both from Releases, such as 9 12', type: string, default: ''}
+concurrency: {group: 'app-${{ github.ref }}${{ inputs.over }}', cancel-in-progress: true}
 permissions: {contents: write}
 env: # a build of another branch keeps its pictures and its APK beside those of main
   AT: ${{ github.ref_name != 'main' && format('-{0}', github.ref_name) || '' }}
 jobs:
   check:
+    if: ${{ !inputs.over }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -81,21 +83,29 @@ jobs:
 
   phone: # takes longer, so only when asked: by hand, or [phone] in the commit message
     needs: apk
-    if: inputs.phone || contains(github.event.head_commit.message, '[phone]')
+    if: ${{ !cancelled() && (inputs.over || needs.apk.result == 'success' && (inputs.phone || contains(github.event.head_commit.message, '[phone]'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
+        if: ${{ !inputs.over }}
         with: {name: apk, path: out}
+      - name: Two builds from Releases, the old one and the one that goes over it
+        if: ${{ inputs.over }}
+        env: {GH_TOKEN: '${{ github.token }}', OVER: '${{ inputs.over }}'}
+        run: |
+          gh release download "build-${OVER% *}" -R "$GITHUB_REPOSITORY" -p '*.apk' -D old
+          gh release download "build-${OVER#* }" -R "$GITHUB_REPOSITORY" -p '*.apk' -D out
       - name: Let the emulator use hardware help
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
-        with: {api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, script: bash test/phone.sh}
+        with: {api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, script: "bash test/${{ inputs.over && 'over' || 'phone' }}.sh"}
       - name: Keep the pictures on their own branch
         if: always()
+        env: {OVER: "${{ inputs.over && '-over' || '' }}"}
         run: |
-          mkdir -p phone && cd phone && git init -q -b "phone$AT" && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Phone test of build ${{ github.run_number }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "phone$AT"
+          mkdir -p phone && cd phone && git init -q -b "phone$AT$OVER" && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Phone test of build ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "phone$AT$OVER"
