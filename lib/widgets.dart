@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart' hide Badge;
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -28,14 +29,21 @@ class _LoadState<T> extends State<Load<T>> {
   T? data;
   Object? error;
   Timer? timer;
-  bool busy = false, twice = false;
+  bool busy = false, twice = false, away = false, due = false;
   late final AppLifecycleListener life;
 
   @override
   void initState() {
     super.initState();
-    life = AppLifecycleListener(onResume: again, onPause: () => timer?.cancel());
+    life = AppLifecycleListener(onResume: () { away = false; again(); }, onPause: () { away = true; timer?.cancel(); });
     again();
+  }
+
+  /// Back in front after its time had passed: ask at once.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (due && front) again();
   }
 
   @override
@@ -59,6 +67,7 @@ class _LoadState<T> extends State<Load<T>> {
       return;
     }
     busy = true;
+    due = false;
     timer?.cancel();
     try {
       final d = await widget.get();
@@ -79,6 +88,7 @@ class _LoadState<T> extends State<Load<T>> {
   }
 
   void plan() {
+    if (away) return; // the answer came after the app was closed: the next question waits until it is open again
     final d = data;
     var wait = d == null ? const Duration(seconds: 10) : widget.every?.call(d);
     // without a connection old scores are on the screen: look again soon, whatever the screen is
@@ -86,7 +96,12 @@ class _LoadState<T> extends State<Load<T>> {
     if (wait == null || error is Gone) return;
     timer = Timer(wait, () {
       if (!mounted) return;
-      front ? again() : plan();
+      if (front) {
+        again();
+      } else {
+        due = true;
+        plan();
+      }
     });
   }
 
@@ -462,7 +477,8 @@ class FollowButton extends StatelessWidget {
   final String kind, name;
   final int id;
   final bool onPine;
-  const FollowButton(this.kind, this.id, this.name, {super.key, this.onPine = true});
+  final String code;
+  const FollowButton(this.kind, this.id, this.name, {super.key, this.onPine = true, this.code = ''});
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: app,
@@ -474,7 +490,7 @@ class FollowButton extends StatelessWidget {
             color: onPine ? Colors.white : null,
             icon: Icon(on ? Icons.favorite : Icons.favorite_border, color: on ? ball : onPine ? Colors.white : null),
             onPressed: () {
-              app.follow(kind, id, name, !on);
+              app.follow(kind, id, name, !on, code: code);
               if (!on) Reminders.ask();
               ScaffoldMessenger.of(c)
                 ..clearSnackBars()
@@ -531,6 +547,28 @@ TabBar pineTabs(List<String> names, [TabController? controller]) => TabBar(
       indicatorColor: gold, indicatorWeight: 3, indicatorSize: TabBarIndicatorSize.label, dividerColor: Colors.transparent, labelColor: Colors.white, unselectedLabelColor: mist,
       labelStyle: st(16, b: true), unselectedLabelStyle: st(16), labelPadding: const EdgeInsets.symmetric(horizontal: 12), padding: const EdgeInsets.symmetric(horizontal: 6), tabs: [for (final n in names) Tab(text: n, height: 46)],
     );
+
+/// Tabs that come and go while a screen is open. The one being read stays open.
+mixin KeptTabs<T extends StatefulWidget> on State<T>, TickerProviderStateMixin<T> {
+  List<String> names = const [];
+  TabController? tabs;
+
+  TabController control(List<String> now) {
+    final old = tabs;
+    if (old != null && listEquals(names, now)) return old;
+    final open = old == null ? 0 : now.indexOf(names[old.index]);
+    names = now;
+    tabs = TabController(length: now.length, vsync: this, initialIndex: open < 0 ? 0 : open);
+    if (old != null) WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    return tabs!;
+  }
+
+  @override
+  void dispose() {
+    tabs?.dispose();
+    super.dispose();
+  }
+}
 
 /// The room left and right: on a tablet or a turned phone the lines do not get too long.
 double edge(BuildContext c) => math.max(12, (MediaQuery.sizeOf(c).width - 720) / 2);

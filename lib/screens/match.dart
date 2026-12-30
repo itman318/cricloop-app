@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart' hide Badge;
 import '../app.dart';
 import '../models.dart';
@@ -9,24 +8,37 @@ import '../widgets.dart';
 import 'series.dart' show Framed;
 
 /// Old links carry the match number: find its code, then show the match.
-class MatchByNumber extends StatelessWidget {
+class MatchByNumber extends StatefulWidget {
   final int id;
   const MatchByNumber(this.id, {super.key});
   @override
-  Widget build(BuildContext context) => Load<String>(
-        get: () async => str(obj((await app.get('json/match/$id'))['match'])['code']),
-        show: (_, code, _) => MatchScreen(code),
-      ).framed();
+  State<MatchByNumber> createState() => _MatchByNumberState();
+}
+
+class _MatchByNumberState extends State<MatchByNumber> {
+  String code = '';
+  @override
+  Widget build(BuildContext context) => _MatchPage(() async {
+        if (code.isEmpty) code = str(obj((await app.get('json/match/${widget.id}'))['match'])['code']);
+        return app.match(code);
+      });
 }
 
 class MatchScreen extends StatelessWidget {
   final String code;
   const MatchScreen(this.code, {super.key});
   @override
+  Widget build(BuildContext context) => _MatchPage(() => app.match(code));
+}
+
+class _MatchPage extends StatelessWidget {
+  final Future<FullMatch> Function() get;
+  const _MatchPage(this.get);
+  @override
   Widget build(BuildContext context) => Scaffold(
         body: Load<FullMatch>(
-          get: () => app.match(code),
-          every: (m) => Duration(seconds: m.status == 'live' ? 8 : m.status == 'break' ? 20 : 60),
+          get: get,
+          every: (m) => Duration(seconds: m.status == 'live' ? 8 : m.status == 'break' ? 20 : m.over ? 300 : 60),
           goneText: 'The match was removed, or the link is old.',
           show: (c, m, again) => Material(color: Pal.of(c).bg, child: MatchView(m, again)),
         ).framed(),
@@ -43,27 +55,7 @@ class MatchView extends StatefulWidget {
   State<MatchView> createState() => _MatchViewState();
 }
 
-class _MatchViewState extends State<MatchView> with TickerProviderStateMixin {
-  List<String> names = const [];
-  TabController? tabs;
-
-  /// Tabs come and go during a match (the first ball, the first over). The one being read stays open.
-  TabController control(List<String> now) {
-    final old = tabs;
-    if (old != null && listEquals(names, now)) return old;
-    final open = old == null ? 0 : now.indexOf(names[old.index]);
-    names = now;
-    tabs = TabController(length: now.length, vsync: this, initialIndex: open < 0 ? 0 : open);
-    if (old != null) WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
-    return tabs!;
-  }
-
-  @override
-  void dispose() {
-    tabs?.dispose();
-    super.dispose();
-  }
-
+class _MatchViewState extends State<MatchView> with TickerProviderStateMixin, KeptTabs {
   @override
   Widget build(BuildContext context) {
     final m = widget.m;
@@ -82,7 +74,7 @@ class _MatchViewState extends State<MatchView> with TickerProviderStateMixin {
         SliverAppBar(
           pinned: true, backgroundColor: pine, foregroundColor: Colors.white, surfaceTintColor: Colors.transparent, scrolledUnderElevation: 0, titleSpacing: Navigator.canPop(context) ? 0 : 16,
           title: Text(m.live && m.now != null ? '${m.side(m.now!.team).short} ${m.now!.superOver ? m.innings.last.score : m.side(m.now!.team).score}  v ${m.side(1 - m.now!.team).short}' : m.shortName, style: st(18, b: true, c: Colors.white)),
-          actions: [if (m.id > 0) FollowButton('match', m.id, m.name), ShareButton(() => shareText(m)), const SizedBox(width: 4)],
+          actions: [if (m.id > 0) FollowButton('match', m.id, m.name, code: m.code), ShareButton(() => shareText(m)), const SizedBox(width: 4)],
         ),
         SliverToBoxAdapter(child: ScoreHead(m)),
         SliverPersistentHeader(pinned: true, delegate: _Tabs(pineTabs(names, c), names.join())),
@@ -126,6 +118,8 @@ class ScoreHead extends StatelessWidget {
   List<Widget> _live(LiveNow n) {
     final t = m.side(n.team), o = m.side(1 - n.team);
     final i = m.innings.last;
+    // in a super over the other side has its super over score, or none when it still has to bat
+    final other = !n.superOver ? o.score : i.target > 0 && m.innings.length > 1 ? m.innings[m.innings.length - 2].score : '';
     Widget num(String k, String v) => Text.rich(TextSpan(text: '$k ', style: st(15, c: mist), children: [TextSpan(text: v, style: st(15, b: true, c: Colors.white))]));
     return [
       Text(n.superOver ? '${t.name}, super over' : t.name, style: st(17, c: mist)),
@@ -136,7 +130,7 @@ class ScoreHead extends StatelessWidget {
       ]),
       if (m.note.isNotEmpty) Text(m.note, style: st(17, b: true, c: gold)),
       const SizedBox(height: 10),
-      Wrap(spacing: 22, runSpacing: 4, children: [if (o.score.isNotEmpty) num(o.short, o.score), num('CRR', n.rate), if (n.need.isNotEmpty) num('RRR', n.need)]),
+      Wrap(spacing: 22, runSpacing: 4, children: [if (other.isNotEmpty) num(o.short, other), num('CRR', n.rate), if (n.need.isNotEmpty) num('RRR', n.need)]),
       const SizedBox(height: 14),
       Seam(n),
       if (n.free) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Free hit', style: st(15, b: true, c: gold))),
@@ -325,7 +319,7 @@ class OversView extends StatelessWidget {
           Semantics(label: [for (final i in two) '${m.side(i.team).name} ${i.runs} after ${i.overs} overs'].join('. '), child: SizedBox(height: 210, width: double.infinity, child: CustomPaint(painter: Worm(two, p, MediaQuery.textScalerOf(context).scale(12.5))))),
         ])),
       for (final i in l.reversed) ...[
-        Head('${m.side(i.team).name}, over by over'),
+        Head('${m.side(i.team).name}${l.length > 2 ? ', innings ${i.no}' : ''}, over by over'),
         for (final o in i.byOver.reversed) _over(p, i, o),
       ],
     ]);
@@ -454,6 +448,7 @@ class SeriesTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Load<SeriesData>(
         get: () => app.series(m.series!.id),
+        every: (d) => Duration(seconds: d.live.isEmpty ? 120 : 30),
         show: (c, d, _) => PullList(id: 'table', children: [
           Padding(padding: const EdgeInsets.fromLTRB(4, 6, 0, 10), child: Text(d.series.name, style: st(19, b: true))),
           if (d.table.isEmpty) const Note('This series has no points table.') else ...tableView(c, d.table, mark: {m.a.id, m.b.id}),

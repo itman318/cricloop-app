@@ -131,7 +131,7 @@ class _WebScreenState extends State<WebScreen> {
     final u = Uri.tryParse(r.url);
     if (u == null || !r.isMainFrame) return NavigationDecision.navigate;
     if (u.scheme == 'about') return NavigationDecision.navigate;
-    if (u.host != home.host) {
+    if (!AppState.sameHost(u.host, home.host)) {
       outside(r.url);
       return NavigationDecision.prevent;
     }
@@ -141,7 +141,8 @@ class _WebScreenState extends State<WebScreen> {
     }
     final p = u.path.length > home.path.length ? u.path.substring(home.path.length).split('/').where((s) => s.isNotEmpty).toList() : <String>[];
     if (p.isEmpty) {
-      if (mounted) Navigator.maybePop(context);
+      // the way home of the page: closes it, whatever pages were open in it before
+      if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) Navigator.pop(context);
       return NavigationDecision.prevent;
     }
     if (const ['m', 'match', 'series', 'team', 'player', 'news', 'page', 'search', 'following'].contains(p[0]) && screenFor(p) != null) {

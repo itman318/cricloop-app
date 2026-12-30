@@ -33,8 +33,8 @@ at 45 22; sleep 6; python3 test/find.py tap "Follow"; sleep 8; shot 9-followed
 adb shell dumpsys alarm | grep -q "com.cricloop.app.*\|com.cricloop.app/com.dexterous"; adb shell dumpsys alarm | grep -A3 "com.cricloop.app" | head -8 >> phone/top.txt
 grep -q "^/json/following?match=" site.log; ok $? "following asks what is on"
 adb shell input keyevent 3; adb shell am kill com.cricloop.app
-got=1; for i in $(seq 1 30); do adb shell dumpsys notification --noredact | grep -q "Starts in 10 minutes" && { got=0; break; }; sleep 12; done; ok $got "the reminder comes with the app closed"
-adb shell cmd statusbar expand-notifications; sleep 3; shot 9b-reminder; python3 test/find.py tap "Starts in 10 minutes"; sleep 8; shot 9c-opened; front; ok $? "tapping it opens the app"
+got=1; for i in $(seq 1 30); do adb shell dumpsys notification --noredact | grep -q "Starts at " && { got=0; break; }; sleep 12; done; ok $got "the reminder comes with the app closed"
+adb shell cmd statusbar expand-notifications; sleep 3; shot 9b-reminder; python3 test/find.py tap "Starts at "; sleep 8; shot 9c-opened; front; ok $? "tapping it opens the app"
 adb logcat -d > phone/log.txt; ! grep -A3 "FATAL EXCEPTION" phone/log.txt | grep -q com.cricloop; ok $? "no crash"
 ! grep -E "E/flutter|E flutter" phone/log.txt; ok $? "no errors from the app"
 tail -300 phone/log.txt > phone/log-end.txt; rm phone/log.txt; cp site.log phone/ 2>/dev/null; kill $S; exit $bad

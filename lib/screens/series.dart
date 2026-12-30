@@ -41,27 +41,38 @@ class SeriesScreen extends StatelessWidget {
   Widget build(BuildContext context) => Load<SeriesData>(
         get: () => app.series(id),
         every: (d) => Duration(seconds: d.live.isEmpty ? 120 : 20),
-        show: (c, d, again) {
-          final tabs = <(String, List<Widget>)>[
-            ('Matches', [
-              if (d.live.isEmpty && d.next.isEmpty && d.done.isEmpty) const Note('No matches yet.'),
-              if (d.about.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(4, 4, 4, 0), child: Text(d.about, style: st(16, c: Pal.of(c).mu))),
-              for (final g in [('Live', d.live), ('Fixtures', d.next), ('Results', d.done)]) if (g.$2.isNotEmpty) ...[Head(g.$1), ...matchList(g.$2, withSeries: false)],
-            ]),
-            if (d.table.isNotEmpty) ('Table', tableView(c, d.table)),
-            if (d.knockout.isNotEmpty) ('Knockout', knockout(c, d.knockout)),
-            if (d.runs.isNotEmpty || d.wickets.isNotEmpty) ('Stats', stats(c, d)),
-          ];
-          return DefaultTabController(
-            key: ValueKey(tabs.length),
-            length: tabs.length,
-            child: Scaffold(
-              appBar: PineBar(d.series.name, actions: [FollowButton('series', d.series.id, d.series.name), if (d.share.isNotEmpty) ShareButton(() => '${d.series.name}\n${d.share}')], bottom: tabs.length > 1 ? pineTabs([for (final t in tabs) t.$1]) : null),
-              body: TabBarView(children: [for (final t in tabs) PullList(again: again, id: t.$1, children: t.$2)]),
-            ),
-          );
-        },
+        show: (_, d, again) => _SeriesView(d, again),
       ).framed();
+}
+
+class _SeriesView extends StatefulWidget {
+  final SeriesData d;
+  final Future<void> Function() again;
+  const _SeriesView(this.d, this.again);
+  @override
+  State<_SeriesView> createState() => _SeriesViewState();
+}
+
+class _SeriesViewState extends State<_SeriesView> with TickerProviderStateMixin, KeptTabs {
+  @override
+  Widget build(BuildContext c) {
+    final d = widget.d;
+    final list = <(String, List<Widget>)>[
+      ('Matches', [
+        if (d.live.isEmpty && d.next.isEmpty && d.done.isEmpty) const Note('No matches yet.'),
+        if (d.about.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(4, 4, 4, 0), child: Text(d.about, style: st(16, c: Pal.of(c).mu))),
+        for (final g in [('Live', d.live), ('Fixtures', d.next), ('Results', d.done)]) if (g.$2.isNotEmpty) ...[Head(g.$1), ...matchList(g.$2, withSeries: false)],
+      ]),
+      if (d.table.isNotEmpty) ('Table', tableView(c, d.table)),
+      if (d.knockout.isNotEmpty) ('Knockout', knockout(c, d.knockout)),
+      if (d.runs.isNotEmpty || d.wickets.isNotEmpty) ('Stats', stats(c, d)),
+    ];
+    final open = control([for (final t in list) t.$1]);
+    return Scaffold(
+      appBar: PineBar(d.series.name, actions: [FollowButton('series', d.series.id, d.series.name), if (d.share.isNotEmpty) ShareButton(() => '${d.series.name}\n${d.share}')], bottom: list.length > 1 ? pineTabs(names, open) : null),
+      body: TabBarView(controller: open, children: [for (final t in list) PullList(again: widget.again, id: t.$1, children: t.$2)]),
+    );
+  }
 }
 
 /// A screen that is still loading needs a frame with a way back.
@@ -142,7 +153,7 @@ class PlayerScreen extends StatelessWidget {
         get: () => app.player(id),
         show: (c, d, again) {
           final p = Pal.of(c);
-          final face = Container(width: 76, height: 76, alignment: Alignment.center, color: field, child: Text(d.name.split(' ').where((w) => w.isNotEmpty).take(2).map((w) => w[0]).join(), style: big(28, c: Colors.white)));
+          final face = Container(width: 76, height: 76, alignment: Alignment.center, color: field, child: Text(d.name.split(' ').where((w) => w.isNotEmpty).take(2).map((w) => w.characters.first).join(), style: big(28, c: Colors.white)));
           return Scaffold(
             appBar: PineBar('Player', actions: [FollowButton('player', d.id, d.name)]),
             body: RefreshIndicator(onRefresh: again, child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(c).bottom), children: [

@@ -129,7 +129,7 @@ class FullMatch extends Match {
   final List<List<Person>> squads;
   FullMatch(super.j)
       : mode = str(j['mode']), toss = str(j['toss']), superText = str(j['so']), formatText = str(j['format']), share = str(j['share']), innings = many(j['inn'], Innings.new),
-        now = j['live'] is Map ? LiveNow(obj(j['live'])) : null, best = j['potm'] is Map ? Person(obj(j['potm'])) : null,
+        now = j['live'] is Map && j['inn'] is List && (j['inn'] as List).any((i) => i is Map) ? LiveNow(obj(j['live'])) : null, best = j['potm'] is Map ? Person(obj(j['potm'])) : null,
         squads = [for (var i = 0; i < 2; i++) j['squads'] is List && (j['squads'] as List).length > i ? many((j['squads'] as List)[i], Person.new) : <Person>[]];
 }
 
