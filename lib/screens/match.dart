@@ -216,7 +216,7 @@ class _CommentaryState extends State<Commentary> {
         child: Row(children: [
           Expanded(child: Text.rich(TextSpan(text: a, style: st(15, b: true, c: strong ? Colors.white : p.tx), children: [if (mid.isNotEmpty) TextSpan(text: '   $mid', style: st(14))]))),
           const SizedBox(width: 8),
-          Flexible(child: Text(b, textAlign: TextAlign.right, style: st(15, b: true, c: strong ? gold : p.tx))),
+          ConstrainedBox(constraints: const BoxConstraints(maxWidth: 190), child: Text(b, textAlign: TextAlign.right, style: st(15, b: true, c: strong ? gold : p.tx))),
         ]),
       );
 

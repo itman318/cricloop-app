@@ -7,7 +7,6 @@ plugins {
 }
 
 fun props(path: String) = Properties().apply { rootProject.file(path).takeIf { it.exists() }?.inputStream()?.use { load(it) } }
-val keys = props("keystore.properties")
 val host = props("../site.properties").getProperty("site", "").trim().removePrefix("https://").substringBefore("/").ifEmpty { "not-set.invalid" }
 
 android {
@@ -21,12 +20,13 @@ android {
     }
 
     signingConfigs {
-        // A test key only, so each new test APK installs over the last one. The store version gets its own private key.
+        // A public key for test builds only, so each new test APK installs over the last one.
+        // Never use it for a real release: the store version gets its own private key, outside this repository.
         create("test") {
             storeFile = file("test.keystore")
-            storePassword = keys.getProperty("storePassword")
-            keyAlias = keys.getProperty("keyAlias")
-            keyPassword = keys.getProperty("storePassword")
+            storePassword = "android"
+            keyAlias = "test"
+            keyPassword = "android"
         }
     }
 
