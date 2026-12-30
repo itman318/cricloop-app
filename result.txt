@@ -1,0 +1,23 @@
+PASS installs
+Starting: Intent { cmp=com.cricloop.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.cricloop.app/.MainActivity
+TotalTime: 3041
+WaitTime: 3125
+Complete
+PASS opens
+PASS the address is checked and the home screen loads
+PASS a card opens its match
+PASS back stays in the app
+PASS scoring opens inside the app
+FAIL a picture of the score opens the share list
+FAIL choosing a logo opens the pictures of the phone
+FAIL back closes the scoring page
+FAIL turns sideways
+PASS opens again and remembers the address
+PASS following asks what is on
+PASS the reminder comes with the app closed
+PASS tapping it opens the app
+PASS no crash
+PASS no errors from the app

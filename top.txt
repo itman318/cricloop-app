@@ -1,0 +1,10 @@
+      topResumedActivity=ActivityRecord{4519fdf u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+      topResumedActivity=ActivityRecord{4519fdf u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+    RTC_WAKEUP #8: Alarm{5b10ed2 type 0 origWhen 1798648510000 whenElapsed 306246 com.cricloop.app}
+      tag=*walarm*:com.cricloop.app/com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver
+      type=RTC_WAKEUP origWhen=2026-12-30 16:35:10.000 window=+1m29s253ms repeatInterval=0 count=0 flags=0x20
+      policyWhenElapsed: requester=+1m53s178ms app_standby=-5s826ms device_idle=-- battery_saver=-5s826ms tare=-5s826ms
+      whenElapsed=+1m53s178ms maxWhenElapsed=+3m22s431ms
+      operation=PendingIntent{7537ba3: PendingIntentRecord{1497ea0 com.cricloop.app broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=-1, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=1, android:broadcast.flags=8}]
+    ELAPSED #9: Alarm{9fda59 type 3 origWhen 358793 whenElapsed 358793 com.google.android.gms}
