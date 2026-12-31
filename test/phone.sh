@@ -1,6 +1,7 @@
 #!/bin/bash
 # Installs the real APK on an emulator and walks through it.
 sleep 60 # a new emulator is busy with itself: its launcher or Google Play services can stop, and take the app with them
+adb shell settings put global hide_error_dialogs 1 # the emulator's own launcher often says it is not responding
 python3 test/find.py tap "Wait" 1 || true
 mkdir -p phone; python3 test/site.py & S=$!
 bad=0; ok() { if [ "$1" = 0 ]; then echo "PASS $2" >> phone/result.txt; else echo "FAIL $2" >> phone/result.txt; bad=1; fi; tail -1 phone/result.txt; }
