@@ -24,6 +24,8 @@ TextStyle big(double size, {Color? c}) => TextStyle(fontFamily: 'Anton', fontSiz
 
 ThemeData themeOf(Pal p) {
   final base = ThemeData(
+    // The usual zoom takes a picture of both pages first, which brought the emulator down. This one only moves and fades.
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {TargetPlatform.android: FadeUpwardsPageTransitionsBuilder()}),
     brightness: p.dark ? Brightness.dark : Brightness.light,
     fontFamily: 'DM Sans',
     colorScheme: ColorScheme.fromSeed(seedColor: pine, brightness: p.dark ? Brightness.dark : Brightness.light, primary: p.dark ? gold : pine, onPrimary: p.dark ? ink : Colors.white, surface: p.bg, onSurface: p.tx),
