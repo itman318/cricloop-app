@@ -1,0 +1,5 @@
+FAIL the live website opens in the app
+FAIL results are there
+FAIL the table is there
+PASS no crash
+PASS no errors from the app
