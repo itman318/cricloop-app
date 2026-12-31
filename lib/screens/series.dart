@@ -87,7 +87,7 @@ class _Frame extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(body: Stack(children: [
         // no Scaffold appBar here: it would take away the room for the status bar from the screen on top
         Positioned(left: 0, right: 0, top: 0, height: 56 + MediaQuery.paddingOf(context).top, child: const PineBar('')),
-        Positioned.fill(child: child),
+        Positioned.fill(child: InFrame(true, child: child)),
       ]), bottomNavigationBar: const SafeArea(top: false, child: OfflineLine()));
 }
 
@@ -122,7 +122,18 @@ List<Widget> knockout(BuildContext c, List<Slot> l) {
 List<Widget> stats(BuildContext c, SeriesData d) => [
       if (d.awards.isNotEmpty) ...[
         const Head('Best so far'),
-        factPanel(c, [for (final a in d.awards) (a.title, '${a.name}${a.team.isEmpty ? '' : ', ${a.team}'}\n${a.did}', () => openPlayer(c, a.id))]),
+        Panel(padding: EdgeInsets.zero, child: Column(children: [
+          for (final (k, a) in d.awards.indexed)
+            InkWell(onTap: () => openPlayer(c, a.id), child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11), decoration: BoxDecoration(border: k == 0 ? null : Border(top: BorderSide(color: Pal.of(c).line))),
+              child: Row(children: [
+                Face(a.name, a.image, size: 46), const SizedBox(width: 12),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(a.title, style: st(13.5, c: Pal.of(c).mu)), Text(a.name, style: st(16, b: true)), if (a.team.isNotEmpty) Text(a.team, style: st(13.5, c: Pal.of(c).mu))])),
+                const SizedBox(width: 10),
+                Text(a.did, style: st(15.5, b: true)),
+              ]),
+            )),
+        ])),
       ],
       for (final g in [('Most runs', 'Runs', d.runs), ('Most wickets', 'Wkts', d.wickets)])
         if (g.$3.isNotEmpty) ...[Head(g.$1), Grid('Player', [('M', 34), (g.$2, 54)], strong: 1, [for (final x in g.$3) GridLine(x.name, ['${x.matches}', '${x.count}'], onTap: () => openPlayer(c, x.id))])],
@@ -153,12 +164,11 @@ class PlayerScreen extends StatelessWidget {
         get: () => app.player(id),
         show: (c, d, again) {
           final p = Pal.of(c);
-          final face = Container(width: 76, height: 76, alignment: Alignment.center, color: field, child: Text(d.name.split(' ').where((w) => w.isNotEmpty).take(2).map((w) => w.characters.first).join(), style: big(28, c: Colors.white)));
           return Scaffold(
             appBar: PineBar('Player', actions: [FollowButton('player', d.id, d.name)]),
             body: RefreshIndicator(onRefresh: again, child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(c).bottom), children: [
               Container(color: pine, padding: EdgeInsets.fromLTRB(edge(c) + 4, 4, edge(c) + 4, 20), child: Row(children: [
-                ClipRRect(borderRadius: BorderRadius.circular(18), child: d.image.isEmpty ? face : Image.network(app.at(d.image), width: 76, height: 76, fit: BoxFit.cover, errorBuilder: (_, _, _) => face)),
+                Face(d.name, d.image, size: 84, onPine: true),
                 const SizedBox(width: 16),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(d.name, style: st(23, b: true, c: Colors.white)), Text([d.role, d.team].where((s) => s.isNotEmpty).join(', '), style: st(16, c: mist))])),
               ])),

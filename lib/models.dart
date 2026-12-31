@@ -27,13 +27,13 @@ class Ref {
 
 class Match {
   final int id, version;
-  final String code, status, title, venue, format, note;
+  final String code, status, title, venue, ground, format, note;
   final DateTime? start;
   final Ref? series;
   final bool local;
   final Team a, b;
   Match(Json j)
-      : id = whole(j['id']), version = whole(j['v']), code = str(j['code']), status = str(j['st']), title = str(j['title']), venue = str(j['venue']), format = str(j['fmt']), note = str(j['note']),
+      : id = whole(j['id']), version = whole(j['v']), code = str(j['code']), status = str(j['st']), title = str(j['title']), venue = str(j['venue']), ground = str(j['vs'] ?? j['venue']), format = str(j['fmt']), note = str(j['note']),
         start = time(j['start']), series = j['series'] is Map ? Ref(obj(j['series'])) : null, local = yes(j['local']),
         a = Team(_team(j, 0)), b = Team(_team(j, 1));
   static Json _team(Json j, int i) => j['t'] is List && (j['t'] as List).length > i ? obj((j['t'] as List)[i]) : const {};
@@ -42,7 +42,7 @@ class Match {
   bool get upcoming => status == 'upcoming';
   String get name => '${a.name} v ${b.name}';
   String get shortName => '${a.short} v ${b.short}';
-  String get where => [title, venue].where((s) => s.isNotEmpty).join(', ');
+  String get where => [title, ground].where((s) => s.isNotEmpty).join(', ');
   Team side(int i) => i == 0 ? a : b;
 }
 
@@ -71,6 +71,8 @@ class BallLine {
   final int over, ball;
   final Dot dot;
   final String head, text;
+  /// The mark says it all: "No run." under it would only take room.
+  bool get plain => RegExp(r'^(No run|\d+ runs?)\.$').hasMatch(text);
   BallLine(List v) : over = whole(v[0]), ball = whole(v[1]), dot = Dot(str(v[2]), str(v[3])), head = str(v[4]), text = str(v[5]);
 }
 
@@ -99,7 +101,7 @@ class Innings {
         closed = str(j['closed']), extras = whole(j['ex']), extraText = str(j['exd']), bat = many(j['bat'], Bat.new), bowl = many(j['bowl'], Bowl.new), yet = words(j['yet']), falls = many(j['fow'], Fall.new),
         byOver = [for (final v in j['ov'] is List ? j['ov'] as List : const []) if (v is List && v.length > 4) OverLine(v)],
         balls = [for (final v in j['comm'] is List ? j['comm'] as List : const []) if (v is List && v.length > 5) BallLine(v)];
-  String get score => '$runs/$wickets';
+  String get score => closed == 'allout' ? '$runs all out' : '$runs/$wickets';
 }
 
 class LiveNow {
@@ -116,9 +118,9 @@ class LiveNow {
 
 class Person {
   final int id;
-  final String name, did, role;
+  final String name, did, role, image;
   final bool captain, keeper;
-  Person(Json j) : id = whole(j['id']), name = str(j['n']), did = str(j['did']), role = str(j['role']), captain = yes(j['cap']), keeper = yes(j['wk']);
+  Person(Json j) : id = whole(j['id']), name = str(j['n']), did = str(j['did']), role = str(j['role']), image = str(j['img']), captain = yes(j['cap']), keeper = yes(j['wk']);
 }
 
 class FullMatch extends Match {
@@ -127,10 +129,13 @@ class FullMatch extends Match {
   final LiveNow? now;
   final Person? best;
   final List<List<Person>> squads;
+  /// The last results of both teams before a match that has not started: W, L, T or N.
+  final List<List<String>> form;
   FullMatch(super.j)
       : mode = str(j['mode']), toss = str(j['toss']), superText = str(j['so']), formatText = str(j['format']), share = str(j['share']), innings = many(j['inn'], Innings.new),
         now = j['live'] is Map && j['inn'] is List && (j['inn'] as List).any((i) => i is Map) ? LiveNow(obj(j['live'])) : null, best = j['potm'] is Map ? Person(obj(j['potm'])) : null,
-        squads = [for (var i = 0; i < 2; i++) j['squads'] is List && (j['squads'] as List).length > i ? many((j['squads'] as List)[i], Person.new) : <Person>[]];
+        squads = [for (var i = 0; i < 2; i++) j['squads'] is List && (j['squads'] as List).length > i ? many((j['squads'] as List)[i], Person.new) : <Person>[]],
+        form = [for (var i = 0; i < 2; i++) j['form'] is List && (j['form'] as List).length > i ? words((j['form'] as List)[i]) : <String>[]];
 }
 
 class Story {
@@ -191,9 +196,9 @@ class Slot {
 }
 
 class Award {
-  final String title, name, team, did;
+  final String title, name, team, did, image;
   final int id;
-  Award(Json j) : title = str(j['title']), id = whole(j['id']), name = str(j['n']), team = str(j['team']), did = str(j['did']);
+  Award(Json j) : title = str(j['title']), id = whole(j['id']), name = str(j['n']), team = str(j['team']), did = str(j['did']), image = str(j['img']);
 }
 
 class Leader {

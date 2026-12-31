@@ -108,8 +108,8 @@ class _LoadState<T> extends State<Load<T>> {
   @override
   Widget build(BuildContext context) {
     final d = data;
-    if (d != null) return widget.show(context, d, again);
-    if (error == null) return const Center(child: Padding(padding: EdgeInsets.all(48), child: CircularProgressIndicator()));
+    if (d != null) return InFrame(false, child: Builder(builder: (c) => widget.show(c, d, again)));
+    if (error == null) return const Skeleton();
     final gone = error is Gone;
     return Center(
       child: SingleChildScrollView(
@@ -122,6 +122,105 @@ class _LoadState<T> extends State<Load<T>> {
         ]),
       ),
     );
+  }
+}
+
+/// Whether the pine bar of [Framed] stands above: a screen that is still loading starts under it.
+class InFrame extends InheritedWidget {
+  final bool on;
+  const InFrame(this.on, {super.key, required super.child});
+  static bool of(BuildContext c) => c.dependOnInheritedWidgetOfExactType<InFrame>()?.on ?? false;
+  @override
+  bool updateShouldNotify(InFrame old) => old.on != on;
+}
+
+/// The shape of the screen while its first answer is on the way.
+class Skeleton extends StatefulWidget {
+  const Skeleton({super.key});
+  @override
+  State<Skeleton> createState() => _SkeletonState();
+}
+
+class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin {
+  late final light = AnimationController(vsync: this, duration: const Duration(milliseconds: 850));
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      light.stop();
+    } else if (!light.isAnimating) {
+      light.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    light.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Pal.of(context);
+    Widget bar(double w, double h, [double r = 6]) => Container(width: w, height: h, decoration: BoxDecoration(color: p.soft, borderRadius: BorderRadius.circular(r)));
+    Widget side(double w) => Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Row(children: [bar(30, 30, 9), const SizedBox(width: 12), bar(w, 14), const Spacer(), bar(46, 14)]));
+    final top = InFrame.of(context) ? 68 + MediaQuery.paddingOf(context).top : 12.0;
+    return Semantics(label: 'Loading', child: ExcludeSemantics(child: ClipRect(child: ListView(
+      physics: const NeverScrollableScrollPhysics(), padding: EdgeInsets.fromLTRB(edge(context), top, edge(context), 0),
+      children: [
+        for (var i = 0; i < 6; i++)
+          Padding(padding: const EdgeInsets.only(bottom: 10), child: Container(
+            padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: p.card, borderRadius: BorderRadius.circular(16)),
+            child: FadeTransition(opacity: Tween(begin: 1.0, end: .45).animate(CurvedAnimation(parent: light, curve: Curves.easeInOut)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [bar(170, 11), const SizedBox(height: 8), side(i.isEven ? 140 : 110), side(i.isEven ? 105 : 150), const SizedBox(height: 6), bar(125, 11)])),
+          )),
+      ],
+    ))));
+  }
+}
+
+/// Text that slides in when it changes, so the eye sees that the score moved.
+class Moving extends StatelessWidget {
+  final String text;
+  final TextStyle style;
+  const Moving(this.text, this.style, {super.key});
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 420),
+        switchInCurve: Curves.easeOutCubic, switchOutCurve: Curves.easeInCubic,
+        layoutBuilder: (now, old) => Stack(alignment: Alignment.centerLeft, children: [...old, ?now]),
+        transitionBuilder: (w, a) => FadeTransition(opacity: a, child: SlideTransition(position: Tween(begin: const Offset(0, .35), end: Offset.zero).animate(a), child: w)),
+        child: Text(text, key: ValueKey(text), style: style),
+      );
+}
+
+/// Counts down to the start of a match. Nothing when it is more than two days away.
+class Countdown extends StatefulWidget {
+  final DateTime? to;
+  final TextStyle style;
+  final String before;
+  const Countdown(this.to, this.style, {super.key, this.before = 'in '});
+  @override
+  State<Countdown> createState() => _CountdownState();
+}
+
+class _CountdownState extends State<Countdown> {
+  late final Timer tick = Timer.periodic(const Duration(seconds: 15), (_) => setState(() {}));
+  @override
+  void initState() {
+    super.initState();
+    tick;
+  }
+
+  @override
+  void dispose() {
+    tick.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = until(widget.to);
+    return s.isEmpty ? const SizedBox.shrink() : Text('${widget.before}$s', style: widget.style);
   }
 }
 
@@ -225,9 +324,45 @@ class Badge extends StatelessWidget {
       child: FittedBox(fit: BoxFit.scaleDown, child: Text(t.short, style: st(size * .36, b: true, c: Color(t.color).computeLuminance() > .45 ? ink : Colors.white))),
     );
     return ExcludeSemantics(
-      child: t.logo.isEmpty ? letters : ClipRRect(borderRadius: BorderRadius.circular(size * .28), child: Image.network(app.at(t.logo), width: size, height: size, fit: BoxFit.contain, errorBuilder: (_, _, _) => letters)),
+      child: t.logo.isEmpty ? letters : ClipRRect(borderRadius: BorderRadius.circular(size * .28), child: Image.network(app.at(t.logo), width: size, height: size, fit: BoxFit.contain, errorBuilder: (_, _, _) => letters,
+        frameBuilder: (_, w, frame, now) => frame == null && !now ? letters : Container(width: size, height: size, color: Colors.white, padding: EdgeInsets.all(size * .09), child: w))),
     );
   }
+}
+
+/// A player's photo, or the first letters of the name.
+class Face extends StatelessWidget {
+  final String name, image;
+  final double size;
+  final bool onPine;
+  const Face(this.name, this.image, {super.key, this.size = 38, this.onPine = false});
+  @override
+  Widget build(BuildContext context) {
+    final p = Pal.of(context);
+    final w = name.split(' ').where((x) => x.isNotEmpty).toList();
+    final letters = Container(
+      width: size, height: size, alignment: Alignment.center, color: onPine ? field : p.soft,
+      child: Text([if (w.isNotEmpty) w.first.characters.first, if (w.length > 1) w.last.characters.first].join().toUpperCase(), textScaler: TextScaler.noScaling, style: st(size * .34, b: true, c: onPine ? Colors.white : p.tx)),
+    );
+    return ExcludeSemantics(child: ClipRRect(
+      borderRadius: BorderRadius.circular(size > 60 ? size * .24 : size / 2),
+      child: image.isEmpty ? letters : Image.network(app.at(image), width: size, height: size, fit: BoxFit.cover, alignment: Alignment.topCenter, errorBuilder: (_, _, _) => letters,
+        frameBuilder: (_, w, frame, now) => frame == null && !now ? letters : ColoredBox(color: onPine ? field : p.soft, child: w)),
+    ));
+  }
+}
+
+/// The last results of a team, oldest first.
+class Form5 extends StatelessWidget {
+  final List<String> l;
+  const Form5(this.l, {super.key});
+  @override
+  Widget build(BuildContext context) => l.isEmpty ? const SizedBox.shrink() : Semantics(
+        label: 'Last results: ${l.map((x) => const {'W': 'won', 'L': 'lost', 'T': 'tied'}[x] ?? 'no result').join(', ')}', excludeSemantics: true,
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          for (final x in l) Container(width: 21, height: 21, margin: const EdgeInsets.symmetric(horizontal: 2), alignment: Alignment.center, decoration: BoxDecoration(color: x == 'W' ? const Color(0xFF5FC59A) : x == 'L' ? red : const Color(0xFF4A756C), borderRadius: BorderRadius.circular(6)), child: Text(x, textScaler: TextScaler.noScaling, style: st(12, b: true, c: x == 'W' ? ink : Colors.white))),
+        ]),
+      );
 }
 
 class Tag extends StatelessWidget {
@@ -314,7 +449,7 @@ class _Side extends StatelessWidget {
         if (t.score.isNotEmpty) ...[
           const SizedBox(width: 8),
           if (t.overs.isNotEmpty && !compact) Padding(padding: const EdgeInsets.only(right: 7), child: Text('(${t.overs})', style: st(13.5, c: p.mu))),
-          Text(t.score, style: st(16.5, b: true, c: c)),
+          Moving(t.score, st(16.5, b: true, c: c)),
         ],
       ]),
     );
@@ -342,7 +477,10 @@ class MatchTile extends StatelessWidget {
         _Side(m.a, compact: card),
         _Side(m.b, compact: card),
         const SizedBox(height: 6),
-        Text(matchNote(m), maxLines: card ? 1 : 2, overflow: TextOverflow.ellipsis, style: st(14.5, b: m.live, c: m.live ? p.hot : p.mu)),
+        Row(children: [
+          Flexible(child: Text(matchNote(m), maxLines: card ? 1 : 2, overflow: TextOverflow.ellipsis, style: st(14.5, b: m.live, c: m.live ? p.hot : p.mu))),
+          if (m.upcoming) Padding(padding: const EdgeInsets.only(left: 8), child: Countdown(m.start, st(14.5, b: true, c: p.hot))),
+        ]),
       ]),
     );
   }
@@ -379,9 +517,12 @@ class Grid extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(border: Border(top: BorderSide(color: p.line)), color: r.lit ? p.soft.withValues(alpha: .35) : null),
               child: line(
-                Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  Text(r.name, style: st(15.5, b: r.bold)),
-                  if (r.sub.isNotEmpty) Text(r.sub, style: st(13, c: p.mu)),
+                Row(children: [
+                  if (r.lead != null) Padding(padding: const EdgeInsets.only(right: 10), child: r.lead),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                    Text(r.name, style: st(15.5, b: r.bold)),
+                    if (r.sub.isNotEmpty) Text(r.sub, style: st(13, c: p.mu)),
+                  ])),
                 ]),
                 [for (var i = 0; i < heads.length && i < r.cells.length; i++) cell(r.cells[i], heads[i].$2, st(15, b: i == strong))],
               ),
@@ -397,13 +538,14 @@ class GridLine {
   final List<String> cells;
   final VoidCallback? onTap;
   final bool lit, bold;
-  const GridLine(this.name, this.cells, {this.sub = '', this.onTap, this.lit = false, this.bold = true});
+  final Widget? lead;
+  const GridLine(this.name, this.cells, {this.lead, this.sub = '', this.onTap, this.lit = false, this.bold = true});
 }
 
 List<Widget> tableView(BuildContext c, List<Group> groups, {Set<int> mark = const {}}) => [
       for (final g in groups)
         Padding(padding: const EdgeInsets.only(bottom: 10), child: Grid(g.name.isEmpty ? 'Team' : g.name, const [('M', 28), ('W', 28), ('L', 28), ('NRR', 56), ('Pts', 36)], strong: 4, [
-          for (final r in g.rows) GridLine(r.team.name, ['${r.played}', '${r.won}', '${r.lost}', r.rate.replaceFirst('-', '−'), '${r.points}'], lit: mark.contains(r.team.id), onTap: () => openTeam(c, r.team.id)),
+          for (final r in g.rows) GridLine(r.team.name, lead: Badge(r.team, size: 26), ['${r.played}', '${r.won}', '${r.lost}', r.rate.replaceFirst('-', '−'), '${r.points}'], lit: mark.contains(r.team.id), onTap: () => openTeam(c, r.team.id)),
         ])),
     ];
 

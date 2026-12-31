@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart' hide Badge;
+import 'package:flutter/services.dart';
 import '../app.dart';
 import '../models.dart';
 import '../theme.dart';
@@ -56,6 +57,14 @@ class MatchView extends StatefulWidget {
 }
 
 class _MatchViewState extends State<MatchView> with TickerProviderStateMixin, KeptTabs {
+  /// A wicket while the match is on the screen: a short tap in the hand.
+  @override
+  void didUpdateWidget(MatchView old) {
+    super.didUpdateWidget(old);
+    final a = old.m.innings, b = widget.m.innings;
+    if (widget.m.live && a.isNotEmpty && a.length == b.length && b.last.wickets > a.last.wickets) HapticFeedback.mediumImpact();
+  }
+
   @override
   Widget build(BuildContext context) {
     final m = widget.m;
@@ -124,7 +133,7 @@ class ScoreHead extends StatelessWidget {
     return [
       Text(n.superOver ? '${t.name}, super over' : t.name, style: st(17, c: mist)),
       Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-        Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(n.superOver ? i.score : t.score, style: big(56, c: Colors.white)))),
+        Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Moving(n.superOver ? i.score : t.score, big(56, c: Colors.white)))),
         const SizedBox(width: 14),
         Text('${i.overs} overs', style: st(17, c: mist)),
       ]),
@@ -139,10 +148,11 @@ class ScoreHead extends StatelessWidget {
 
   Widget _before() => Column(children: [
         Row(children: [
-          for (final t in [m.a, m.b]) Expanded(child: Column(children: [Badge(t, size: 60), const SizedBox(height: 8), Text(t.name, textAlign: TextAlign.center, style: st(17, b: true, c: Colors.white))])),
+          for (final t in [m.a, m.b]) Expanded(child: Column(children: [Badge(t, size: 68), const SizedBox(height: 8), Text(t.name, textAlign: TextAlign.center, style: st(17, b: true, c: Colors.white)), const SizedBox(height: 7), Form5(m.form[identical(t, m.a) ? 0 : 1])])),
         ]),
         const SizedBox(height: 14),
         Center(child: Text(starts(m.start), style: st(17, b: true, c: gold))),
+        Center(child: Countdown(m.start, big(30, c: Colors.white), before: 'Starts in ')),
       ]);
 
   List<Widget> _both(BuildContext context) => [
@@ -236,16 +246,25 @@ class _CommentaryState extends State<Commentary> {
 
   Widget _ball(BallLine b, Pal p) => Container(
         decoration: BoxDecoration(color: p.card, border: Border(bottom: BorderSide(color: p.line))),
-        padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(width: 44, child: Column(children: [DotView(b.dot), const SizedBox(height: 4), Text('${b.over}.${b.ball}', style: st(13, c: p.mu))])),
-          const SizedBox(width: 12),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${b.head}${b.dot.kind == 'w' ? ', OUT' : b.dot.mark == '4' ? ', FOUR' : b.dot.mark == '6' ? ', SIX' : ''}', style: st(15.5, b: true)),
-            const SizedBox(height: 2),
-            Text(b.text, style: st(15.5, c: b.dot.kind == 'w' ? p.hot : p.mu, h: 1.35)),
-          ])),
-        ]),
+        child: Container(
+          decoration: BoxDecoration(color: b.dot.kind == 'w' ? red.withValues(alpha: p.dark ? .2 : .08) : null, border: Border(left: BorderSide(width: 4, color: b.dot.kind == 'w' ? red : b.dot.kind == 'g' ? gold : Colors.transparent))),
+          padding: EdgeInsets.fromLTRB(8, b.dot.kind.isEmpty ? 8 : 12, 14, b.dot.kind.isEmpty ? 8 : 12),
+          child: Row(children: [
+            SizedBox(width: 36 * MediaQuery.textScalerOf(context).scale(13) / 13, child: Text('${b.over}.${b.ball}', style: st(13, c: p.mu))),
+            DotView(b.dot, size: 30),
+            const SizedBox(width: 12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Flexible(child: Text(b.head, style: st(15, b: b.dot.kind.isNotEmpty))),
+                if (b.dot.kind.isNotEmpty) Container(
+                  margin: const EdgeInsets.only(left: 8), padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1), decoration: BoxDecoration(color: b.dot.kind == 'w' ? red : gold, borderRadius: BorderRadius.circular(5)),
+                  child: Text(b.dot.kind == 'w' ? 'Out' : b.dot.mark == '6' ? 'Six' : 'Four', style: st(12.5, b: true, c: b.dot.kind == 'w' ? Colors.white : ink)),
+                ),
+              ]),
+              if (!b.plain) Padding(padding: const EdgeInsets.only(top: 2), child: Text(b.text, style: st(14.5, c: b.dot.kind == 'w' ? p.hot : p.mu, h: 1.35))),
+            ])),
+          ]),
+        ),
       );
 }
 
@@ -256,8 +275,9 @@ class BestPlayer extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 2),
         child: Panel(onTap: () => openPlayer(context, b.id), child: Row(children: [
-          const Icon(Icons.star_rounded, color: gold, size: 34), const SizedBox(width: 12),
+          Face(b.name, b.image, size: 54), const SizedBox(width: 14),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Player of the match', style: st(13.5, c: Pal.of(context).mu)), Text(b.name, style: st(17.5, b: true)), if (b.did.isNotEmpty) Text(b.did, style: st(15))])),
+          const Icon(Icons.star_rounded, color: gold, size: 30),
         ])),
       );
 }
@@ -413,7 +433,7 @@ Widget people(BuildContext context, List<Person> l, String Function(Person) sub)
       InkWell(onTap: q.id > 0 ? () => openPlayer(context, q.id) : null, child: Container(
         constraints: const BoxConstraints(minHeight: 50), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(border: identical(q, l.first) ? null : Border(top: BorderSide(color: p.line))),
-        child: Row(children: [Expanded(child: Text(q.name, style: st(16, b: true))), Text(sub(q), style: st(14, c: p.mu)), if (q.id > 0) Icon(Icons.chevron_right, size: 20, color: p.mu)]),
+        child: Row(children: [Face(q.name, q.image), const SizedBox(width: 12), Expanded(child: Text(q.name, style: st(16, b: true))), Text(sub(q), style: st(14, c: p.mu)), if (q.id > 0) Icon(Icons.chevron_right, size: 20, color: p.mu)]),
       )),
   ]));
 }
