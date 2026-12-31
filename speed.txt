@@ -1,0 +1,1 @@
+1-address: 0 s, emulator 3492 MB, free 10922 MB, app  MB

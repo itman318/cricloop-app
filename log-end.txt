@@ -1,0 +1,65 @@
+12-31 17:14:58.368  1040  1040 D CarrierSvcBindHelper: onPackageAdded: com.cricloop.app
+12-31 17:14:58.374   523   797 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.cricloop.app, mAppProcessToken='null'}
+12-31 17:14:58.389  1040  1376 D ImsResolver: maybeAddedImsService, packageName: com.cricloop.app
+12-31 17:14:58.405   832   832 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: com.cricloop.app, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-31 17:14:58.433  1040  1040 D CarrierSvcBindHelper: onPackageModified: com.cricloop.app
+12-31 17:14:58.455  1040  1376 D ImsResolver: maybeAddedImsService, packageName: com.cricloop.app
+12-31 17:14:58.501   523  2496 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.cricloop.app/.MainActivity} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-31 17:14:58.501   830   880 V WindowManagerShell: Transition requested: android.os.BinderProxy@278dcb2 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.cricloop.app/.MainActivity } baseActivity=ComponentInfo{com.cricloop.app/com.cricloop.app.MainActivity} topActivity=ComponentInfo{com.cricloop.app
+12-31 17:14:58.516   523   551 I ActivityManager: Start proc 5667:com.cricloop.app/u0a192 for next-top-activity {com.cricloop.app/com.cricloop.app.MainActivity}
+12-31 17:14:58.526   523   945 D CoreBackPreview: Window{c8f8b19 u0 Splash Screen com.cricloop.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@5f42b54, mPriority=0, mIsAnimationCallback=false}
+12-31 17:14:58.575  5667  5667 I om.cricloop.app: Using CollectorTypeCC GC.
+12-31 17:14:58.576  5667  5667 W om.cricloop.app: Unexpected CPU variant for x86: x86_64.
+12-31 17:14:58.576  5667  5667 W om.cricloop.app: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-31 17:14:58.680  5667  5667 E om.cricloop.app: Not starting debugger since process cannot load the jdwp agent.
+12-31 17:14:58.733   523   549 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.cricloop.app/com.cricloop.app.ScoreWidget} won't be persisted.
+12-31 17:14:58.755   523   540 V WindowManager: Sent Transition #7 createdAt=12-31 17:14:58.449 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.cricloop.app/.MainActivity } baseActivity=ComponentInfo{com.cricloop.app/com.cricloop.app.MainActivity} topActivity=ComponentInfo{com.cricloop.a
+12-31 17:14:58.755   523   540 V WindowManager:     info={id=7 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{b638f41 Task{d424b18 #8 type=standard I=com.cricloop.app/.MainActivity}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x8c6fcab sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{d00f227 Task{7d78812 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(
+12-31 17:14:58.778  1644  1644 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.cricloop.app], userId:[0], reason:[package is added.].
+12-31 17:14:58.899  5667  5667 D nativeloader: Configuring clns-6 for other apk /data/app/~~_blXDOmw2xLiTwz2m4t0pQ==/com.cricloop.app-Tx0AePwi5MpBuXhsQ7KZsA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~_blXDOmw2xLiTwz2m4t0pQ==/com.cricloop.app-Tx0AePwi5MpBuXhsQ7KZsA==/lib/x86_64:/data/app/~~_blXDOmw2xLiTwz2m4t0pQ==/com.cricloop.app-Tx0AePwi5MpBuXhsQ7KZsA==/base.apk!
+12-31 17:14:58.909  5667  5667 V GraphicsEnvironment: ANGLE GameManagerService for com.cricloop.app: false
+12-31 17:14:58.909  5667  5667 V GraphicsEnvironment: com.cricloop.app is not listed in per-application setting
+12-31 17:14:58.916  5667  5667 W FirebaseApp: Default FirebaseApp failed to initialize because no default options were found. This usually means that com.google.gms:google-services was not applied to your gradle project.
+12-31 17:14:58.916  5667  5667 I FirebaseInitProvider: FirebaseApp initialization unsuccessful
+12-31 17:14:58.920  5667  5667 D AndroidRuntime: Shutting down VM
+12-31 17:14:58.920  5667  5667 E AndroidRuntime: FATAL EXCEPTION: main
+12-31 17:14:58.920  5667  5667 E AndroidRuntime: Process: com.cricloop.app, PID: 5667
+12-31 17:14:58.920  5667  5667 E AndroidRuntime: java.lang.RuntimeException: Unable to get provider androidx.startup.InitializationProvider: hb: java.lang.RuntimeException: Failed to create an instance of androidx.work.impl.WorkDatabase
+12-31 17:14:58.920  5667  5667 E AndroidRuntime: 	at android.app.ActivityThread.installProvider(ActivityThread.java:7770)
+12-31 17:14:58.920  5667  5667 E AndroidRuntime: 	at android.app.ActivityThread.installContentProviders(ActivityThread.java:7276)
+12-31 17:14:58.920  5667  5667 E AndroidRuntime: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6983)
+12-31 17:14:58.920  5667  5667 E AndroidRuntime: 	at android.app.ActivityThread.-$$Nest$mhandleBindApplication(Unknown Source:0)
+12-31 17:14:58.920  5667  5667 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2236)
+12-31 17:14:58.920  5667  5667 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-31 17:14:58.920  5667  5667 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-31 17:14:58.920  5667  5667 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-31 17:14:58.920  5667  5667 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-31 17:14:58.920  5667  5667 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-31 17:14:58.920  5667  5667 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-31 17:14:58.920  5667  5667 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-31 17:14:58.920  5667  5667 E AndroidRuntime: Caused by: hb: java.lang.RuntimeException: Failed to create an instance of androidx.work.impl.WorkDatabase
+12-31 17:14:58.920  5667  5667 E AndroidRuntime: 	at x72.f(r8-map-id-d57984f2f78cd5bb505747f4a2968f262b617bae19a839b18895bc6efe16be1f:171)
+12-31 17:14:58.920  5667  5667 E AndroidRuntime: 	at x72.e(r8-map-id-d57984f2f78cd5bb505747f4a2968f262b617bae19a839b18895bc6efe16be1f:86)
+12-31 17:14:58.920  5667  5667 E AndroidRuntime: 	at androidx.startup.InitializationProvider.onCreate(r8-map-id-d57984f2f78cd5bb505747f4a2968f262b617bae19a839b18895bc6efe16be1f:57)
+12-31 17:14:58.920  5667  5667 E AndroidRuntime: 	at android.content.ContentProvider.attachInfo(ContentProvider.java:2619)
+12-31 17:14:58.920  5667  5667 E AndroidRuntime: 	at android.content.ContentProvider.attachInfo(ContentProvider.java:2589)
+12-31 17:14:58.920  5667  5667 E AndroidRuntime: 	at android.app.ActivityThread.installProvider(ActivityThread.java:7765)
+12-31 17:14:58.920  5667  5667 E AndroidRuntime: 	... 11 more
+12-31 17:14:58.920  5667  5667 E AndroidRuntime: Caused by: java.lang.RuntimeException: Failed to create an instance of androidx.work.impl.WorkDatabase
+12-31 17:14:58.920  5667  5667 E AndroidRuntime: 	at p21.<init>(r8-map-id-d57984f2f78cd5bb505747f4a2968f262b617bae19a839b18895bc6efe16be1f:584)
+12-31 17:14:58.920  5667  5667 E AndroidRuntime: 	at p21.c(r8-map-id-d57984f2f78cd5bb505747f4a2968f262b617bae19a839b18895bc6efe16be1f:44)
+12-31 17:14:58.920  5667  5667 E AndroidRuntime: 	at androidx.work.WorkManagerInitializer.b(r8-map-id-d57984f2f78cd5bb505747f4a2968f262b617bae19a839b18895bc6efe16be1f:25)
+12-31 17:14:58.920  5667  5667 E AndroidRuntime: 	at x72.f(r8-map-id-d57984f2f78cd5bb505747f4a2968f262b617bae19a839b18895bc6efe16be1f:157)
+12-31 17:14:58.920  5667  5667 E AndroidRuntime: 	... 16 more
+12-31 17:14:58.988  1644  1644 I AiAiEcho: AppFetcherImpl onPackageChanged com.cricloop.app.
+12-31 17:14:58.988  1644  3407 I AiAiEcho: AppIndexer Package:[com.cricloop.app] UserProfile:[0] Enabled:[true].
+12-31 17:14:58.988  1644  3407 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.cricloop.app], userId:[0], reason:[package is updated.].
+12-31 17:14:59.009   523   878 W ActivityTaskManager:   Force finishing activity com.cricloop.app/.MainActivity
+12-31 17:14:59.026   523   818 I ActivityManager: Process com.cricloop.app (pid 5667) has died: fg  TOP 
+12-31 17:14:59.229   523   540 V WindowManager:     info={id=8 t=CLOSE f=0x10 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{d00f227 Task{7d78812 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0xe9e4025 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{b638f41 Task{d424b18 #8 type=standard I=com.cricloop.app/.MainActivity}}} m=CLOSE f=NON
+12-31 17:14:59.256  5168  5704 I ProximityAuth: [RecentAppsMediator] Package added: (user=UserHandle{0}) com.cricloop.app
+12-31 17:14:59.322   523  1737 W InputManager-JNI: Input channel object 'c8f8b19 Splash Screen com.cricloop.app (client)' was disposed without first being removed with the input manager!
+12-31 17:14:59.512   523   543 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{bf9d82c u0 com.cricloop.app/.MainActivity t8 f} isExiting}
+12-31 17:14:59.530  5224  5311 I BlockstoreStorage: Clearing Blockstore Data for package com.cricloop.app [CONTEXT service_id=258 ]
+12-31 17:15:00.093  5224  5330 I AppLinksAsyncVerifierV2: Verification result: checking for a statement with source https://cricloop.hushavia.com, relation delegate_permission/common.handle_all_urls, and target com.cricloop.app --> false. [CONTEXT service_id=244 ]
+12-31 17:15:00.093  5224  5643 I AppLinksHostsVerifierV2: Verification com.cricloop.app complete. Successful hosts: . Failed hosts: cricloop.hushavia.com. Error hosts: . [CONTEXT service_id=244 ]

@@ -1,0 +1,8 @@
+PASS installs
+Starting: Intent { cmp=com.cricloop.app/.MainActivity }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.cricloop.app/.MainActivity
+WaitTime: 573
+Complete
+FAIL opens
