@@ -383,6 +383,35 @@ class Note extends StatelessWidget {
   Widget build(BuildContext context) => Padding(padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 12), child: Text(text, textAlign: TextAlign.center, style: st(16, c: Pal.of(context).mu)));
 }
 
+/// A shield in two shades of the team's colour. Two plain shapes: a gradient with a hard edge costs a texture for every crest.
+class _Crest extends Decoration {
+  final Color left, right, rim;
+  final double line;
+  const _Crest(this.left, this.right, this.rim, this.line);
+  @override
+  BoxPainter createBoxPainter([VoidCallback? onChanged]) => _CrestPainter(this);
+  @override
+  bool operator ==(Object other) => other is _Crest && other.left == left && other.right == right && other.rim == rim && other.line == line;
+  @override
+  int get hashCode => Object.hash(left, right, rim, line);
+}
+
+class _CrestPainter extends BoxPainter {
+  final _Crest d;
+  _CrestPainter(this.d);
+  @override
+  void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
+    final s = configuration.size!, w = s.width, h = s.height;
+    final top = Radius.circular(w * .18), low = Radius.elliptical(w * .5, h * .38);
+    final shield = RRect.fromRectAndCorners(offset & s, topLeft: top, topRight: top, bottomLeft: low, bottomRight: low);
+    final lean = h * h / (4 * w), c = offset.dx + w / 2, y = offset.dy;
+    final half = Path()..addPolygon([Offset(c + lean, y), Offset(offset.dx + w + 1, y), Offset(offset.dx + w + 1, y + h), Offset(c - lean, y + h)], true);
+    canvas.drawRRect(shield, Paint()..color = d.left);
+    canvas.drawPath(Path.combine(PathOperation.intersect, Path()..addRRect(shield), half), Paint()..color = d.right);
+    canvas.drawRRect(shield.deflate(d.line / 2), Paint()..color = d.rim..style = PaintingStyle.stroke..strokeWidth = d.line);
+  }
+}
+
 /// A team's crest: a shield in its colour, or its own logo.
 class Badge extends StatelessWidget {
   final Team t;
@@ -392,14 +421,9 @@ class Badge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Color(t.color), light = c.computeLuminance() > .22, h = size * 1.1;
-    final r = Radius.circular(size * .18), low = Radius.elliptical(size * .5, h * .38);
     final letters = Container(
       width: size, height: h, alignment: const Alignment(0, -.25), padding: EdgeInsets.symmetric(horizontal: size * .1),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(begin: const Alignment(-1, -.5), end: const Alignment(1, .5), stops: const [0, .5, .5, 1], colors: [c, c, Color.lerp(c, Colors.black, light ? .1 : .2)!, Color.lerp(c, Colors.black, light ? .1 : .2)!]),
-        borderRadius: BorderRadius.only(topLeft: r, topRight: r, bottomLeft: low, bottomRight: low),
-        border: Border.all(color: light ? Colors.black26 : Colors.white38, width: size > 40 ? 2 : 1.2),
-      ),
+      decoration: _Crest(c, Color.lerp(c, Colors.black, light ? .1 : .2)!, light ? Colors.black26 : Colors.white38, size > 40 ? 2 : 1.2),
       child: bare ? null : FittedBox(fit: BoxFit.scaleDown, child: Text(t.short, textScaler: TextScaler.noScaling, style: st(size * .34, b: true, c: light ? ink : Colors.white))),
     );
     return ExcludeSemantics(
