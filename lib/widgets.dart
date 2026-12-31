@@ -162,40 +162,23 @@ class _BonesState extends State<Bones> with SingleTickerProviderStateMixin {
   }
 }
 
-/* ---------- brand ---------- */
-/// The cricket ground from above: mown stripes inside the rope, the inner circle and the pitch.
-class GroundPainter extends CustomPainter {
-  const GroundPainter();
-  static const _stripe = Color(0xFF10382F), _rope = Color(0xFF2A554D);
-  @override
-  void paint(Canvas canvas, Size s) {
-    final rx = math.max(s.width * .62, 270.0), ry = rx * .54;
-    final c = Offset(math.max(s.width * .78, s.width - 210), s.height * .5);
-    final rope = Rect.fromCenter(center: c, width: rx * 2, height: ry * 2);
-    canvas.save();
-    canvas.clipRect(Offset.zero & s);
-    canvas.save();
-    canvas.clipPath(Path()..addOval(rope));
-    canvas.drawPaint(Paint()..color = const Color(0xFF0D312B));
-    canvas.translate(c.dx, c.dy);
-    canvas.skew(-.25, 0);
-    final w = rx / 8.5;
-    for (var i = -12; i < 12; i += 2) {
-      canvas.drawRect(Rect.fromLTWH(i * w, -ry * 1.2, w, ry * 2.4), Paint()..color = _stripe);
-    }
-    canvas.drawRect(Rect.fromCenter(center: Offset.zero, width: rx * .05, height: ry * .43), Paint()..color = const Color(0xFF1C463C));
-    canvas.restore();
-    final dash = Paint()..color = _rope..style = PaintingStyle.stroke..strokeWidth = 1.6..strokeCap = StrokeCap.round;
-    final inner = Rect.fromCenter(center: c, width: rx * .9, height: ry * .9);
-    for (var a = 0.0; a < math.pi * 2; a += math.pi / 40) {
-      canvas.drawArc(inner, a, math.pi / 160, false, dash);
-    }
-    canvas.drawOval(rope, Paint()..color = _rope..style = PaintingStyle.stroke..strokeWidth = 2);
-    canvas.restore();
+/// Where the picture of the ground goes: to the right, and larger than the part that shows.
+class _Rope extends SingleChildLayoutDelegate {
+  static Size of(Size s) {
+    final rx = math.max(s.width * .62, 270.0);
+    return Size(rx * 2, rx * 1.08);
   }
+
   @override
-  bool shouldRepaint(GroundPainter old) => false;
+  BoxConstraints getConstraintsForChild(BoxConstraints c) => BoxConstraints.tight(of(c.biggest));
+  @override
+  Offset getPositionForChild(Size s, Size child) => Offset(math.max(s.width * .78, s.width - 210) - child.width / 2, (s.height - child.height) / 2);
+  @override
+  bool shouldRelayout(_Rope old) => false;
 }
+
+/// The ground from above, as one ready picture. Drawing its lines again for every frame of a scroll was too much for weak phones.
+const groundPicture = AssetImage('assets/img/ground.webp');
 
 /// A green part of a screen, with the ground behind it.
 class Ground extends StatelessWidget {
@@ -203,7 +186,13 @@ class Ground extends StatelessWidget {
   final EdgeInsets padding;
   const Ground({super.key, required this.child, required this.padding});
   @override
-  Widget build(BuildContext context) => ColoredBox(color: pine, child: RepaintBoundary(child: CustomPaint(painter: const GroundPainter(), child: Container(width: double.infinity, padding: padding, child: child))));
+  Widget build(BuildContext context) => ColoredBox(
+        color: pine,
+        child: Stack(children: [
+          Positioned.fill(child: ClipRect(child: CustomSingleChildLayout(delegate: _Rope(), child: const Image(image: groundPicture, fit: BoxFit.fill, filterQuality: FilterQuality.medium, excludeFromSemantics: true, gaplessPlayback: true)))),
+          Container(width: double.infinity, padding: padding, child: child),
+        ]),
+      );
 }
 
 /// The two rows of stitches of a ball.

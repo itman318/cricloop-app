@@ -2,7 +2,9 @@
 # Installs the real APK on an emulator and walks through it.
 mkdir -p phone; python3 test/site.py & S=$!
 bad=0; ok() { if [ "$1" = 0 ]; then echo "PASS $2" >> phone/result.txt; else echo "FAIL $2" >> phone/result.txt; bad=1; fi; tail -1 phone/result.txt; }
-shot() { adb exec-out screencap -p > "phone/$1.png"; }
+# After each picture: how much memory the emulator takes, and how long the picture took. Stops at once when the emulator is gone.
+shot() { local t=$SECONDS; timeout 60 adb exec-out screencap -p > "phone/$1.png"; echo "$1: $((SECONDS - t)) s, emulator $(ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss= | awk '{s+=$1} END {print int(s/1024)}') MB, free $(free -m | awk '/Mem/ {print $7}') MB, app $(timeout 20 adb shell dumpsys meminfo com.cricloop.app 2>/dev/null | awk '/TOTAL PSS/ {print int($3/1024)}') MB" | tee -a phone/speed.txt
+  timeout 20 adb shell true || { echo "FAIL the emulator is gone after $1" | tee -a phone/result.txt; sudo dmesg | tail -15 | tee phone/dmesg.txt; kill $S; exit 1; }; }
 size() { adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1; }
 at() { local s; s=$(size); adb shell input tap $(( ${s%x*} * $1 / 100 )) $(( ${s#*x} * $2 / 100 )); }
 front() { adb shell dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity" | grep -q com.cricloop.app; }

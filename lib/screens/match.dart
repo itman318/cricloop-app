@@ -226,8 +226,8 @@ class _CommentaryState extends State<Commentary> {
 
   Widget _bar(Pal p, String a, String b, String mid, bool strong) => Container(
         margin: const EdgeInsets.symmetric(vertical: 6), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        clipBehavior: Clip.antiAlias, foregroundDecoration: const BoxDecoration(border: Border(left: BorderSide(color: gold, width: 4))),
-        decoration: BoxDecoration(color: strong ? field : p.soft, borderRadius: const BorderRadius.horizontal(left: Radius.circular(3), right: Radius.circular(10))),
+        foregroundDecoration: const BoxDecoration(border: Border(left: BorderSide(color: gold, width: 4))),
+        decoration: BoxDecoration(color: strong ? field : p.soft, borderRadius: const BorderRadius.horizontal(right: Radius.circular(10))),
         child: Row(children: [
           Expanded(child: Text.rich(TextSpan(text: a, style: st(15, b: true, c: strong ? Colors.white : p.tx), children: [if (mid.isNotEmpty) TextSpan(text: '   $mid', style: st(14))]))),
           const SizedBox(width: 8),

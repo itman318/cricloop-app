@@ -7,7 +7,7 @@ import 'package:cricloop/screens/browse.dart';
 import 'package:cricloop/screens/match.dart';
 import 'package:cricloop/screens/more.dart';
 import 'package:cricloop/screens/series.dart';
-import 'package:cricloop/widgets.dart' show PullList, tableView;
+import 'package:cricloop/widgets.dart' show PullList, groundPicture, tableView;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,6 +50,7 @@ void main() {
     addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
     app = AppState(await SharedPreferences.getInstance(), client: client ?? site(down: down), saved: Saved(Directory.systemTemp.createTempSync()));
     await t.pumpWidget(CricLoop(home: home));
+    await t.runAsync(() => precacheImage(groundPicture, t.element(find.byType(MaterialApp))));
     Future<void> settle() async { for (var i = 0; i < 10; i++) await t.pump(const Duration(milliseconds: 60)); }
     await settle();
     if (act != null) { await act(t); await settle(); }

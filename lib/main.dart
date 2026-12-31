@@ -10,6 +10,7 @@ import 'screens/more.dart';
 import 'screens/score.dart';
 import 'screens/series.dart';
 import 'theme.dart';
+import 'widgets.dart' show groundPicture;
 
 final navigator = GlobalKey<NavigatorState>();
 
@@ -17,6 +18,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   app = AppState(await SharedPreferences.getInstance());
+  groundPicture.resolve(ImageConfiguration.empty);
   runApp(const CricLoop());
   Reminders.start((path) => navigator.currentState?.pushNamed(path));
 }
