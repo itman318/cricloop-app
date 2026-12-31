@@ -1,0 +1,40 @@
+00:00 +0: loading /home/runner/work/cricloop-app/cricloop-app/test/screens_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: home
+00:01 +1: home below
+00:01 +2: home dark, following
+00:01 +3: matches
+00:02 +4: results
+00:02 +5: live match
+00:02 +6: live match, scrolled
+00:02 +7: wickets only
+00:03 +8: scorecard
+00:03 +9: overs
+00:03 +10: squads dark
+00:03 +11: finished match
+00:04 +12: test match dark
+00:04 +13: match to come
+00:04 +14: series list
+00:04 +15: series table
+00:04 +16: series stats
+00:05 +17: knockout
+00:05 +18: team
+00:05 +19: player
+00:05 +20: story
+00:05 +21: search
+00:06 +22: following
+00:06 +23: following nothing
+00:06 +24: score
+00:06 +25: more
+00:06 +26: address
+00:06 +27: no connection
+00:06 +28: small phone, large text: home
+00:07 +29: small phone, large text: match
+00:07 +30: small phone, large text: scorecard
+00:07 +31: the open tab stays open when a new tab appears
+00:07 +32: scores come back by themselves after the signal does
+00:07 +33: a turned phone and a tablet
+00:09 +34: titles stay below the status bar
+00:10 +35: more screens fit a small phone
+00:11 +36: (tearDownAll)
+00:11 +36: All tests passed!

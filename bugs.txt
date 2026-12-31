@@ -1,0 +1,16 @@
+00:00 +0: loading /home/runner/work/cricloop-app/cricloop-app/test/bugs_test.dart
+00:00 +0: the app rests while it is not on the screen
+00:01 +1: a series: the table stays open when another tab appears
+00:01 +2: the table inside a match follows the other matches
+00:02 +3: a match opened by its number says once that there is no connection
+00:02 +4: a match shared only by its link can be followed
+00:02 +5: the look that was chosen is shown
+00:02 +6: someone who follows a lot keeps the saved scores too
+00:02 +7: super over: the other side shows its super over score
+00:03 +8: search: clearing the box stops the question
+00:03 +9: a player whose name starts with a picture
+00:03 +10: news: a story is shown once, also when a new one pushed it to the next page
+00:03 +11: only the open list of matches is kept fresh
+00:03 +12: a live match without an innings yet
+00:04 +13: a Test match: each innings has its own name in Overs
+00:04 +14: All tests passed!
