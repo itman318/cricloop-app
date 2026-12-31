@@ -129,7 +129,7 @@ class _ShellState extends State<Shell> {
               padding: EdgeInsets.only(bottom: MediaQuery.viewPaddingOf(context).bottom),
               child: Row(children: [
                 for (var i = 0; i < items.length; i++)
-                  Expanded(child: Semantics(selected: i == at, button: true, child: InkWell(onTap: () => go(i), child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Expanded(child: Semantics(selected: i == at, button: true, child: InkWell(onTap: () => go(i), child: Container(padding: const EdgeInsets.fromLTRB(0, 7, 0, 8), decoration: BoxDecoration(border: Border(top: BorderSide(width: 3, color: i == at ? (p.dark ? gold : red) : Colors.transparent))), child: Column(mainAxisSize: MainAxisSize.min, children: [
                     Icon(i == at ? items[i].$3 : items[i].$2, size: 25, color: i == at ? (p.dark ? gold : pine) : p.mu),
                     const SizedBox(height: 3),
                     FittedBox(fit: BoxFit.scaleDown, child: Text(items[i].$1, style: st(13, b: i == at, c: i == at ? (p.dark ? gold : pine) : p.mu))),

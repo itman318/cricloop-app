@@ -49,9 +49,8 @@ class _Home extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.only(bottom: 28),
       children: [
-        Container(
-          color: pine,
-          padding: const EdgeInsets.only(top: 6, bottom: 18),
+        Ground(
+          padding: const EdgeInsets.only(top: 8, bottom: 22),
           child: h.matches.isEmpty
               ? Padding(padding: const EdgeInsets.fromLTRB(16, 6, 16, 4), child: Text('No matches yet. They appear here as soon as they are added.', style: st(17, c: mist)))
               : SingleChildScrollView(
@@ -60,7 +59,7 @@ class _Home extends StatelessWidget {
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [for (final m in h.matches) Container(width: card, margin: EdgeInsets.only(right: identical(m, h.matches.last) ? 0 : 10), child: MatchTile(m, card: true))]),
                 ),
         ),
-        if (h.sample) Container(color: gold, padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8), child: Text('Sample data. These matches, players and scores are not real.', textAlign: TextAlign.center, style: st(14, b: true, c: ink))),
+        if (h.sample) Container(color: const Color(0xFF071D19), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7), child: Text('Sample data. These scores are not real.', textAlign: TextAlign.center, style: st(13.5, b: true, c: gold))),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: edge(context)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -72,22 +71,26 @@ class _Home extends StatelessWidget {
               Head('Series', more: 'All', onMore: () => go(3)),
               SizedBox(
                 height: 50 * MediaQuery.textScalerOf(context).scale(14) / 14,
-                child: ListView.separated(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, itemCount: h.series.length, separatorBuilder: (_, _) => const SizedBox(width: 8), itemBuilder: (c, i) => Material(color: p.card, borderRadius: BorderRadius.circular(14), clipBehavior: Clip.antiAlias, child: InkWell(onTap: () => openSeries(c, h.series[i].id), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 18), child: Center(child: Text(h.series[i].short, style: st(16, b: true))))))),
+                child: ListView.separated(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, itemCount: h.series.length, separatorBuilder: (_, _) => const SizedBox(width: 8), itemBuilder: (c, i) => Material(color: p.card, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: BorderSide(color: p.line)), clipBehavior: Clip.antiAlias, child: InkWell(onTap: () => openSeries(c, h.series[i].id), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 18), child: Center(child: Text(h.series[i].short, style: st(16, b: true))))))),
               ),
             ],
+            if (h.next.isNotEmpty) ...[Head('Coming up', more: 'All', onMore: () => go(1)), ...matchList(h.next)],
             if (h.news.isNotEmpty) ...[Head('News', more: 'All', onMore: () => Navigator.pushNamed(context, '/news')), for (final s in h.news.take(4)) StoryTile(s)],
             if (h.table.isNotEmpty) ...[Head('${h.tableOf!.short} table', more: 'Series', onMore: () => openSeries(context, h.tableOf!.id)), ...tableView(context, h.table)],
             if (h.local.isNotEmpty) ...[const Head('Local matches'), ...matchList(h.local)],
-            const SizedBox(height: 14),
+            const SizedBox(height: 18),
             Material(
-              color: field, borderRadius: BorderRadius.circular(16), clipBehavior: Clip.antiAlias,
-              child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Playing this weekend?', style: big(25, c: Colors.white)),
-                const SizedBox(height: 6),
-                Text('Score it ball by ball on this phone and send everyone one link.', style: st(16, c: mist)),
-                const SizedBox(height: 14),
-                Pill('Score a match', goldy: true, onTap: () => go(2)),
-              ])),
+              color: red, borderRadius: BorderRadius.circular(12), clipBehavior: Clip.antiAlias,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const SizedBox(height: 34, width: double.infinity, child: CustomPaint(painter: StitchPainter())),
+                Padding(padding: const EdgeInsets.fromLTRB(20, 12, 20, 22), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Playing this weekend? Score it live.', style: big(26, c: Colors.white)),
+                  const SizedBox(height: 6),
+                  Text('Tap in every ball on this phone and send everyone one link.', style: st(16, c: Colors.white)),
+                  const SizedBox(height: 16),
+                  Pill('Score a match', goldy: true, onTap: () => go(2)),
+                ])),
+              ]),
             ),
           ]),
         ),
@@ -150,13 +153,13 @@ class _MatchesState extends State<_Matches> with AutomaticKeepAliveClientMixin {
         final ids = <String>{};
         final all = [for (final m in [...d.$1, ...older]) if (ids.add(m.code)) m];
         final byDay = widget.show == 'next' || widget.show == 'results';
-        var last = '';
+        final days = <String, List<Match>>{};
+        for (final m in all) {
+          (days[byDay ? day(m.start ?? clock()) : ''] ??= []).add(m);
+        }
         return PullList(again: again, id: 'm-${widget.show}', children: [
           if (all.isEmpty) Note(widget.none),
-          for (final m in all) ...[
-            if (byDay && day(m.start ?? clock()) != last) Padding(padding: const EdgeInsets.fromLTRB(4, 10, 0, 8), child: Text(last = day(m.start ?? clock()), style: st(17, b: true))),
-            Padding(padding: const EdgeInsets.only(bottom: 10), child: MatchTile(m)),
-          ],
+          for (final e in days.entries) ...[if (e.key.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(4, 10, 0, 8), child: Text(e.key, style: st(18, b: true))), ...matchList(e.value)],
           if (more ?? d.$2) Center(child: busy ? const Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator()) : Pill('Show more', line: true, onTap: next)),
         ]);
       },

@@ -16,17 +16,17 @@ class ScoreScreen extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         appBar: const PineBar('Score'),
         body: ListView(padding: EdgeInsets.zero, children: [
-          Container(color: pine, padding: const EdgeInsets.fromLTRB(16, 4, 16, 22), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Your match, live', style: big(33, c: Colors.white)),
+          Ground(padding: EdgeInsets.fromLTRB(edge(context) + 4, 8, edge(context) + 4, 26), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Your match, live', style: big(38, c: Colors.white)),
             const SizedBox(height: 6),
             Text('Start a new match, or carry on one from this phone. Friends follow with one link, and it keeps working when the signal drops.', style: st(16.5, c: mist, h: 1.4)),
             const SizedBox(height: 16),
             Pill('Score a match', goldy: true, icon: Icons.add, onTap: () => openWeb(context, 'score', 'Score a match')),
           ])),
-          Padding(padding: const EdgeInsets.fromLTRB(12, 14, 12, 28), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(padding: EdgeInsets.fromLTRB(edge(context), 14, edge(context), 28), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             for (final x in const [('Run a tournament', 'Fixtures, points table and knockout, made for you.', Icons.account_tree_outlined, 'tournaments'), ('My account', 'Your matches, tournaments, club and player records.', Icons.person_outline, 'account')])
               refRow(context, x.$1, x.$2, x.$3, () => openWeb(context, x.$4, x.$1)),
-            Load<(List<Match>, bool)>(get: () => app.matches('local'), every: (_) => const Duration(seconds: 30), show: (c, d, _) => d.$1.isEmpty ? const SizedBox() : Column(children: [const Head('Local matches'), ...matchList(d.$1.take(10).toList())])),
+            Load<(List<Match>, bool)>(wait: const SizedBox(), get: () => app.matches('local'), every: (_) => const Duration(seconds: 30), show: (c, d, _) => d.$1.isEmpty ? const SizedBox() : Column(children: [const Head('Local matches'), ...matchList(d.$1.take(10).toList())])),
           ])),
         ]),
       );

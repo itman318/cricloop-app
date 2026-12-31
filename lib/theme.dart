@@ -11,10 +11,10 @@ const ink = Color(0xFF0F1F1C);
 /// The colours that change between light and dark. The pine header stays the same in both.
 class Pal {
   final bool dark;
-  final Color bg, card, tx, mu, line, soft, hot;
-  const Pal._(this.dark, this.bg, this.card, this.tx, this.mu, this.line, this.soft, this.hot);
-  static const day = Pal._(false, Color(0xFFEDF1EF), Colors.white, ink, Color(0xFF52655F), Color(0xFFDDE5E2), Color(0xFFD3DDD9), red);
-  static const night = Pal._(true, Color(0xFF081A17), Color(0xFF10302A), Color(0xFFEDF1EF), Color(0xFF9FB5AE), Color(0xFF1F453D), Color(0xFF24504A), Color(0xFFFF8A98));
+  final Color bg, card, tx, mu, line, soft, hot, head, outBg;
+  const Pal._(this.dark, this.bg, this.card, this.tx, this.mu, this.line, this.soft, this.hot, this.head, this.outBg);
+  static const day = Pal._(false, Color(0xFFEDF1EF), Colors.white, ink, Color(0xFF52655F), Color(0xFFDDE5E1), Color(0xFFD5DFDB), red, Color(0xFFF4F7F5), Color(0xFFFBEDEF));
+  static const night = Pal._(true, Color(0xFF071714), Color(0xFF0E2923), Color(0xFFEAF1EE), Color(0xFFA9BDB6), Color(0xFF1E4038), Color(0xFF24483F), Color(0xFFFF8A98), Color(0xFF12332C), Color(0xFF33232A));
   static Pal of(BuildContext c) => Theme.of(c).brightness == Brightness.dark ? night : day;
 }
 

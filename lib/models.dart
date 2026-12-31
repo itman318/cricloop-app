@@ -165,13 +165,13 @@ class Group {
 class HomeData {
   final String site;
   final bool sample;
-  final List<Match> matches, local;
+  final List<Match> matches, local, next;
   final List<Story> news;
   final List<Ref> series;
   final Ref? tableOf;
   final List<Group> table;
   HomeData(Json j)
-      : site = str(j['name']), sample = yes(j['sample']), matches = many(j['matches'], Match.new), local = many(j['local'], Match.new), news = many(j['news'], Story.new), series = many(j['series'], Ref.new),
+      : site = str(j['name']), sample = yes(j['sample']), matches = many(j['matches'], Match.new), local = many(j['local'], Match.new), next = many(j['next'], Match.new), news = many(j['news'], Story.new), series = many(j['series'], Ref.new),
         tableOf = j['table'] is Map ? Ref(obj(j['table'])) : null, table = many(obj(j['table'])['groups'], Group.new);
 }
 
@@ -218,9 +218,12 @@ class SeriesData {
 class TeamData {
   final Team team;
   final String country;
+  final int played, won, lost;
+  /// The last results, oldest first: W L T D, or N for no result.
+  final List<String> form;
   final List<Match> matches;
   final List<Person> players;
-  TeamData(Json j) : team = Team(obj(j['team'])), country = str(obj(j['team'])['country']), matches = many(j['matches'], Match.new), players = many(j['players'], Person.new);
+  TeamData(Json j) : played = whole(obj(j['form'])['played']), won = whole(obj(j['form'])['won']), lost = whole(obj(j['form'])['lost']), form = words(obj(j['form'])['last']), team = Team(obj(j['team'])), country = str(obj(j['team'])['country']), matches = many(j['matches'], Match.new), players = many(j['players'], Person.new);
 }
 
 class Knock {
@@ -234,10 +237,11 @@ class PlayerData {
   final List<Block> bio;
   final List<List<String>> batting, bowling;
   final List<Knock> recent;
+  final Map<String, String> sum;
   PlayerData(Json r) : this._(obj(r['player']), r);
   PlayerData._(Json j, Json r)
       : id = whole(j['id']), teamId = whole(j['team_id']), best = whole(j['pom']), name = str(j['n']), image = str(j['img']), team = str(j['team']), role = str(j['role']), bat = str(j['bat']), bowl = str(j['bowl']), country = str(j['country']), born = str(j['dob']), bio = blocks(j['bio']),
-        batting = [for (final x in r['batting'] is List ? r['batting'] as List : const []) words(x)], bowling = [for (final x in r['bowling'] is List ? r['bowling'] as List : const []) words(x)], recent = many(r['recent'], Knock.new);
+        batting = [for (final x in r['batting'] is List ? r['batting'] as List : const []) words(x)], bowling = [for (final x in r['bowling'] is List ? r['bowling'] as List : const []) words(x)], recent = many(r['recent'], Knock.new), sum = obj(r['sum']).map((k, v) => MapEntry(k, str(v)));
 }
 
 class Found {

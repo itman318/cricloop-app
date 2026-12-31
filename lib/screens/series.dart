@@ -52,14 +52,9 @@ class SeriesScreen extends StatelessWidget {
             if (d.knockout.isNotEmpty) ('Knockout', knockout(c, d.knockout)),
             if (d.runs.isNotEmpty || d.wickets.isNotEmpty) ('Stats', stats(c, d)),
           ];
-          return DefaultTabController(
-            key: ValueKey(tabs.length),
-            length: tabs.length,
-            child: Scaffold(
-              appBar: PineBar(d.series.name, actions: [FollowButton('series', d.series.id, d.series.name), if (d.share.isNotEmpty) ShareButton(() => '${d.series.name}\n${d.share}')], bottom: tabs.length > 1 ? pineTabs([for (final t in tabs) t.$1]) : null),
-              body: TabBarView(children: [for (final t in tabs) PullList(again: again, id: t.$1, children: t.$2)]),
-            ),
-          );
+          return HeadTabs('Series', actions: [FollowButton('series', d.series.id, d.series.name), if (d.share.isNotEmpty) ShareButton(() => '${d.series.name}\n${d.share}')],
+            head: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(d.series.name, style: big(33, c: Colors.white)), if (d.series.sub.isNotEmpty) Text(d.series.sub, style: st(16, c: mist))]),
+            tabs: [for (final t in tabs) (t.$1, PullList(again: again, id: t.$1, children: t.$2))]);
         },
       ).framed();
 }
@@ -99,7 +94,7 @@ List<Widget> knockout(BuildContext c, List<Slot> l) {
       onTap: x.code.isEmpty ? null : () => openMatch(c, x.code),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (x.label != head) Text(x.label, style: st(13.5, c: p.mu)),
-        for (final s in x.sides) Padding(padding: const EdgeInsets.only(top: 6), child: Row(children: [Expanded(child: Text(s.name, style: st(16.5, b: s.known, c: s.known && !s.lost ? p.tx : p.mu))), Text(s.score, style: st(16.5, b: true, c: s.lost ? p.mu : p.tx))])),
+        for (final s in x.sides) Padding(padding: const EdgeInsets.only(top: 6), child: Row(children: [Expanded(child: Text(s.name, style: st(16.5, b: s.known, c: s.known && !s.lost ? p.tx : p.mu))), Text(s.score, style: big(20, c: s.lost ? p.mu : p.tx))])),
         const SizedBox(height: 8),
         Text(x.status == 'completed' || live ? x.note : starts(x.start), style: st(14.5, b: live, c: live ? p.hot : p.mu)),
       ]),
@@ -114,7 +109,7 @@ List<Widget> stats(BuildContext c, SeriesData d) => [
         factPanel(c, [for (final a in d.awards) (a.title, '${a.name}${a.team.isEmpty ? '' : ', ${a.team}'}\n${a.did}', () => openPlayer(c, a.id))]),
       ],
       for (final g in [('Most runs', 'Runs', d.runs), ('Most wickets', 'Wkts', d.wickets)])
-        if (g.$3.isNotEmpty) ...[Head(g.$1), Grid('Player', [('M', 34), (g.$2, 54)], strong: 1, [for (final x in g.$3) GridLine(x.name, ['${x.matches}', '${x.count}'], onTap: () => openPlayer(c, x.id))])],
+        if (g.$3.isNotEmpty) ...[Head(g.$1), Grid('Player', [('M', 34), (g.$2, 54)], strong: 1, [for (final (i, x) in g.$3.indexed) GridLine(x.name, lead: SizedBox(width: 22, child: Text('${i + 1}', style: st(14, c: Pal.of(c).mu))), ['${x.matches}', '${x.count}'], onTap: () => openPlayer(c, x.id))])],
     ];
 
 class TeamScreen extends StatelessWidget {
@@ -124,13 +119,15 @@ class TeamScreen extends StatelessWidget {
   Widget build(BuildContext context) => Load<TeamData>(
         get: () => app.team(id),
         every: (d) => Duration(seconds: d.matches.any((m) => m.live) ? 20 : 180),
-        show: (c, d, again) => DefaultTabController(length: 2, child: Scaffold(
-          appBar: PineBar('', actions: [FollowButton('team', d.team.id, d.team.name)], bottom: pineTabs(const ['Matches', 'Players']), child: Row(children: [Badge(d.team, size: 32), const SizedBox(width: 10), Expanded(child: Text(d.team.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: st(18, b: true, c: Colors.white)))])),
-          body: TabBarView(children: [
-            PullList(again: again, id: 'tm', children: d.matches.isEmpty ? const [Note('No matches yet.')] : matchList(d.matches)),
-            PullList(again: again, id: 'tp', children: [if (d.players.isEmpty) const Note('No players yet.') else people(c, d.players, (q) => q.role)]),
+        show: (c, d, again) => HeadTabs('Team', actions: [FollowButton('team', d.team.id, d.team.name)],
+          head: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [Badge(d.team, size: 62), const SizedBox(width: 16), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(d.team.name, style: big(32, c: Colors.white)), if (d.country.isNotEmpty && d.country != d.team.name) Text(d.country, style: st(16, c: mist))]))]),
+            if (d.played > 0) ...[const SizedBox(height: 18), Numbers([('Played', Numbers.text('${d.played}')), ('Won', Numbers.text('${d.won}')), ('Lost', Numbers.text('${d.lost}')), (d.form.length > 1 ? 'Last ${d.form.length}' : 'Last match', Numbers.dots(d.form))])],
           ]),
-        )),
+          tabs: [
+            ('Matches', PullList(again: again, id: 'tm', children: d.matches.isEmpty ? const [Note('No matches yet.')] : matchList(d.matches))),
+            ('Players', PullList(again: again, id: 'tp', children: [if (d.players.isEmpty) const Note('No players yet.') else people(c, d.players, (q) => q.role)])),
+          ]),
       ).framed();
 }
 
@@ -142,14 +139,17 @@ class PlayerScreen extends StatelessWidget {
         get: () => app.player(id),
         show: (c, d, again) {
           final p = Pal.of(c);
-          final face = Container(width: 76, height: 76, alignment: Alignment.center, color: field, child: Text(d.name.split(' ').where((w) => w.isNotEmpty).take(2).map((w) => w[0]).join(), style: big(28, c: Colors.white)));
+          final face = Container(width: 72, height: 72, alignment: Alignment.center, color: field, child: Text(d.name.split(' ').where((w) => w.isNotEmpty).take(2).map((w) => w[0]).join(), style: big(28, c: Colors.white)));
           return Scaffold(
             appBar: PineBar('Player', actions: [FollowButton('player', d.id, d.name)]),
             body: RefreshIndicator(onRefresh: again, child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(c).bottom), children: [
-              Container(color: pine, padding: EdgeInsets.fromLTRB(edge(c) + 4, 4, edge(c) + 4, 20), child: Row(children: [
-                ClipRRect(borderRadius: BorderRadius.circular(18), child: d.image.isEmpty ? face : Image.network(app.at(d.image), width: 76, height: 76, fit: BoxFit.cover, errorBuilder: (_, _, _) => face)),
-                const SizedBox(width: 16),
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(d.name, style: st(23, b: true, c: Colors.white)), Text([d.role, d.team].where((s) => s.isNotEmpty).join(', '), style: st(16, c: mist))])),
+              Ground(padding: EdgeInsets.fromLTRB(edge(c) + 4, 8, edge(c) + 4, 22), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Container(padding: const EdgeInsets.all(3), decoration: const BoxDecoration(shape: BoxShape.circle, color: gold), child: ClipOval(child: d.image.isEmpty ? face : Image.network(app.at(d.image), width: 72, height: 72, fit: BoxFit.cover, errorBuilder: (_, _, _) => face))),
+                  const SizedBox(width: 16),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(d.name, style: big(30, c: Colors.white)), Text([d.role, d.team].where((s) => s.isNotEmpty).join(', '), style: st(16, c: mist))])),
+                ]),
+                if (d.sum.isNotEmpty) ...[const SizedBox(height: 18), Numbers([for (final e in d.sum.entries) (e.key, Numbers.text(e.value))])],
               ])),
               Padding(padding: EdgeInsets.symmetric(horizontal: edge(c)), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 if (d.batting.isNotEmpty) ...[const Head('Batting'), wide(c, const ['Format', 'M', 'Inns', 'Runs', 'HS', 'Avg', 'SR', '100', '50'], d.batting, 3)],
@@ -181,7 +181,7 @@ Widget wide(BuildContext c, List<String> heads, List<List<String>> rows, int str
   return Panel(padding: EdgeInsets.zero, child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: ConstrainedBox(constraints: BoxConstraints(minWidth: MediaQuery.sizeOf(c).width - 2 * edge(c)), child: Table(
     defaultColumnWidth: const IntrinsicColumnWidth(flex: 1),
     children: [
-      TableRow(children: [for (var i = 0; i < heads.length; i++) cell(heads[i], i, true)]),
+      TableRow(decoration: BoxDecoration(color: p.head), children: [for (var i = 0; i < heads.length; i++) cell(heads[i], i, true)]),
       for (final r in rows) TableRow(decoration: BoxDecoration(border: Border(top: BorderSide(color: p.line))), children: [for (var i = 0; i < heads.length; i++) cell(i < r.length ? r[i] : '', i, false)]),
     ],
   ))));

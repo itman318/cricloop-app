@@ -85,25 +85,11 @@ class _MatchViewState extends State<MatchView> with TickerProviderStateMixin {
           actions: [if (m.id > 0) FollowButton('match', m.id, m.name), ShareButton(() => shareText(m)), const SizedBox(width: 4)],
         ),
         SliverToBoxAdapter(child: ScoreHead(m)),
-        SliverPersistentHeader(pinned: true, delegate: _Tabs(pineTabs(names, c), names.join())),
+        SliverPersistentHeader(pinned: true, delegate: PinnedTabs(pineTabs(names, c), names.join())),
       ],
       body: RefreshIndicator(onRefresh: widget.again, notificationPredicate: (n) => n.depth <= 2, child: TabBarView(controller: c, children: [for (final t in list) t.$2])),
     );
   }
-}
-
-class _Tabs extends SliverPersistentHeaderDelegate {
-  final TabBar bar;
-  final String names;
-  _Tabs(this.bar, this.names);
-  @override
-  double get minExtent => bar.preferredSize.height;
-  @override
-  double get maxExtent => bar.preferredSize.height;
-  @override
-  Widget build(BuildContext c, double shrink, bool overlaps) => Material(color: pine, child: Align(alignment: Alignment.centerLeft, child: bar));
-  @override
-  bool shouldRebuild(_Tabs old) => old.names != names || old.bar.controller != bar.controller;
 }
 
 /* ---------- the score at the top ---------- */
@@ -111,8 +97,8 @@ class ScoreHead extends StatelessWidget {
   final FullMatch m;
   const ScoreHead(this.m, {super.key});
   @override
-  Widget build(BuildContext context) => Container(
-        color: pine, width: double.infinity, padding: EdgeInsets.fromLTRB(edge(context) + 4, 4, edge(context) + 4, 12),
+  Widget build(BuildContext context) => Ground(
+        padding: EdgeInsets.fromLTRB(edge(context) + 4, 6, edge(context) + 4, 18),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Tag(m), const SizedBox(width: 10),
@@ -128,15 +114,23 @@ class ScoreHead extends StatelessWidget {
     final i = m.innings.last;
     Widget num(String k, String v) => Text.rich(TextSpan(text: '$k ', style: st(15, c: mist), children: [TextSpan(text: v, style: st(15, b: true, c: Colors.white))]));
     return [
-      Text(n.superOver ? '${t.name}, super over' : t.name, style: st(17, c: mist)),
+      Row(children: [Badge(t, size: 32), const SizedBox(width: 11), Expanded(child: Text(n.superOver ? '${t.name}, super over' : t.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: st(20, b: true, c: Colors.white)))]),
+      const SizedBox(height: 4),
       Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-        Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(n.superOver ? i.score : t.score, style: big(56, c: Colors.white)))),
+        Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Pop(n.superOver ? i.score : t.score, big(68, c: Colors.white)))),
         const SizedBox(width: 14),
         Text('${i.overs} overs', style: st(17, c: mist)),
       ]),
-      if (m.note.isNotEmpty) Text(m.note, style: st(17, b: true, c: gold)),
-      const SizedBox(height: 10),
-      Wrap(spacing: 22, runSpacing: 4, children: [if (o.score.isNotEmpty) num(o.short, o.score), num('CRR', n.rate), if (n.need.isNotEmpty) num('RRR', n.need)]),
+      if (m.note.isNotEmpty) Text(m.note, style: st(18, b: true, c: gold)),
+      const SizedBox(height: 16),
+      Row(children: [
+        Badge(o, size: 26), const SizedBox(width: 11),
+        Expanded(child: Text(o.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: st(17, b: true, c: Colors.white))),
+        o.score.isEmpty ? Text('Bowling', style: st(15, c: mist)) : Text(o.score, style: big(23, c: Colors.white)),
+      ]),
+      if (Chase.fits(i)) ...[const SizedBox(height: 8), Chase(i)],
+      const SizedBox(height: 12),
+      Wrap(spacing: 24, runSpacing: 4, children: [num('CRR', n.rate), if (n.need.isNotEmpty) num('RRR', n.need)]),
       const SizedBox(height: 14),
       Seam(n),
       if (n.free) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Free hit', style: st(15, b: true, c: gold))),
@@ -145,7 +139,7 @@ class ScoreHead extends StatelessWidget {
 
   Widget _before() => Column(children: [
         Row(children: [
-          for (final t in [m.a, m.b]) Expanded(child: Column(children: [Badge(t, size: 60), const SizedBox(height: 8), Text(t.name, textAlign: TextAlign.center, style: st(17, b: true, c: Colors.white))])),
+          for (final t in [m.a, m.b]) Expanded(child: Column(children: [Badge(t, size: 64), const SizedBox(height: 8), Text(t.name, textAlign: TextAlign.center, style: st(17, b: true, c: Colors.white))])),
         ]),
         const SizedBox(height: 14),
         Center(child: Text(starts(m.start), style: st(17, b: true, c: gold))),
@@ -159,7 +153,7 @@ class ScoreHead extends StatelessWidget {
               Badge(t, size: 34), const SizedBox(width: 12),
               Expanded(child: Text(t.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: st(18, b: true, c: t.lost ? mist : Colors.white))),
               if (t.overs.isNotEmpty) Text('(${t.overs})  ', style: st(14, c: mist)),
-              Text(t.score.isEmpty && m.live ? 'Yet to bat' : t.score, style: t.score.isEmpty ? st(14.5, c: mist) : big(25, c: t.lost ? mist : Colors.white)),
+              Text(t.score.isEmpty && m.live ? 'Yet to bat' : t.score, style: t.score.isEmpty ? st(14.5, c: mist) : big(30, c: t.lost ? mist : Colors.white)),
             ]),
           ),
         if (m.superText.isNotEmpty) Text('Super over: ${m.superText}', style: st(15, c: mist)),
@@ -210,7 +204,7 @@ class _CommentaryState extends State<Commentary> {
       const SizedBox(height: 14),
       Wrap(spacing: 8, runSpacing: 8, children: [
         for (final f in const [('', 'All balls'), ('w', 'Wickets'), ('g', 'Fours and sixes')])
-          Semantics(selected: only == f.$1, button: true, child: Material(color: only == f.$1 ? (p.dark ? gold : pine) : p.card, borderRadius: BorderRadius.circular(22), clipBehavior: Clip.antiAlias, child: InkWell(onTap: () => setState(() => only = f.$1), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 11), child: Text(f.$2, style: st(15, b: true, c: only == f.$1 ? (p.dark ? ink : Colors.white) : p.tx)))))),
+          Semantics(selected: only == f.$1, button: true, child: Material(color: only == f.$1 ? (p.dark ? gold : pine) : p.card, borderRadius: BorderRadius.circular(10), clipBehavior: Clip.antiAlias, child: InkWell(onTap: () => setState(() => only = f.$1), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 11), child: Text(f.$2, style: st(15, b: true, c: only == f.$1 ? (p.dark ? ink : Colors.white) : p.tx)))))),
       ]),
       const SizedBox(height: 12),
       if (rows.whereType<BallLine>().isEmpty) Note(only.isNotEmpty ? 'None so far.' : m.innings.any((i) => i.legal > 0) ? 'There is no ball by ball for this match. The scorecard has every number.' : 'The first ball is on its way.'),
@@ -232,7 +226,8 @@ class _CommentaryState extends State<Commentary> {
 
   Widget _bar(Pal p, String a, String b, String mid, bool strong) => Container(
         margin: const EdgeInsets.symmetric(vertical: 6), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(color: strong ? pine : p.soft, borderRadius: BorderRadius.circular(10)),
+        clipBehavior: Clip.antiAlias, foregroundDecoration: const BoxDecoration(border: Border(left: BorderSide(color: gold, width: 4))),
+        decoration: BoxDecoration(color: strong ? field : p.soft, borderRadius: const BorderRadius.horizontal(left: Radius.circular(3), right: Radius.circular(10))),
         child: Row(children: [
           Expanded(child: Text.rich(TextSpan(text: a, style: st(15, b: true, c: strong ? Colors.white : p.tx), children: [if (mid.isNotEmpty) TextSpan(text: '   $mid', style: st(14))]))),
           const SizedBox(width: 8),
@@ -241,15 +236,15 @@ class _CommentaryState extends State<Commentary> {
       );
 
   Widget _ball(BallLine b, Pal p) => Container(
-        decoration: BoxDecoration(color: p.card, border: Border(bottom: BorderSide(color: p.line))),
-        padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
+        decoration: BoxDecoration(color: b.dot.kind == 'w' ? p.outBg : p.card, border: Border.all(color: p.line, width: .5)),
+        padding: const EdgeInsets.fromLTRB(12, 13, 14, 13),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           SizedBox(width: 44, child: Column(children: [DotView(b.dot), const SizedBox(height: 4), Text('${b.over}.${b.ball}', style: st(13, c: p.mu))])),
           const SizedBox(width: 12),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('${b.head}${b.dot.kind == 'w' ? ', OUT' : b.dot.mark == '4' ? ', FOUR' : b.dot.mark == '6' ? ', SIX' : ''}', style: st(15.5, b: true)),
             const SizedBox(height: 2),
-            Text(b.text, style: st(15.5, c: b.dot.kind == 'w' ? p.hot : p.mu, h: 1.35)),
+            Text(b.text, style: st(15.5, c: b.dot.kind == 'w' ? p.tx : p.mu, h: 1.35)),
           ])),
         ]),
       );
@@ -285,8 +280,9 @@ class Scorecard extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 10, 4, 10),
           child: Row(children: [
+            Badge(m.side(i.team), size: 26), const SizedBox(width: 10),
             Expanded(child: Text('${m.side(i.team).name}${i.superOver ? ', super over' : m.innings.length > 2 && !m.innings.any((x) => x.superOver) ? ', innings ${i.no}' : ''}', style: st(19, b: true))),
-            Text('${i.score} (${i.overs})', style: st(17, b: true)),
+            Text('(${i.overs})  ', style: st(14.5, c: p.mu)), Text(i.score, style: big(23, c: p.tx)),
           ]),
         ),
         Grid('Batter', const [('R', 34), ('B', 34), ('4s', 27), ('6s', 27), ('SR', 50)], [
@@ -340,7 +336,7 @@ class OversView extends StatelessWidget {
             const SizedBox(width: 6),
             Expanded(child: Wrap(spacing: 5, runSpacing: 5, children: [for (final b in i.balls) if (b.over == o.no - 1) DotView(b.dot, size: 28)])),
             const SizedBox(width: 8),
-            Text('${o.total}/${o.down}', style: st(16, b: true)),
+            Text('${o.total}/${o.down}', style: big(18, c: p.tx)),
           ]),
         ),
       );
