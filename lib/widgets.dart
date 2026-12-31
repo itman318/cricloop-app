@@ -496,16 +496,21 @@ class _Side extends StatelessWidget {
     final c = card ? (t.lost ? mist : Colors.white) : (t.lost ? p.mu : p.tx);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(children: [
+      child: LayoutBuilder(builder: (_, box) {
+        // a small phone or large words: the name matters more than the overs
+        final room = box.maxWidth / (MediaQuery.textScalerOf(context).scale(14) / 14);
+        final tight = room < 290, tiny = room < 250 && t.score.length > 6;
+        return Row(children: [
         Badge(t, size: 28),
         const SizedBox(width: 11),
-        Expanded(child: Text(t.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: st(16.5, b: !t.lost, c: c))),
+        Expanded(child: Text(tiny ? t.short : t.name, semanticsLabel: t.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: st(16.5, b: !t.lost, c: c))),
         if (t.score.isNotEmpty) ...[
           const SizedBox(width: 8),
-          if (t.overs.isNotEmpty) Padding(padding: const EdgeInsets.only(right: 8), child: Text('(${t.overs})', style: st(13.5, c: card ? mist : p.mu))),
+          if (t.overs.isNotEmpty && !tight) Padding(padding: const EdgeInsets.only(right: 8), child: Text('(${t.overs})', style: st(13.5, c: card ? mist : p.mu))),
           Text(t.score, style: big(card ? 23 : 21, c: c)),
         ],
-      ]),
+        ]);
+      }),
     );
   }
 }
@@ -542,12 +547,15 @@ class MatchTile extends StatelessWidget {
   }
 }
 
-/// Matches on one sheet, with a line between them.
-List<Widget> matchList(List<Match> l, {bool withSeries = true}) => l.isEmpty ? const [] : [
-      Padding(padding: const EdgeInsets.only(bottom: 10), child: Builder(builder: (c) => Panel(padding: EdgeInsets.zero, child: Column(children: [
-        for (final (i, m) in l.indexed) DecoratedBox(position: DecorationPosition.foreground, decoration: BoxDecoration(border: i == 0 ? null : Border(top: BorderSide(color: Pal.of(c).line))), child: MatchTile(m, withSeries: withSeries)),
-      ])))),
-    ];
+/// Rows on one sheet, with a line between them.
+Widget sheet(List<Widget> rows) => rows.isEmpty ? const SizedBox() : Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Builder(builder: (c) => Panel(padding: EdgeInsets.zero, child: Column(children: [
+        for (final (i, w) in rows.indexed) DecoratedBox(position: DecorationPosition.foreground, decoration: BoxDecoration(border: i == 0 ? null : Border(top: BorderSide(color: Pal.of(c).line))), child: w),
+      ]))),
+    );
+
+List<Widget> matchList(List<Match> l, {bool withSeries = true}) => l.isEmpty ? const [] : [sheet([for (final m in l) MatchTile(m, withSeries: withSeries)])];
 
 /* ---------- tables ---------- */
 class Grid extends StatelessWidget {
@@ -614,20 +622,17 @@ class StoryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Pal.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Panel(
-        onTap: () => Navigator.pushNamed(context, '/news/${s.id}'),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${s.category}, ${ago(s.at)}', style: st(13, c: p.mu)),
-            const SizedBox(height: 3),
-            Text(s.title, style: st(17, b: true, h: 1.3)),
-          ])),
-          if (s.image.isNotEmpty) ...[const SizedBox(width: 12), ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.network(app.at(s.image), width: 96, height: 72, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox()))],
-        ]),
-      ),
-    );
+    return Semantics(container: true, button: true, child: InkWell(
+      onTap: () => Navigator.pushNamed(context, '/news/${s.id}'),
+      child: Padding(padding: const EdgeInsets.all(14), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('${s.category}, ${ago(s.at)}', style: st(13.5, c: p.mu)),
+          const SizedBox(height: 3),
+          Text(s.title, style: st(17, b: true, h: 1.3)),
+        ])),
+        if (s.image.isNotEmpty) ...[const SizedBox(width: 12), ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.network(app.at(s.image), width: 96, height: 72, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox()))],
+      ])),
+    ));
   }
 }
 

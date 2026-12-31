@@ -32,7 +32,7 @@ class _NewsScreenState extends State<NewsScreen> {
           get: app.news, every: (_) => const Duration(minutes: 5),
           show: (c, d, again) => PullList(again: again, id: 'news', children: [
             if (d.$1.isEmpty) const Note('No stories yet.'),
-            for (final s in [...d.$1, ...older]) StoryTile(s),
+            sheet([for (final s in [...d.$1, ...older]) StoryTile(s)]),
             if (more ?? d.$2) Center(child: Pill('Show more', line: true, onTap: next)),
           ]),
         ),
@@ -115,9 +115,9 @@ class _SearchScreenState extends State<SearchScreen> {
       ), actions: [if (box.text.isNotEmpty) IconButton(tooltip: 'Clear', icon: const Icon(Icons.close), onPressed: () { box.clear(); ask(''); })]),
       body: PullList(children: [
         if (failed) const Note('No connection. Try again in a moment.') else if (f == null) const Note('Type at least two letters.') else if (f.empty) Note('Nothing found for "$asked". Check the spelling or try a shorter word.') else ...[
-          if (f.series.isNotEmpty) ...[const Head('Series'), for (final r in f.series) refTile(context, r, Icons.emoji_events_outlined, () => openSeries(context, r.id))],
-          if (f.teams.isNotEmpty) ...[const Head('Teams'), for (final r in f.teams) refTile(context, r, Icons.shield_outlined, () => openTeam(context, r.id))],
-          if (f.players.isNotEmpty) ...[const Head('Players'), for (final r in f.players) refTile(context, r, Icons.person_outline, () => openPlayer(context, r.id))],
+          if (f.series.isNotEmpty) ...[const Head('Series'), sheet([for (final r in f.series) refTile(context, r, Icons.emoji_events_outlined, () => openSeries(context, r.id))])],
+          if (f.teams.isNotEmpty) ...[const Head('Teams'), sheet([for (final r in f.teams) refTile(context, r, Icons.shield_outlined, () => openTeam(context, r.id))])],
+          if (f.players.isNotEmpty) ...[const Head('Players'), sheet([for (final r in f.players) refTile(context, r, Icons.person_outline, () => openPlayer(context, r.id))])],
           if (f.matches.isNotEmpty) ...[const Head('Matches'), ...matchList(f.matches)],
         ],
       ]),

@@ -14,19 +14,23 @@ class MoreScreen extends StatelessWidget {
     return Scaffold(
       appBar: const PineBar('More'),
       body: PullList(id: 'more', children: [
+        sheet([
         refRow(context, 'News', '', Icons.article_outlined, () => Navigator.pushNamed(context, '/news')),
         refRow(context, 'Following', 'Your teams, players and series', Icons.favorite_border, () => Navigator.pushNamed(context, '/following')),
         refRow(context, 'My account', 'Your matches, tournaments and club', Icons.person_outline, () => openWeb(context, 'account', 'My account')),
+        ]),
         const Head('Look'),
         Panel(child: Row(children: [
           for (final t in const [(ThemeMode.system, 'Phone'), (ThemeMode.light, 'Light'), (ThemeMode.dark, 'Dark')])
             Expanded(child: Semantics(selected: app.theme == t.$1, button: true, child: Material(color: app.theme == t.$1 ? (p.dark ? gold : pine) : Colors.transparent, borderRadius: BorderRadius.circular(12), clipBehavior: Clip.antiAlias, child: InkWell(onTap: () => app.setTheme(t.$1), child: Padding(padding: const EdgeInsets.symmetric(vertical: 13), child: Text(t.$2, textAlign: TextAlign.center, style: st(16, b: true, c: app.theme == t.$1 ? (p.dark ? ink : Colors.white) : p.tx))))))),
         ])),
         const Head('About'),
+        sheet([
         refRow(context, 'About CricLoop', '', Icons.info_outline, () => Navigator.pushNamed(context, '/page/about')),
         refRow(context, 'Privacy', '', Icons.lock_outline, () => Navigator.pushNamed(context, '/page/privacy')),
         refRow(context, 'Terms', '', Icons.description_outlined, () => Navigator.pushNamed(context, '/page/terms')),
         if (!app.fixedSite) refRow(context, 'Website address', Uri.parse(app.site).host, Icons.link, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SiteScreen()))),
+        ]),
         Note('CricLoop $appVersion'),
       ]),
     );

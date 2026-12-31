@@ -430,7 +430,7 @@ List<Widget> facts(BuildContext context, FullMatch m) {
     if (m.toss.isNotEmpty) ('Toss', m.toss, null),
     if (m.over && m.note.isNotEmpty) ('Result', m.note, null),
   ];
-  return [factPanel(context, l), const SizedBox(height: 10), for (final t in [m.a, m.b]) if (t.id > 0) Padding(padding: const EdgeInsets.only(bottom: 10), child: Panel(onTap: () => openTeam(context, t.id), child: Row(children: [Badge(t), const SizedBox(width: 12), Expanded(child: Text(t.name, style: st(16.5, b: true))), Icon(Icons.chevron_right, color: Pal.of(context).mu)])))];
+  return [factPanel(context, l), const SizedBox(height: 10), sheet([for (final t in [m.a, m.b]) if (t.id > 0) InkWell(onTap: () => openTeam(context, t.id), child: Padding(padding: const EdgeInsets.all(14), child: Row(children: [Badge(t), const SizedBox(width: 12), Expanded(child: Text(t.name, style: st(16.5, b: true))), Icon(Icons.chevron_right, color: Pal.of(context).mu)])))])];
 }
 
 Widget factPanel(BuildContext context, List<(String, String, VoidCallback?)> l) {

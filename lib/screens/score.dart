@@ -24,22 +24,22 @@ class ScoreScreen extends StatelessWidget {
             Pill('Score a match', goldy: true, icon: Icons.add, onTap: () => openWeb(context, 'score', 'Score a match')),
           ])),
           Padding(padding: EdgeInsets.fromLTRB(edge(context), 14, edge(context), 28), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            for (final x in const [('Run a tournament', 'Fixtures, points table and knockout, made for you.', Icons.account_tree_outlined, 'tournaments'), ('My account', 'Your matches, tournaments, club and player records.', Icons.person_outline, 'account')])
-              refRow(context, x.$1, x.$2, x.$3, () => openWeb(context, x.$4, x.$1)),
+            sheet([for (final x in const [('Run a tournament', 'Fixtures, points table and knockout, made for you.', Icons.account_tree_outlined, 'tournaments'), ('My account', 'Your matches, tournaments, club and player records.', Icons.person_outline, 'account')])
+              refRow(context, x.$1, x.$2, x.$3, () => openWeb(context, x.$4, x.$1))]),
             Load<(List<Match>, bool)>(wait: const SizedBox(), get: () => app.matches('local'), every: (_) => const Duration(seconds: 30), show: (c, d, _) => d.$1.isEmpty ? const SizedBox() : Column(children: [const Head('Local matches'), ...matchList(d.$1.take(10).toList())])),
           ])),
         ]),
       );
 }
 
-Widget refRow(BuildContext c, String title, String sub, IconData icon, VoidCallback onTap) => Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Panel(onTap: onTap, child: Row(children: [
+Widget refRow(BuildContext c, String title, String sub, IconData icon, VoidCallback onTap) => Semantics(container: true, button: true, child: InkWell(
+      onTap: onTap,
+      child: Padding(padding: const EdgeInsets.fromLTRB(16, 14, 12, 14), child: Row(children: [
         Icon(icon, color: Pal.of(c).dark ? gold : pine, size: 26), const SizedBox(width: 14),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: st(17, b: true)), if (sub.isNotEmpty) Text(sub, style: st(14.5, c: Pal.of(c).mu))])),
         Icon(Icons.chevron_right, color: Pal.of(c).mu),
       ])),
-    );
+    ));
 
 /// The parts of CricLoop that write to the site (scoring, tournaments, the account) run here, inside the app.
 class WebScreen extends StatefulWidget {

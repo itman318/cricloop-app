@@ -17,22 +17,22 @@ class SeriesListScreen extends StatelessWidget {
           every: (_) => const Duration(minutes: 5),
           show: (c, d, again) => PullList(again: again, id: 'series', children: [
             if (d.$1.isEmpty && d.$2.isEmpty) const Note('No series have been added yet.'),
-            for (final s in d.$1) refTile(c, s, Icons.emoji_events_outlined, () => openSeries(c, s.id)),
+            sheet([for (final s in d.$1) refTile(c, s, Icons.emoji_events_outlined, () => openSeries(c, s.id))]),
             if (d.$2.isNotEmpty) const Head('Local tournaments'),
-            for (final s in d.$2) refTile(c, s, Icons.groups_outlined, () => openSeries(c, s.id)),
+            sheet([for (final s in d.$2) refTile(c, s, Icons.groups_outlined, () => openSeries(c, s.id))]),
           ]),
         ),
       );
 }
 
-Widget refTile(BuildContext c, Ref r, IconData icon, VoidCallback onTap) => Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Panel(onTap: onTap, child: Row(children: [
+Widget refTile(BuildContext c, Ref r, IconData icon, VoidCallback onTap) => Semantics(container: true, button: true, child: InkWell(
+      onTap: onTap,
+      child: Padding(padding: const EdgeInsets.fromLTRB(16, 13, 12, 13), child: Row(children: [
         Icon(icon, color: Pal.of(c).mu), const SizedBox(width: 14),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(r.name, style: st(17, b: true)), if (r.sub.isNotEmpty) Text(r.sub, style: st(14, c: Pal.of(c).mu))])),
         Icon(Icons.chevron_right, color: Pal.of(c).mu),
       ])),
-    );
+    ));
 
 class SeriesScreen extends StatelessWidget {
   final int id;
