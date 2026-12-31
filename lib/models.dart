@@ -1,3 +1,5 @@
+import 'fans.dart' show Sponsor;
+
 /// What the site sends, read with care: a missing or odd value never stops a screen.
 typedef Json = Map<String, dynamic>;
 
@@ -131,8 +133,9 @@ class FullMatch extends Match {
   final List<List<Person>> squads;
   /// The last results of both teams before a match that has not started: W, L, T or N.
   final List<List<String>> form;
+  final Sponsor? sponsor;
   FullMatch(super.j)
-      : mode = str(j['mode']), toss = str(j['toss']), superText = str(j['so']), formatText = str(j['format']), share = str(j['share']), innings = many(j['inn'], Innings.new),
+      : sponsor = j['sponsor'] is Map ? Sponsor(obj(j['sponsor'])) : null, mode = str(j['mode']), toss = str(j['toss']), superText = str(j['so']), formatText = str(j['format']), share = str(j['share']), innings = many(j['inn'], Innings.new),
         now = j['live'] is Map && j['inn'] is List && (j['inn'] as List).any((i) => i is Map) ? LiveNow(obj(j['live'])) : null, best = j['potm'] is Map ? Person(obj(j['potm'])) : null,
         squads = [for (var i = 0; i < 2; i++) j['squads'] is List && (j['squads'] as List).length > i ? many((j['squads'] as List)[i], Person.new) : <Person>[]],
         form = [for (var i = 0; i < 2; i++) j['form'] is List && (j['form'] as List).length > i ? words((j['form'] as List)[i]) : <String>[]];
@@ -208,6 +211,7 @@ class Leader {
 }
 
 class SeriesData {
+  final Sponsor? sponsor;
   final Ref series;
   final String about, share;
   final List<Group> table;
@@ -216,7 +220,7 @@ class SeriesData {
   final List<Award> awards;
   final List<Leader> runs, wickets;
   SeriesData(Json j)
-      : series = Ref(obj(j['series'])), about = str(obj(j['series'])['about']), share = str(obj(j['series'])['share']), table = many(j['table'], Group.new), live = many(j['live'], Match.new), next = many(j['next'], Match.new), done = many(j['done'], Match.new),
+      : sponsor = obj(j['series'])['sponsor'] is Map ? Sponsor(obj(obj(j['series'])['sponsor'])) : null, series = Ref(obj(j['series'])), about = str(obj(j['series'])['about']), share = str(obj(j['series'])['share']), table = many(j['table'], Group.new), live = many(j['live'], Match.new), next = many(j['next'], Match.new), done = many(j['done'], Match.new),
         knockout = many(j['knockout'], Slot.new), awards = many(j['awards'], Award.new), runs = many(j['runs'], Leader.new), wickets = many(j['wkts'], Leader.new);
 }
 

@@ -16,6 +16,9 @@ dependencies:
   image_picker: ^1.2.0
   flutter_local_notifications: ^23.2.0
   timezone: ^0.11.2
+  firebase_core: any
+  firebase_messaging: any
+  google_mobile_ads: any
 dev_dependencies:
   flutter_test:
     sdk: flutter

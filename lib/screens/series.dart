@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' hide Badge;
+import '../ads.dart';
 import '../app.dart';
 import '../main.dart' show OfflineLine;
 import '../models.dart';
@@ -53,7 +54,7 @@ class SeriesScreen extends StatelessWidget {
             if (d.runs.isNotEmpty || d.wickets.isNotEmpty) ('Stats', stats(c, d)),
           ];
           return HeadTabs('Series', actions: [FollowButton('series', d.series.id, d.series.name), if (d.share.isNotEmpty) ShareButton(() => '${d.series.name}\n${d.share}')],
-            head: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(d.series.name, style: big(33, c: Colors.white)), if (d.series.sub.isNotEmpty) Text(d.series.sub, style: st(16, c: mist))]),
+            head: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(d.series.name, style: big(33, c: Colors.white)), if (d.series.sub.isNotEmpty) Text(d.series.sub, style: st(16, c: mist)), PresentedBy(d.sponsor)]),
             tabs: [for (final t in tabs) (t.$1, PullList(again: again, id: t.$1, children: t.$2))]);
         },
       ).framed();

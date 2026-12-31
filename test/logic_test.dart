@@ -2,7 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:cricloop/app.dart';
 import 'package:cricloop/main.dart';
+import 'package:cricloop/fans.dart';
 import 'package:cricloop/models.dart';
+import 'package:cricloop/push.dart';
 import 'package:cricloop/reminders.dart';
 import 'package:cricloop/screens/browse.dart';
 import 'package:cricloop/screens/match.dart';
@@ -201,5 +203,25 @@ void main() {
     expect(m.where, '17th Match, Perth Stadium');
     expect(m.venue, 'Perth Stadium, Perth, Western Australia');
     expect(Match({'title': 'Final', 'venue': 'Main Ground'}).where, 'Final, Main Ground');
+  });
+
+  test('the topics of what is followed', () {
+    expect(Push.topics(['team:1', 'match:22', 'player:7', 'club:3'], {'wkt', 'res'}), {'news', 't1.wkt', 't1.res', 'm22.wkt', 'm22.res', 'p7.wkt', 'p7.res'});
+    expect(Push.topics(['team:1'], {'wkt'}, on: false), isEmpty);
+  });
+
+  test('which ad comes where', () {
+    final p = AdPlan({'on': true, 'slots': ['feed', 'list'], 'every': 1, 'own': [{'id': 1, 'w': 10, 'slots': ['feed']}, {'id': 2, 'w': 1, 'slots': ['feed']}], 'admob': {'banner': 'b', 'list': ''}});
+    final n = {1: 0, 2: 0};
+    for (var i = 0; i < 110; i++) {
+      final a = p.pick('feed', i)!;
+      n[a.id] = n[a.id]! + 1;
+    }
+    expect(n, {1: 100, 2: 10});
+    expect(p.pick('list', 0), isNull);
+    expect(p.pick('side', 0), isNull);
+    expect([p.unit('list'), p.unit('side'), p.every], ['b', '', 6]);
+    expect(const AdPlan.none().unit('feed'), '');
+    expect(AdPlan({'on': false, 'slots': ['feed'], 'own': [{'id': 1, 'w': 1, 'slots': ['feed']}]}).pick('feed', 0), isNull);
   });
 }

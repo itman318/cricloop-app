@@ -4,6 +4,7 @@ import 'package:cricloop/app.dart';
 import 'package:cricloop/main.dart';
 import 'package:cricloop/models.dart';
 import 'package:cricloop/screens/browse.dart';
+import 'package:cricloop/screens/fans.dart';
 import 'package:cricloop/screens/match.dart';
 import 'package:cricloop/screens/more.dart';
 import 'package:cricloop/screens/series.dart';
@@ -24,7 +25,8 @@ http.Client site({bool down = false}) => MockClient((r) async {
       final show = r.url.queryParameters['show'];
       final n = switch (p) {
         'json/home' => 'home', 'json/matches' => 'matches-$show', 'json/series' => 'series', 'json/series/2' || 'json/series/1' => 'series-2', 'json/series/9' => 'series-cup', 'json/news' => 'news', 'json/news/1' => 'story',
-        'json/team/1' => 'team', 'json/player/1' => 'player', 'json/search' => 'search', 'json/following' => 'following', 'json/page/about' => 'page',
+        'json/team/1' => 'team', 'json/player/1' => 'player', 'json/search' => 'search', 'json/following' => 'following', 'json/page/about' => 'page', 'json/config' => 'config', 'json/leaders' => 'leaders', 'json/rankings/men-t20i-team' => 'rankings',
+        _ when p.startsWith('json/pick/') => 'pick', _ when p.startsWith('json/versus/') => 'versus', _ when p == 'api/pick' => 'voted',
         _ => p.startsWith('data/') ? p.substring(5).replaceAll('.app.json', '') : 'none',
       };
       final f = File('test/data/$n.json');
@@ -42,13 +44,14 @@ void main() {
   final made = DateTime.parse(obj(jsonDecode(read('made')))['at'] as String);
   setUp(() => clock = () => made);
 
-  Future<void> shot(WidgetTester t, String name, Widget home, {Size size = const Size(390, 844), bool dark = false, double text = 1, bool down = false, bool set = true, http.Client? client, Map<String, String> follows = const {}, Future<void> Function(WidgetTester)? act}) async {
+  Future<void> shot(WidgetTester t, String name, Widget home, {Size size = const Size(390, 844), bool dark = false, double text = 1, bool down = false, bool set = true, http.Client? client, Map<String, String> follows = const {}, bool config = false, Future<void> Function(WidgetTester)? act}) async {
     SharedPreferences.setMockInitialValues({if (set) 'site': 'https://x.test', 'theme': dark ? 2 : 1, 'follows': jsonEncode(follows)});
     t.view..physicalSize = size * 2..devicePixelRatio = 2..padding = const FakeViewPadding(top: 60, bottom: 40)..viewPadding = const FakeViewPadding(top: 60, bottom: 40);
     t.platformDispatcher.textScaleFactorTestValue = text;
     addTearDown(t.view.reset);
     addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
     app = AppState(await SharedPreferences.getInstance(), client: client ?? site(down: down), saved: Saved(Directory.systemTemp.createTempSync()));
+    if (config) await app.readConfig();
     await t.pumpWidget(CricLoop(home: home));
     await t.runAsync(() => precacheImage(groundPicture, t.element(find.byType(MaterialApp))));
     Future<void> settle() async { for (var i = 0; i < 10; i++) await t.pump(const Duration(milliseconds: 60)); }
@@ -92,6 +95,21 @@ void main() {
   testWidgets('small phone, large text: home', (t) => shot(t, '30-small-home', const Shell(), size: const Size(320, 640), text: 1.35));
   testWidgets('small phone, large text: match', (t) => shot(t, '31-small-match', const MatchScreen('live'), size: const Size(320, 640), text: 1.35));
   testWidgets('small phone, large text: scorecard', (t) => shot(t, '32-small-card', const MatchScreen('live'), size: const Size(320, 640), text: 1.35, act: (t) async { await t.ensureVisible(find.widgetWithText(Tab, 'Scorecard')); await t.pump(); await tab(t, 'Scorecard'); await t.drag(find.byType(NestedScrollView), const Offset(0, -330)); }));
+  testWidgets('home with a sponsor', (t) => shot(t, '40-home-ad', const Shell(), config: true, act: (t) => t.drag(find.byType(ListView).first, const Offset(0, -260))));
+  testWidgets('results with a sponsor', (t) => shot(t, '41-list-ad', const Shell(start: 1), config: true, act: (t) async { await tab(t, 'Results'); await t.drag(find.byType(ListView).last, const Offset(0, -500)); }));
+  testWidgets('vote before the match', (t) => shot(t, '42-pick', const MatchScreen('next'), config: true, act: (t) async { await t.tap(find.text(Match(obj(obj(jsonDecode(read('next')))['match'])).b.short).last); await t.pump(const Duration(milliseconds: 300)); expect(find.textContaining('%'), findsNWidgets(2)); }));
+  testWidgets('head to head', (t) => shot(t, '43-versus', const MatchScreen('next'), config: true, act: (t) async { await t.ensureVisible(find.widgetWithText(Tab, 'Head to head')); await t.pump(); await tab(t, 'Head to head'); }));
+  testWidgets('leaderboard', (t) => shot(t, '44-leaders', const LeadersScreen(), config: true));
+  testWidgets('rankings dark', (t) => shot(t, '45-rankings-dark', const RankingsScreen(), config: true, dark: true));
+  testWidgets('more with every part on', (t) => shot(t, '46-more-all', const Shell(start: 4), config: true));
+  testWidgets('live match with every part on', (t) => shot(t, '47-live-all', const MatchScreen('live'), config: true));
+  testWidgets('small phone, large text: vote, table, ranks', (t) async {
+    const s = Size(320, 640);
+    await shot(t, '48-small-pick', const MatchScreen('next'), config: true, size: s, text: 1.35);
+    await shot(t, '49-small-leaders', const LeadersScreen(), config: true, size: s, text: 1.35);
+    await shot(t, '50-small-rankings', const RankingsScreen(), config: true, size: s, text: 1.35);
+  });
+
   testWidgets('the open tab stays open when a new tab appears', (t) async {
     final j = obj(jsonDecode(read('live')));
     var first = true;

@@ -18,6 +18,11 @@ grep -q "^/json/home" site.log; ok $? "the address is checked and the home scree
 [ $bad = 0 ] || { kill $S; exit 1; } # nothing after this can work
 at 45 22; sleep 7; shot 3-match
 grep -q "^/data/.*app.json" site.log; ok $? "a card opens its match"
+adb shell pm grant com.cricloop.app android.permission.POST_NOTIFICATIONS
+python3 test/find.py tap "Keep the score in"; sleep 5; adb shell input keyevent 3; sleep 2; adb shell cmd statusbar expand-notifications; sleep 3; shot 3b-pinned; adb shell cmd statusbar collapse
+adb shell dumpsys notification --noredact | grep -A45 "pkg=com.cricloop.app" | grep -qE "android.title=.*[0-9]+/[0-9]+"; ok $? "the score stands in the notification bar"
+adb shell dumpsys activity services com.cricloop.app | grep -q "isForeground=true"; ok $? "and is kept there by Android"
+adb shell am start -W -n com.cricloop.app/.MainActivity >/dev/null; sleep 3; python3 test/find.py tap "Take the score out"; sleep 3; ! adb shell dumpsys activity services com.cricloop.app | grep -q "isForeground=true"; ok $? "and it goes away again"
 adb shell input swipe 500 1700 500 500 300; sleep 2; shot 4-commentary
 adb shell input keyevent 4; sleep 2; front; ok $? "back stays in the app"
 at 50 95; sleep 3; shot 5-score
@@ -30,6 +35,9 @@ python3 test/find.py tap "Choose"; sleep 6; shot 6c-logo; top | tee -a phone/top
 adb shell input keyevent 4; sleep 3
 adb shell input keyevent 4; sleep 3; shot 7-back; front; ok $? "back closes the scoring page"
 at 90 95; sleep 2; shot 7b-more
+python3 test/find.py tap "Score on the Home Screen"; sleep 4; shot 7d-widget-ask; python3 test/find.py tap "Add"; sleep 5; adb shell input keyevent 3; sleep 7; shot 7e-widget
+adb shell dumpsys appwidget | grep -A6 "com.cricloop.app" | grep -q "views=android" ; ok $? "the widget is on the Home Screen"
+adb shell am start -W -n com.cricloop.app/.MainActivity >/dev/null; sleep 3
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 4; shot 7c-turned; front; ok $? "turns sideways"; adb shell settings put system user_rotation 0; sleep 3
 adb shell am force-stop com.cricloop.app; adb shell am start -W -n com.cricloop.app/.MainActivity >/dev/null; sleep 7; shot 8-again
 front; ok $? "opens again and remembers the address"

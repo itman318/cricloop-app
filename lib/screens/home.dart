@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' hide Badge;
+import '../ads.dart';
 import '../app.dart';
 import '../models.dart';
 import '../theme.dart';
@@ -74,6 +75,7 @@ class _Home extends StatelessWidget {
                 child: ListView.separated(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, itemCount: h.series.length, separatorBuilder: (_, _) => const SizedBox(width: 8), itemBuilder: (c, i) => Material(color: p.card, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: BorderSide(color: p.line)), clipBehavior: Clip.antiAlias, child: InkWell(onTap: () => openSeries(c, h.series[i].id), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 18), child: Center(child: Text(h.series[i].short, style: st(16, b: true))))))),
               ),
             ],
+            const AdPlace('feed'),
             if (h.next.isNotEmpty) ...[Head('Coming up', more: 'All', onMore: () => go(1)), ...matchList(h.next)],
             if (h.news.isNotEmpty) ...[Head('News', more: 'All', onMore: () => Navigator.pushNamed(context, '/news')), sheet([for (final s in h.news.take(4)) StoryTile(s)])],
             if (h.table.isNotEmpty) ...[Head('${h.tableOf!.short} table', more: 'Series', onMore: () => openSeries(context, h.tableOf!.id)), ...tableView(context, h.table)],
@@ -163,9 +165,11 @@ class _MatchesState extends State<_Matches> with AutomaticKeepAliveClientMixin {
         for (final m in all) {
           (days[byDay ? day(m.start ?? clock()) : ''] ??= []).add(m);
         }
+        final every = app.config.value.ads.every;
+        var n = 0; // matches since the last ad
         return PullList(again: again, id: 'm-${widget.show}', children: [
           if (all.isEmpty) Note(widget.none),
-          for (final e in days.entries) ...[if (e.key.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(4, 10, 0, 8), child: Text(e.key, style: st(18, b: true))), ...matchList(e.value)],
+          for (final e in days.entries) ...[if (e.key.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(4, 10, 0, 8), child: Text(e.key, style: st(18, b: true))), ...matchList(e.value), if ((n += e.value.length) >= every && (n = 0) == 0) AdPlace('list', key: ValueKey('ad-${e.key}'))],
           if (more ?? d.$2) Center(child: busy ? const Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator()) : Pill('Show more', line: true, onTap: next)),
         ]);
       },

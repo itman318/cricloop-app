@@ -2,11 +2,13 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
     <application
         android:label="CricLoop"
         android:allowBackup="false"
         android:networkSecurityConfig="@xml/network"
-        android:name="${applicationName}"
+        android:name=".CricApp"
         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"
@@ -40,6 +42,15 @@
                 <data android:pathPrefix="/news/"/>
             </intent-filter>
         </activity>
+        <!-- The score in the notification bar, and in the widget on the Home Screen. -->
+        <service android:name=".ScoreService" android:exported="false" android:foregroundServiceType="dataSync"/>
+        <receiver android:name=".ScoreWidget" android:exported="false" android:label="@string/widget_name">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/score_widget"/>
+        </receiver>
+        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="${adApp}"/>
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="scores"/>
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_note"/>
         <!-- Reminders before a match, also after the phone was restarted. -->
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"/>
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">

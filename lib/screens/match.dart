@@ -1,11 +1,14 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart' hide Badge;
 import 'package:flutter/services.dart';
+import '../ads.dart';
 import '../app.dart';
 import '../models.dart';
 import '../theme.dart';
+import '../pin.dart';
 import '../when.dart';
 import '../widgets.dart';
+import 'fans.dart';
 import 'series.dart' show Framed;
 
 /// Old links carry the match number: find its code, then show the match.
@@ -75,6 +78,7 @@ class _MatchViewState extends State<MatchView> with TickerProviderStateMixin, Ke
       if (played && m.innings.any((i) => i.byOver.isNotEmpty)) ('Overs', OversView(m)),
       if (played) ('Details', PullList(id: 'info', children: facts(context, m))),
       ('Squads', SquadsView(m)),
+      if (app.config.value.on && !m.local && m.id > 0) ('Head to head', VersusView(m)),
       if (m.series != null) ('Table', SeriesTable(m)),
     ];
     final c = control([for (final t in list) t.$1]);
@@ -83,7 +87,7 @@ class _MatchViewState extends State<MatchView> with TickerProviderStateMixin, Ke
         SliverAppBar(
           pinned: true, backgroundColor: pine, foregroundColor: Colors.white, surfaceTintColor: Colors.transparent, scrolledUnderElevation: 0, titleSpacing: Navigator.canPop(context) ? 0 : 16,
           title: Text(m.live && m.now != null ? '${m.side(m.now!.team).short} ${m.now!.superOver ? m.innings.last.score : m.side(m.now!.team).score}  v ${m.side(1 - m.now!.team).short}' : m.shortName, style: st(18, b: true, c: Colors.white)),
-          actions: [if (m.id > 0) FollowButton('match', m.id, m.name, code: m.code), ShareButton(() => shareText(m)), const SizedBox(width: 4)],
+          actions: [if (m.live && Pin.can) PinButton(m), if (m.id > 0) FollowButton('match', m.id, m.name, code: m.code), ShareButton(() => shareText(m)), const SizedBox(width: 4)],
         ),
         SliverToBoxAdapter(child: ScoreHead(m)),
         SliverPersistentHeader(pinned: true, delegate: PinnedTabs(pineTabs(names, c), names.join())),
@@ -105,6 +109,7 @@ class ScoreHead extends StatelessWidget {
             Tag(m), const SizedBox(width: 10),
             Expanded(child: Text([if (m.series != null) m.series!.name, m.where].where((s) => s.isNotEmpty).join(', '), maxLines: 2, overflow: TextOverflow.ellipsis, style: st(14.5, c: mist))),
           ]),
+          PresentedBy(m.sponsor),
           const SizedBox(height: 12),
           if (m.now != null) ..._live(m.now!) else if (m.upcoming) _before() else ..._both(context),
         ]),
@@ -205,6 +210,9 @@ class _CommentaryState extends State<Commentary> {
         if (n.stand.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(4, 10, 4, 0), child: Text.rich(TextSpan(text: 'Partnership ', style: st(15, c: p.mu), children: [TextSpan(text: n.stand, style: st(15, b: true, c: p.tx))]))),
       ],
       if (m.best != null) BestPlayer(m.best!),
+      const AdPlace('side'),
+      Padding(padding: const EdgeInsets.only(top: 10), child: PickBox(m)),
+      ...talk(context, m),
       const SizedBox(height: 14),
       Wrap(spacing: 8, runSpacing: 8, children: [
         for (final f in const [('', 'All balls'), ('w', 'Wickets'), ('g', 'Fours and sixes')])
@@ -241,7 +249,7 @@ class _CommentaryState extends State<Commentary> {
 
   Widget _ball(BallLine b, Pal p) => Container(
         decoration: BoxDecoration(color: b.dot.kind == 'w' ? p.outBg : p.card, border: Border.all(color: p.line, width: .5)),
-        padding: const EdgeInsets.fromLTRB(12, b.dot.kind.isEmpty ? 9 : 13, 14, b.dot.kind.isEmpty ? 9 : 13),
+        padding: EdgeInsets.fromLTRB(12, b.dot.kind.isEmpty ? 9 : 13, 14, b.dot.kind.isEmpty ? 9 : 13),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           SizedBox(width: 44, child: Column(children: [DotView(b.dot), const SizedBox(height: 4), Text('${b.over}.${b.ball}', style: st(13, c: p.mu))])),
           const SizedBox(width: 12),
@@ -425,6 +433,25 @@ Widget people(BuildContext context, List<Person> l, String Function(Person) sub)
   ]));
 }
 
+/// The way to the comments of the fans: the site has them, and this opens them inside the app.
+List<Widget> talk(BuildContext c, FullMatch m) => !app.config.value.comments || m.local || m.id == 0 ? const [] : [
+      sheet([InkWell(onTap: () => openWeb(c, 'm/${m.code}/comments', 'Comments'), child: Padding(padding: const EdgeInsets.all(14), child: Row(children: [Icon(Icons.chat_bubble_outline, color: Pal.of(c).dark ? gold : pine), const SizedBox(width: 12), Expanded(child: Text('Fan comments', style: st(16.5, b: true))), Icon(Icons.chevron_right, color: Pal.of(c).mu)])))]),
+    ];
+
+/// Keeps the score in the notification bar while other apps are open.
+class PinButton extends StatelessWidget {
+  final FullMatch m;
+  const PinButton(this.m, {super.key});
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(valueListenable: Pin.code, builder: (c, code, _) {
+        final on = code == m.code;
+        return IconButton(tooltip: on ? 'Take the score out of the notification bar' : 'Keep the score in the notification bar', isSelected: on, icon: Icon(on ? Icons.push_pin : Icons.push_pin_outlined, color: on ? gold : Colors.white), onPressed: () async {
+          final ok = await Pin.set(m.code, !on);
+          if (c.mounted) tell(c, !ok ? 'Allow notifications for CricLoop in the settings of the phone first.' : on ? 'The score is out of the notification bar.' : 'The score stays in the notification bar until the match ends.');
+        });
+      });
+}
+
 List<Widget> facts(BuildContext context, FullMatch m) {
   final l = <(String, String, VoidCallback?)>[
     if (m.series != null) ('Series', m.series!.name, () => openSeries(context, m.series!.id)),
@@ -435,7 +462,7 @@ List<Widget> facts(BuildContext context, FullMatch m) {
     if (m.toss.isNotEmpty) ('Toss', m.toss, null),
     if (m.over && m.note.isNotEmpty) ('Result', m.note, null),
   ];
-  return [factPanel(context, l), const SizedBox(height: 10), sheet([for (final t in [m.a, m.b]) if (t.id > 0) InkWell(onTap: () => openTeam(context, t.id), child: Padding(padding: const EdgeInsets.all(14), child: Row(children: [Badge(t), const SizedBox(width: 12), Expanded(child: Text(t.name, style: st(16.5, b: true))), Icon(Icons.chevron_right, color: Pal.of(context).mu)])))])];
+  return [if (m.innings.isEmpty) PickBox(m), factPanel(context, l), const SizedBox(height: 10), if (m.innings.isEmpty) ...[...talk(context, m), const AdPlace('side')], sheet([for (final t in [m.a, m.b]) if (t.id > 0) InkWell(onTap: () => openTeam(context, t.id), child: Padding(padding: const EdgeInsets.all(14), child: Row(children: [Badge(t), const SizedBox(width: 12), Expanded(child: Text(t.name, style: st(16.5, b: true))), Icon(Icons.chevron_right, color: Pal.of(context).mu)])))])];
 }
 
 Widget factPanel(BuildContext context, List<(String, String, VoidCallback?)> l) {

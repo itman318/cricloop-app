@@ -2,8 +2,11 @@ import 'package:flutter/material.dart' hide Badge;
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'app.dart';
+import 'pin.dart';
+import 'push.dart';
 import 'reminders.dart';
 import 'screens/browse.dart';
+import 'screens/fans.dart';
 import 'screens/home.dart';
 import 'screens/match.dart';
 import 'screens/more.dart';
@@ -20,7 +23,19 @@ Future<void> main() async {
   app = AppState(await SharedPreferences.getInstance());
   groundPicture.resolve(ImageConfiguration.empty);
   runApp(const CricLoop());
-  Reminders.start((path) => navigator.currentState?.pushNamed(path));
+  void open(String path) => navigator.currentState?.pushNamed(path);
+  Reminders.start(open);
+  await app.readConfig();
+  Push.start(open);
+  Pin.start();
+  app.seen(page: true);
+  var last = DateTime.now();
+  AppLifecycleListener(onResume: () {
+    Pin.start();
+    if (DateTime.now().difference(last).inMinutes < 30) return;
+    last = DateTime.now();
+    app.readConfig().then((_) => app.seen(page: true));
+  });
 }
 
 class CricLoop extends StatelessWidget {
@@ -85,6 +100,10 @@ Widget? screenFor(List<String> p, [Object? args]) {
       return a.isEmpty ? null : PageScreen(a);
     case 'search':
       return const SearchScreen();
+    case 'rankings':
+      return const RankingsScreen();
+    case 'leaders':
+      return const LeadersScreen();
     case 'following':
       return const FollowingScreen();
     case 'web':

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart' hide Badge;
 import '../app.dart';
+import '../pin.dart';
+import '../push.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'fans.dart' show tell;
 import 'score.dart' show refRow;
 
 const appVersion = '1.4.0';
@@ -9,7 +12,7 @@ const appVersion = '1.4.0';
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
   @override
-  Widget build(BuildContext context) => ListenableBuilder(listenable: app, builder: _page);
+  Widget build(BuildContext context) => ListenableBuilder(listenable: Listenable.merge([app, app.config]), builder: _page);
 
   Widget _page(BuildContext context, Widget? _) {
     final p = Pal.of(context);
@@ -19,8 +22,21 @@ class MoreScreen extends StatelessWidget {
         sheet([
         refRow(context, 'News', '', Icons.article_outlined, () => Navigator.pushNamed(context, '/news')),
         refRow(context, 'Following', 'Your teams, players and series', Icons.favorite_border, () => Navigator.pushNamed(context, '/following')),
+        if (app.config.value.ranks.isNotEmpty) refRow(context, 'Rankings', 'Test, ODI and T20I', Icons.leaderboard_outlined, () => Navigator.pushNamed(context, '/rankings')),
+        if (app.config.value.picks) refRow(context, 'Leaderboard', 'Who picks the most winners', Icons.how_to_vote_outlined, () => Navigator.pushNamed(context, '/leaders')),
         refRow(context, 'My account', 'Your matches, tournaments and club', Icons.person_outline, () => openWeb(context, 'account', 'My account')),
         ]),
+        if (Pin.can) ...[
+          const Head('On your phone'),
+          sheet([
+            refRow(context, 'Score on the Home Screen', 'Adds a widget that shows the match of the moment', Icons.widgets_outlined, () async {
+              final ok = await Pin.addWidget();
+              if (!ok && context.mounted) tell(context, 'Hold a finger on an empty part of the Home Screen, choose Widgets, then CricLoop.');
+            }),
+            if (Push.on) for (final k in const [('start', 'Toss and start'), ('wkt', 'Wickets and milestones'), ('res', 'Results')])
+              SwitchListTile(value: app.tellKinds.contains(k.$1), onChanged: (v) => app.setTell(k.$1, v), title: Text(k.$2, style: st(17, b: true)), subtitle: Text('Notifications for what you follow', style: st(14.5, c: p.mu)), activeTrackColor: p.dark ? gold : pine),
+          ]),
+        ],
         const Head('Look'),
         Panel(child: Row(children: [
           for (final t in const [(ThemeMode.system, 'Phone'), (ThemeMode.light, 'Light'), (ThemeMode.dark, 'Dark')])

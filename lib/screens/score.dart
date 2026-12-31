@@ -90,6 +90,8 @@ class _WebScreenState extends State<WebScreen> {
           // the site asks the browser to share; inside the app the app does it
           if (!mounted) return;
           await web.runJavaScript('navigator.share=function(d){AppShare.postMessage(JSON.stringify({text:d.text||d.title||"",url:d.url||""}));return Promise.resolve();};');
+          final plus = '${await web.runJavaScriptReturningResult('document.documentElement.getAttribute("data-plus") || ""')}'.replaceAll('"', '');
+          if (plus.isNotEmpty) app.setPlus(plus == '1');
           final t = await web.getTitle();
           if (mounted && t != null && t.isNotEmpty && !t.startsWith('http')) setState(() => title = t.split(' | ').first);
         },
@@ -145,6 +147,7 @@ class _WebScreenState extends State<WebScreen> {
       if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) Navigator.pop(context);
       return NavigationDecision.prevent;
     }
+    if (p.last == 'comments' && p.length > 2) return NavigationDecision.navigate; // the fans write on the page of the site
     if (const ['m', 'match', 'series', 'team', 'player', 'news', 'page', 'search', 'following'].contains(p[0]) && screenFor(p) != null) {
       Navigator.pushNamed(context, '/${p.join('/')}');
       return NavigationDecision.prevent;

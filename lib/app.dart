@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'fans.dart';
 import 'models.dart';
 
 /// Set when the app is built (--dart-define=SITE=https://...). Empty: the app asks once.
@@ -71,6 +73,8 @@ class AppState extends ChangeNotifier {
   final offline = ValueNotifier<bool>(false);
   final _seen = <String, ({String tag, String body})>{};
   final Saved saved;
+  /// What the site has turned on: ads, votes, comments, rankings, notifications.
+  final config = ValueNotifier<Config>(const Config.none());
 
   AppState(this.prefs, {http.Client? client, Saved? saved}) : client = client ?? http.Client(), saved = saved ?? Saved();
 
@@ -86,6 +90,8 @@ class AppState extends ChangeNotifier {
       prefs.remove('codes');
     }
     offline.value = false;
+    config.value = const Config.none();
+    readConfig();
     notifyListeners();
   }
 
@@ -93,6 +99,23 @@ class AppState extends ChangeNotifier {
   void setRemind(bool on) {
     prefs.setBool('remind', on);
     notifyListeners();
+  }
+
+  /// What to hear about: start, wkt, res.
+  Set<String> get tellKinds => (prefs.getStringList('tell') ?? const ['start', 'wkt', 'res']).toSet();
+  void setTell(String kind, bool on) {
+    final k = tellKinds;
+    on ? k.add(kind) : k.remove(kind);
+    prefs.setStringList('tell', k.toList());
+    notifyListeners();
+  }
+
+  /// Members of the paid plan see no ads. The account page says so, and it is believed for ten days.
+  bool get showAds => config.value.ads.on && clock().millisecondsSinceEpoch > (prefs.getInt('plus') ?? 0);
+  void setPlus(bool on) {
+    final was = showAds;
+    on ? prefs.setInt('plus', clock().add(const Duration(days: 10)).millisecondsSinceEpoch) : prefs.remove('plus');
+    if (was != showAds) notifyListeners();
   }
 
   ThemeMode get theme => ThemeMode.values[(prefs.getInt('theme') ?? 0).clamp(0, 2)];
@@ -187,10 +210,76 @@ class AppState extends ChangeNotifier {
     return '${u.scheme}://${u.authority}${path.startsWith('/') ? '' : '/'}$path';
   }
 
-  Future<Json> get(String path, {bool keep = false}) async {
+  /// A long random word this phone made for itself. It goes along only with a vote and with the leaderboard.
+  String get device {
+    var d = prefs.getString('device') ?? '';
+    if (d.length < 32) {
+      const a = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+      final r = Random.secure();
+      d = [for (var i = 0; i < 40; i++) a[r.nextInt(a.length)]].join();
+      prefs.setString('device', d);
+    }
+    return d;
+  }
+
+  Future<void> readConfig() async {
+    if (site.isEmpty) return;
+    try {
+      config.value = Config(await get('json/config', keep: true));
+    } on Gone {
+      config.value = const Config.none(); // a site from before 1.7
+    } catch (_) {/* asked again the next time the app opens */}
+  }
+
+  /// Sends a small thing to the site. An answer with ok: false has its reason in error.
+  Future<Json> post(String path, Json data) async {
+    try {
+      final r = await client.post(Uri.parse('$site/$path'), headers: {'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CL': '1', 'X-Device': device}, body: jsonEncode(data)).timeout(const Duration(seconds: 12));
+      final j = jsonDecode(utf8.decode(r.bodyBytes));
+      return j is Map ? obj(j) : const {'ok': false, 'error': 'That did not work. Try again.'};
+    } catch (_) {
+      return const {'ok': false, 'error': 'No connection. Try again.'};
+    }
+  }
+
+  /// An opened app and the ads that were looked at, as plain numbers for the owner of the site.
+  Future<void> seen({bool page = false, List<int> ads = const []}) async {
+    if (!config.value.on) return;
+    final day = '${clock().year}-${clock().month}-${clock().day}', first = page && prefs.getString('seen') != day;
+    if (first) prefs.setString('seen', day);
+    await post('api/seen', {'app': 1, if (page) 'page': 1, if (first) 'first': 1, if (ads.isNotEmpty) 'ads': ads});
+  }
+
+  Future<Pick?> pick(int id) async {
+    final j = await get('json/pick/$id', mine: true);
+    return j['pick'] is Map ? Pick(obj(j['pick'])) : null;
+  }
+
+  Future<(Pick?, String)> vote(int id, int side) async {
+    final j = await post('api/pick', {'match': id, 'side': side});
+    return j['ok'] == true ? (Pick(obj(j['pick'])), '') : (null, str(j['error']));
+  }
+
+  Future<String> fanName(String name) async {
+    final j = await post('api/pick', {'name': name.trim()});
+    return j['ok'] == true ? '' : str(j['error']);
+  }
+
+  Future<(List<Fan>, Fan)> leaders(String span) async {
+    final j = await get('json/leaders${span.isEmpty ? '' : '/$span'}', mine: true);
+    return (many(j['leaders'], Fan.new), Fan(obj(j['me'])));
+  }
+
+  Future<Versus> versus(int id) async => Versus(await get('json/versus/$id'));
+  Future<(List<Rank>, DateTime?, String)> ranking(String board) async {
+    final j = await get('json/rankings/$board', keep: true);
+    return (many(j['rows'], Rank.new), time(j['at']), str(j['source']));
+  }
+
+  Future<Json> get(String path, {bool keep = false, bool mine = false}) async {
     final had = _seen[path];
     try {
-      final r = await client.get(Uri.parse('$site/$path'), headers: {'Accept': 'application/json', if (had != null && had.tag.isNotEmpty) 'If-None-Match': had.tag}).timeout(const Duration(seconds: 12));
+      final r = await client.get(Uri.parse('$site/$path'), headers: {'Accept': 'application/json', if (mine) 'X-Device': device, if (had != null && had.tag.isNotEmpty) 'If-None-Match': had.tag}).timeout(const Duration(seconds: 12));
       if (r.statusCode == 404) {
         offline.value = false;
         throw Gone();

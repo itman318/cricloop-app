@@ -24,11 +24,13 @@ class Reminders {
       zones.initializeTimeZones();
       void tapped(NotificationResponse? r) {
         final code = r?.payload ?? '';
-        if (code.isNotEmpty) open('/m/$code');
+        if (code.isNotEmpty) open(code.startsWith('/') ? code : '/m/$code');
       }
 
       await _phone.initialize(settings: const InitializationSettings(android: AndroidInitializationSettings('ic_note')), onDidReceiveNotificationResponse: tapped);
       _ready = true;
+      // the messages of the site come in here while the app is closed
+      await _phone.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.createNotificationChannel(const AndroidNotificationChannel('scores', 'Scores', description: 'Toss, wickets and results of what you follow', importance: Importance.high));
       final first = await _phone.getNotificationAppLaunchDetails();
       if (first?.didNotificationLaunchApp ?? false) tapped(first?.notificationResponse);
       app.addListener(later);
@@ -46,6 +48,14 @@ class Reminders {
     try {
       await _phone.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestNotificationsPermission();
     } catch (_) {/* the person can still turn it on in the phone's settings */}
+  }
+
+  /// A message of the site that comes while the app is open.
+  static Future<void> show(String title, String body, String path) async {
+    if (!_ready) return;
+    try {
+      await _phone.show(id: number('$path$title'), title: title, body: body, payload: path, notificationDetails: const NotificationDetails(android: AndroidNotificationDetails('scores', 'Scores', importance: Importance.high, priority: Priority.high, color: red)));
+    } catch (_) {/* the score on the screen says it too */}
   }
 
   static void later() {

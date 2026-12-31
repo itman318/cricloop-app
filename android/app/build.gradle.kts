@@ -7,6 +7,7 @@ plugins {
 }
 
 fun props(path: String) = Properties().apply { rootProject.file(path).takeIf { it.exists() }?.inputStream()?.use { load(it) } }
+val adApp = props("../ads.properties").getProperty("app", "").trim().ifEmpty { "ca-app-pub-3940256099942544~3347511713" } // Google's own number for test ads
 val host = props("../site.properties").getProperty("site", "").trim().removePrefix("https://").substringBefore("/").ifEmpty { "not-set.invalid" }
 
 android {
@@ -45,6 +46,7 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         manifestPlaceholders["host"] = host
+        manifestPlaceholders["adApp"] = adApp
     }
 
     buildTypes {
@@ -65,5 +67,8 @@ flutter {
 }
 
 dependencies {
+    implementation("androidx.core:core-ktx:1.15.0")
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation("com.google.firebase:firebase-common")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart' hide Badge;
+import '../ads.dart';
 import '../app.dart';
 import '../main.dart' show OfflineLine;
 import '../models.dart';
@@ -59,6 +60,7 @@ class StoryScreen extends StatelessWidget {
             if (s.image.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 16), child: ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.network(app.at(s.image), fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox()))),
             if (s.summary.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 16), child: Text(s.summary, style: st(18.5, c: Pal.of(c).mu, h: 1.45))),
             Blocks(s.body),
+            const AdPlace('story'),
           ]),
         ),
       ).framed();

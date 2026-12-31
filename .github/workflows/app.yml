@@ -61,6 +61,9 @@ jobs:
           SITE=$(sed -n 's/^site=//p' site.properties | tr -d '[:space:]'); SITE=${SITE%/}
           case "$SITE" in ""|https://*) ;; *) echo "The address in site.properties must start with https://"; exit 1;; esac
           flutter build apk --release --target-platform android-arm64,android-arm,android-x64 --build-number ${{ github.run_number }} --dart-define=SITE="$SITE"
+          cp build/app/outputs/flutter-apk/app-release.apk /tmp/app.apk
+          mkdir -p try && flutter build apk --release --target-platform android-x64 --build-number ${{ github.run_number }} --dart-define=SITE= && cp build/app/outputs/flutter-apk/app-release.apk try/try.apk # asks for the address, so the emulator can give it the stand-in site
+          cp /tmp/app.apk build/app/outputs/flutter-apk/app-release.apk
           flutter build appbundle --release --build-number ${{ github.run_number }} --dart-define=SITE="$SITE"
       - name: Sign with v1, v2 and v3 and check the result
         run: |
@@ -73,6 +76,8 @@ jobs:
           cp build/app/outputs/bundle/release/app-release.aab out/cricloop-$V-${{ github.run_number }}.aab; ls -l out
       - uses: actions/upload-artifact@v4
         with: {name: apk, path: out}
+      - uses: actions/upload-artifact@v4
+        with: {name: try, path: try}
       - name: Keep the APK on a release
         env: {GH_TOKEN: '${{ github.token }}'}
         run: gh release create "build-${{ github.run_number }}" out/*.apk -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "CricLoop, build ${{ github.run_number }}" --notes "For testing on Android 7 and newer. Signed with the test key, not for the store."
@@ -90,7 +95,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         if: ${{ !inputs.over }}
-        with: {name: apk, path: out}
+        with: {name: try, path: out}
       - name: Two builds from Releases, the old one and the one that goes over it
         if: ${{ inputs.over }}
         env: {GH_TOKEN: '${{ github.token }}', OVER: '${{ inputs.over }}'}

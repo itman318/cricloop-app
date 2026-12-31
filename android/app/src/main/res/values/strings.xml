@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Live score</string>
+    <string name="widget_about">The match of the moment, on your Home Screen</string>
+</resources>
