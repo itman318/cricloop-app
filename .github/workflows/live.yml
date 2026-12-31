@@ -4,9 +4,10 @@ permissions: {contents: write}
 jobs:
   app: # the released test build against the real website
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - run: while [ $(date +%s) -lt $(date -d '2026-12-31 08:34 UTC' +%s) ]; do sleep 10; done
       - run: gh release download build-12 -R "$GITHUB_REPOSITORY" -p '*.apk' -D out
         env: {GH_TOKEN: '${{ github.token }}'}
       - run: |
@@ -17,17 +18,16 @@ jobs:
       - name: Keep the pictures on their own branch
         if: always()
         run: |
-          mkdir -p phone && cd phone && git init -q -b live-app && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "The app on real matches"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" live-app
-  site:
+          mkdir -p phone && cd phone && git init -q -b live-app-2 && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "The app on real matches"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" live-app-2
+  watch: # Adelaide Strikers v Melbourne Stars, 31 December
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
-      - run: pip install -q playwright && playwright install --with-deps chromium >/dev/null
-      - run: python3 test/live_site.py
-      - name: Keep the pictures on their own branch
+      - run: python3 test/live_watch.py $(date -d '2026-12-31 08:05 UTC' +%s) $(date -d '2026-12-31 08:52 UTC' +%s)
+      - name: Keep the notes on their own branch
         if: always()
         run: |
-          mkdir -p web && cd web && git init -q -b live-site && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "The website on real matches"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" live-site
+          cd watch && git init -q -b live-watch && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "A live match, ball by ball"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" live-watch
