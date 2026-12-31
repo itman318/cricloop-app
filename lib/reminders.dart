@@ -7,8 +7,9 @@ import 'package:timezone/timezone.dart' as zone;
 import 'app.dart';
 import 'models.dart';
 import 'theme.dart';
+import 'when.dart';
 
-/// "Pakistan v New Zealand starts in 10 minutes", for what the person follows.
+/// "Pakistan v New Zealand. Starts at 7:30 PM", ten minutes before, for what the person follows.
 /// Booked with the phone itself, so it comes without the internet and with the app closed.
 class Reminders {
   static final _phone = FlutterLocalNotificationsPlugin();
@@ -56,6 +57,9 @@ class Reminders {
   static List<Match> wanted(List<Match> all, DateTime now) =>
       [for (final m in all) if (m.upcoming && m.start != null && m.start!.subtract(before).isAfter(now)) m].take(40).toList();
 
+  /// Says the time and not "in 10 minutes": a phone that saves its battery may show it a little later.
+  static String words(Match m) => ['Starts at ${clockTime(m.start!)}', if (m.series != null) m.series!.name].join('. ');
+
   static int number(String code) => code.codeUnits.fold(7, (a, c) => (a * 31 + c) & 0x3fffffff);
 
   static Future<void> book() async {
@@ -70,7 +74,7 @@ class Reminders {
       }
       for (final m in list) {
         await _phone.zonedSchedule(
-          id: number(m.code), title: m.name, body: ['Starts in 10 minutes', if (m.series != null) m.series!.name].join('. '), payload: m.code,
+          id: number(m.code), title: m.name, body: words(m), payload: m.code,
           scheduledDate: zone.TZDateTime.from(m.start!.subtract(before), zone.UTC),
           notificationDetails: const NotificationDetails(android: AndroidNotificationDetails('start', 'Match reminders', channelDescription: 'Ten minutes before a match you follow', importance: Importance.high, priority: Priority.high, color: red)),
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,

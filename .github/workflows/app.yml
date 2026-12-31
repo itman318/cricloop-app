@@ -5,10 +5,14 @@ on:
   workflow_dispatch:
     inputs:
       phone: {description: 'Try the APK on an emulator too', type: boolean, default: true}
-concurrency: {group: app, cancel-in-progress: true}
+      over: {description: 'Build nothing: walk through a build from Releases, such as 12, or try the update from one to another, such as 9 12', type: string, default: ''}
+concurrency: {group: 'app-${{ github.ref }}${{ inputs.over }}', cancel-in-progress: true}
 permissions: {contents: write}
+env: # a build of another branch keeps its pictures and its APK beside those of main
+  AT: ${{ github.ref_name != 'main' && format('-{0}', github.ref_name) || '' }}
 jobs:
   check:
+    if: ${{ !inputs.over }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -19,6 +23,9 @@ jobs:
       - run: flutter analyze --no-fatal-infos 2>&1 | tee analyze.txt; exit ${PIPESTATUS[0]}
         shell: bash
       - run: flutter test test/logic_test.dart -r expanded 2>&1 | tee logic.txt; exit ${PIPESTATUS[0]}
+        if: always()
+        shell: bash
+      - run: flutter test test/bugs_test.dart -r expanded 2>&1 | tee bugs.txt; exit ${PIPESTATUS[0]}
         if: always()
         shell: bash
       - run: flutter test test/screens_test.dart --update-goldens -r expanded 2>&1 | tee screens.txt; exit ${PIPESTATUS[0]}
@@ -36,8 +43,8 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/s && cp -r test/shots *.txt pubspec.lock /tmp/s/ 2>/dev/null || true
-          cd /tmp/s && git init -q -b screens && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Screens of build ${{ github.run_number }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" screens
+          cd /tmp/s && git init -q -b "screens$AT" && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Screens of build ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "screens$AT"
   apk:
     needs: check
     runs-on: ubuntu-latest
@@ -71,26 +78,34 @@ jobs:
         run: gh release create "build-${{ github.run_number }}" out/*.apk -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "CricLoop, build ${{ github.run_number }}" --notes "For testing on Android 7 and newer. Signed with the test key, not for the store."
       - name: Keep the newest APK on its own branch
         run: |
-          mkdir -p /tmp/a && cp out/*.apk /tmp/a/ && cd /tmp/a && git init -q -b apk && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Build ${{ github.run_number }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" apk
+          mkdir -p /tmp/a && cp out/*.apk /tmp/a/ && cd /tmp/a && git init -q -b "apk$AT" && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Build ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "apk$AT"
 
   phone: # takes longer, so only when asked: by hand, or [phone] in the commit message
     needs: apk
-    if: inputs.phone || contains(github.event.head_commit.message, '[phone]')
+    if: ${{ !cancelled() && (inputs.over || needs.apk.result == 'success' && (inputs.phone || contains(github.event.head_commit.message, '[phone]'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
+        if: ${{ !inputs.over }}
         with: {name: apk, path: out}
+      - name: Two builds from Releases, the old one and the one that goes over it
+        if: ${{ inputs.over }}
+        env: {GH_TOKEN: '${{ github.token }}', OVER: '${{ inputs.over }}'}
+        run: |
+          gh release download "build-${OVER% *}" -R "$GITHUB_REPOSITORY" -p '*.apk' -D old
+          gh release download "build-${OVER#* }" -R "$GITHUB_REPOSITORY" -p '*.apk' -D out
       - name: Let the emulator use hardware help
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
-        with: {api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, script: bash test/phone.sh}
+        with: {api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, script: "bash test/${{ contains(inputs.over, ' ') && 'over' || 'phone' }}.sh"}
       - name: Keep the pictures on their own branch
         if: always()
+        env: {OVER: "${{ contains(inputs.over, ' ') && '-over' || inputs.over && format('-{0}', inputs.over) || '' }}"}
         run: |
-          mkdir -p phone && cd phone && git init -q -b phone && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Phone test of build ${{ github.run_number }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" phone
+          mkdir -p phone && cd phone && git init -q -b "phone$AT$OVER" && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Phone test of build ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "phone$AT$OVER"

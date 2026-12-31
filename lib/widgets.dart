@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart' hide Badge;
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:share_plus/share_plus.dart';
@@ -31,14 +32,21 @@ class _LoadState<T> extends State<Load<T>> {
   T? data;
   Object? error;
   Timer? timer;
-  bool busy = false, twice = false;
+  bool busy = false, twice = false, away = false, due = false;
   late final AppLifecycleListener life;
 
   @override
   void initState() {
     super.initState();
-    life = AppLifecycleListener(onResume: again, onPause: () => timer?.cancel());
+    life = AppLifecycleListener(onResume: () { away = false; again(); }, onPause: () { away = true; timer?.cancel(); });
     again();
+  }
+
+  /// Back in front after its time had passed: ask at once.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (due && front) again();
   }
 
   @override
@@ -62,6 +70,7 @@ class _LoadState<T> extends State<Load<T>> {
       return;
     }
     busy = true;
+    due = false;
     timer?.cancel();
     try {
       final d = await widget.get();
@@ -82,6 +91,7 @@ class _LoadState<T> extends State<Load<T>> {
   }
 
   void plan() {
+    if (away) return; // the answer came after the app was closed: the next question waits until it is open again
     final d = data;
     var wait = d == null ? const Duration(seconds: 10) : widget.every?.call(d);
     // without a connection old scores are on the screen: look again soon, whatever the screen is
@@ -89,15 +99,20 @@ class _LoadState<T> extends State<Load<T>> {
     if (wait == null || error is Gone) return;
     timer = Timer(wait, () {
       if (!mounted) return;
-      front ? again() : plan();
+      if (front) {
+        again();
+      } else {
+        due = true;
+        plan();
+      }
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final d = data;
-    if (d != null) return widget.show(context, d, again);
-    if (error == null) return widget.wait ?? const Bones();
+    if (d != null) return InFrame(false, child: Builder(builder: (c) => widget.show(c, d, again)));
+    if (error == null) return widget.wait ?? const Skeleton();
     final gone = error is Gone;
     return Center(
       child: SingleChildScrollView(
@@ -113,52 +128,84 @@ class _LoadState<T> extends State<Load<T>> {
   }
 }
 
-/// The shape of the page while it loads.
-class Bones extends StatefulWidget {
-  const Bones({super.key});
+/// Whether the pine bar of [Framed] stands above: a screen that is still loading starts under it.
+class InFrame extends InheritedWidget {
+  final bool on;
+  const InFrame(this.on, {super.key, required super.child});
+  static bool of(BuildContext c) => c.dependOnInheritedWidgetOfExactType<InFrame>()?.on ?? false;
   @override
-  State<Bones> createState() => _BonesState();
+  bool updateShouldNotify(InFrame old) => old.on != on;
 }
 
-class _BonesState extends State<Bones> with SingleTickerProviderStateMixin {
-  late final AnimationController turn = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+/// The shape of the screen while its first answer is on the way.
+class Skeleton extends StatefulWidget {
+  const Skeleton({super.key});
+  @override
+  State<Skeleton> createState() => _SkeletonState();
+}
+
+class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin {
+  late final light = AnimationController(vsync: this, duration: const Duration(milliseconds: 850));
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    MediaQuery.disableAnimationsOf(context) ? turn.stop() : turn.repeat(reverse: true);
+    if (MediaQuery.disableAnimationsOf(context)) {
+      light.stop();
+    } else if (!light.isAnimating) {
+      light.repeat(reverse: true);
+    }
   }
 
   @override
   void dispose() {
-    turn.dispose();
+    light.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final p = Pal.of(context);
-    Widget bone(double w, double h) => Container(width: w, height: h, margin: const EdgeInsets.symmetric(vertical: 6), decoration: BoxDecoration(color: p.soft, borderRadius: BorderRadius.circular(6)));
-    return Semantics(
-      label: 'Loading',
-      child: LayoutBuilder(builder: (c, box) {
-        // on a screen without its own bar yet, stay below the green one
-        final top = box.maxHeight.isFinite && box.maxHeight > MediaQuery.sizeOf(c).height - MediaQuery.viewPaddingOf(c).bottom - 40 && ModalRoute.of(c)?.isFirst != true ? MediaQuery.paddingOf(c).top + 56 : 0.0;
-        return FadeTransition(
-          opacity: Tween(begin: .45, end: 1.0).animate(turn),
-          child: SingleChildScrollView(
-            physics: const NeverScrollableScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(edge(c), top + 16, edge(c), 16),
-            child: Column(children: [
-              for (var i = 0; i < 5; i++)
-                Padding(padding: const EdgeInsets.only(bottom: 10), child: Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  bone(150, 12),
-                  for (var k = 0; k < 2; k++) Row(children: [bone(30, 32), const SizedBox(width: 12), bone(110.0 + 30 * k, 15), const Spacer(), bone(58, 18)]),
-                ]))),
-            ]),
-          ),
-        );
-      }),
-    );
+    Widget bar(double w, double h, [double r = 6]) => Container(width: w, height: h, decoration: BoxDecoration(color: p.soft, borderRadius: BorderRadius.circular(r)));
+    Widget side(double w) => Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Row(children: [bar(30, 30, 9), const SizedBox(width: 12), bar(w, 14), const Spacer(), bar(46, 14)]));
+    final top = InFrame.of(context) ? 68 + MediaQuery.paddingOf(context).top : 12.0;
+    Widget card(int i) => Padding(padding: const EdgeInsets.only(bottom: 10), child: Container(
+          padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: p.card, borderRadius: BorderRadius.circular(12)),
+          child: FadeTransition(opacity: Tween(begin: 1.0, end: .45).animate(CurvedAnimation(parent: light, curve: Curves.easeInOut)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [bar(170, 11), const SizedBox(height: 8), side(i.isEven ? 140 : 110), side(i.isEven ? 105 : 150), const SizedBox(height: 6), bar(125, 11)])),
+        ));
+    return Semantics(label: 'Loading', child: ExcludeSemantics(child: LayoutBuilder(builder: (c, box) => box.hasBoundedHeight
+        ? ListView(physics: const NeverScrollableScrollPhysics(), padding: EdgeInsets.fromLTRB(edge(context), top, edge(context), 0), children: [for (var i = 0; i < 6; i++) card(i)])
+        : Padding(padding: const EdgeInsets.only(top: 12), child: Column(children: [card(0), card(1)]))))); // inside a page that scrolls by itself
+  }
+}
+
+/// Counts down to the start of a match. Nothing when it is more than two days away.
+class Countdown extends StatefulWidget {
+  final DateTime? to;
+  final TextStyle style;
+  final String before;
+  const Countdown(this.to, this.style, {super.key, this.before = 'in '});
+  @override
+  State<Countdown> createState() => _CountdownState();
+}
+
+class _CountdownState extends State<Countdown> {
+  late final Timer tick = Timer.periodic(const Duration(seconds: 15), (_) => setState(() {}));
+  @override
+  void initState() {
+    super.initState();
+    tick;
+  }
+
+  @override
+  void dispose() {
+    tick.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = until(widget.to);
+    return s.isEmpty ? const SizedBox.shrink() : Text('${widget.before}$s', style: widget.style);
   }
 }
 
@@ -296,6 +343,7 @@ class Numbers extends StatelessWidget {
       ]));
 }
 
+/* ---------- brand ---------- */
 class MarkPainter extends CustomPainter {
   const MarkPainter();
   @override
@@ -427,9 +475,45 @@ class Badge extends StatelessWidget {
       child: bare ? null : FittedBox(fit: BoxFit.scaleDown, child: Text(t.short, textScaler: TextScaler.noScaling, style: st(size * .34, b: true, c: light ? ink : Colors.white))),
     );
     return ExcludeSemantics(
-      child: t.logo.isEmpty ? letters : ClipRRect(borderRadius: BorderRadius.circular(size * .2), child: Container(color: Colors.white, padding: const EdgeInsets.all(1.5), child: Image.network(app.at(t.logo), width: size - 3, height: h - 3, fit: BoxFit.contain, errorBuilder: (_, _, _) => letters))),
+      child: t.logo.isEmpty ? letters : ClipRRect(borderRadius: BorderRadius.circular(size * .2), child: Image.network(app.at(t.logo), width: size, height: size, fit: BoxFit.contain, errorBuilder: (_, _, _) => letters,
+        frameBuilder: (_, w, frame, now) => frame == null && !now ? letters : Container(width: size, height: size, color: Colors.white, padding: EdgeInsets.all(size * .09), child: w))),
     );
   }
+}
+
+/// A player's photo, or the first letters of the name.
+class Face extends StatelessWidget {
+  final String name, image;
+  final double size;
+  final bool onPine;
+  const Face(this.name, this.image, {super.key, this.size = 38, this.onPine = false});
+  @override
+  Widget build(BuildContext context) {
+    final p = Pal.of(context);
+    final w = name.split(' ').where((x) => x.isNotEmpty).toList();
+    final letters = Container(
+      width: size, height: size, alignment: Alignment.center, color: onPine ? field : p.soft,
+      child: Text([if (w.isNotEmpty) w.first.characters.first, if (w.length > 1) w.last.characters.first].join().toUpperCase(), textScaler: TextScaler.noScaling, style: st(size * .34, b: true, c: onPine ? Colors.white : p.tx)),
+    );
+    return ExcludeSemantics(child: ClipRRect(
+      borderRadius: BorderRadius.circular(size > 60 ? size * .24 : size / 2),
+      child: image.isEmpty ? letters : Image.network(app.at(image), width: size, height: size, fit: BoxFit.cover, alignment: Alignment.topCenter, errorBuilder: (_, _, _) => letters,
+        frameBuilder: (_, w, frame, now) => frame == null && !now ? letters : ColoredBox(color: onPine ? field : p.soft, child: w)),
+    ));
+  }
+}
+
+/// The last results of a team, oldest first.
+class Form5 extends StatelessWidget {
+  final List<String> l;
+  const Form5(this.l, {super.key});
+  @override
+  Widget build(BuildContext context) => l.isEmpty ? const SizedBox.shrink() : Semantics(
+        label: 'Last results: ${l.map((x) => const {'W': 'won', 'L': 'lost', 'T': 'tied'}[x] ?? 'no result').join(', ')}', excludeSemantics: true,
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          for (final x in l) Container(width: 21, height: 21, margin: const EdgeInsets.symmetric(horizontal: 2), alignment: Alignment.center, decoration: BoxDecoration(color: x == 'W' ? const Color(0xFF5FC59A) : x == 'L' ? red : const Color(0xFF4A756C), borderRadius: BorderRadius.circular(6)), child: Text(x, textScaler: TextScaler.noScaling, style: st(12, b: true, c: x == 'W' ? ink : Colors.white))),
+        ]),
+      );
 }
 
 class Tag extends StatelessWidget {
@@ -550,7 +634,10 @@ class MatchTile extends StatelessWidget {
           _Side(m.a, card: card),
           _Side(m.b, card: card),
           const SizedBox(height: 7),
-          Text(matchNote(m), maxLines: card ? 1 : 2, overflow: TextOverflow.ellipsis, style: st(14.5, b: m.live, c: card ? (m.live ? gold : mist) : m.live ? p.hot : p.mu)),
+          Row(children: [
+            Flexible(child: Text(matchNote(m), maxLines: card ? 1 : 2, overflow: TextOverflow.ellipsis, style: st(14.5, b: m.live, c: card ? (m.live ? gold : mist) : m.live ? p.hot : p.mu))),
+            if (m.upcoming) Padding(padding: const EdgeInsets.only(left: 8), child: Countdown(m.start, st(14.5, b: true, c: card ? gold : p.hot))),
+          ]),
         ]),
       ),
     );
@@ -599,10 +686,13 @@ class Grid extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(border: Border(top: BorderSide(color: p.line)), color: r.lit ? p.soft.withValues(alpha: .35) : null),
               child: line(
-                Row(children: [if (r.lead != null) r.lead!, Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  Text(r.name, style: st(15.5, b: r.bold)),
-                  if (r.sub.isNotEmpty) Text(r.sub, style: st(13, c: p.mu)),
-                ]))]),
+                Row(children: [
+                  if (r.lead != null) Padding(padding: const EdgeInsets.only(right: 10), child: r.lead),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                    Text(r.name, style: st(15.5, b: r.bold)),
+                    if (r.sub.isNotEmpty) Text(r.sub, style: st(13, c: p.mu)),
+                  ])),
+                ]),
                 [for (var i = 0; i < heads.length && i < r.cells.length; i++) cell(r.cells[i], heads[i].$2, st(15, b: i == strong))],
               ),
             ),
@@ -624,7 +714,7 @@ class GridLine {
 List<Widget> tableView(BuildContext c, List<Group> groups, {Set<int> mark = const {}}) => [
       for (final g in groups)
         Padding(padding: const EdgeInsets.only(bottom: 10), child: Grid(g.name.isEmpty ? 'Team' : g.name, const [('M', 28), ('W', 28), ('L', 28), ('NRR', 56), ('Pts', 36)], strong: 4, [
-          for (final (i, r) in g.rows.indexed) GridLine(r.team.name, lead: Row(mainAxisSize: MainAxisSize.min, children: [SizedBox(width: 17, child: Text('${i + 1}', textScaler: TextScaler.noScaling, style: st(14, c: Pal.of(c).mu))), Badge(r.team, size: 20, bare: true), const SizedBox(width: 9)]), ['${r.played}', '${r.won}', '${r.lost}', r.rate.replaceFirst('-', '−'), '${r.points}'], lit: mark.contains(r.team.id), onTap: () => openTeam(c, r.team.id)),
+          for (final (i, r) in g.rows.indexed) GridLine(r.team.name, lead: Row(mainAxisSize: MainAxisSize.min, children: [SizedBox(width: 17, child: Text('${i + 1}', textScaler: TextScaler.noScaling, style: st(14, c: Pal.of(c).mu))), Badge(r.team, size: 20, bare: true)]), ['${r.played}', '${r.won}', '${r.lost}', r.rate.replaceFirst('-', '−'), '${r.points}'], lit: mark.contains(r.team.id), onTap: () => openTeam(c, r.team.id)),
         ])),
     ];
 
@@ -695,7 +785,8 @@ class FollowButton extends StatelessWidget {
   final String kind, name;
   final int id;
   final bool onPine;
-  const FollowButton(this.kind, this.id, this.name, {super.key, this.onPine = true});
+  final String code;
+  const FollowButton(this.kind, this.id, this.name, {super.key, this.onPine = true, this.code = ''});
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: app,
@@ -708,7 +799,7 @@ class FollowButton extends StatelessWidget {
             icon: Icon(on ? Icons.favorite : Icons.favorite_border, color: on ? ball : onPine ? Colors.white : null),
             onPressed: () {
               HapticFeedback.selectionClick();
-              app.follow(kind, id, name, !on);
+              app.follow(kind, id, name, !on, code: code);
               if (!on) Reminders.ask();
               ScaffoldMessenger.of(c)
                 ..clearSnackBars()
@@ -765,6 +856,28 @@ TabBar pineTabs(List<String> names, [TabController? controller]) => TabBar(
       indicatorColor: gold, indicatorWeight: 3, indicatorSize: TabBarIndicatorSize.label, dividerColor: Colors.transparent, labelColor: Colors.white, unselectedLabelColor: mist,
       labelStyle: st(16, b: true), unselectedLabelStyle: st(16), labelPadding: const EdgeInsets.symmetric(horizontal: 12), padding: const EdgeInsets.symmetric(horizontal: 6), tabs: [for (final n in names) Tab(text: n, height: 46)],
     );
+
+/// Tabs that come and go while a screen is open. The one being read stays open.
+mixin KeptTabs<T extends StatefulWidget> on State<T>, TickerProviderStateMixin<T> {
+  List<String> names = const [];
+  TabController? tabs;
+
+  TabController control(List<String> now) {
+    final old = tabs;
+    if (old != null && listEquals(names, now)) return old;
+    final open = old == null ? 0 : now.indexOf(names[old.index]);
+    names = now;
+    tabs = TabController(length: now.length, vsync: this, initialIndex: open < 0 ? 0 : open);
+    if (old != null) WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    return tabs!;
+  }
+
+  @override
+  void dispose() {
+    tabs?.dispose();
+    super.dispose();
+  }
+}
 
 /// The room left and right: on a tablet or a turned phone the lines do not get too long.
 double edge(BuildContext c) => math.max(12, (MediaQuery.sizeOf(c).width - 720) / 2);

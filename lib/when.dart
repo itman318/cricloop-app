@@ -31,3 +31,11 @@ String longDate(String ymd) {
 }
 
 String count(int n, String one, [String? more]) => '$n ${n == 1 ? one : more ?? '${one}s'}';
+
+/// "2h 05m" until a match starts, up to two days before. Empty: too far away, or it has started.
+String until(DateTime? t) {
+  if (t == null) return '';
+  final m = t.difference(clock()).inMinutes;
+  if (!t.isAfter(clock()) || m >= 2880) return '';
+  return m < 1 ? 'a moment' : m >= 1440 ? '1 day${m >= 1500 ? ' ${(m - 1440) ~/ 60}h' : ''}' : m < 60 ? '$m min' : '${m ~/ 60}h ${(m % 60).toString().padLeft(2, '0')}m';
+}

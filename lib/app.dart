@@ -22,7 +22,15 @@ class Saved {
   final Directory dir;
   Saved([Directory? d]) : dir = d ?? Directory('${Directory.systemTemp.path}/cricloop');
   static const most = 40;
-  File _file(String path) => File('${dir.path}/${base64Url.encode(utf8.encode(path)).replaceAll('=', '')}');
+  /// A short name for any address: a phone refuses file names over 255 letters, and a long follow list gives one.
+  File _file(String path) {
+    var a = 0x811c9dc5, b = 5381;
+    for (final c in utf8.encode(path)) {
+      a = ((a ^ c) * 0x01000193) & 0xffffffff;
+      b = (b * 33 + c) & 0xffffffff;
+    }
+    return File('${dir.path}/${a.toRadixString(16)}-${b.toRadixString(16)}-${path.length}');
+  }
 
   String? read(String path) {
     try {
@@ -73,7 +81,10 @@ class AppState extends ChangeNotifier {
     prefs.setString('site', s);
     _seen.clear();
     saved.clear();
-    if (other) prefs.remove('follows'); // the numbers of another site mean other teams
+    if (other) { // the numbers of another site mean other teams
+      prefs.remove('follows');
+      prefs.remove('codes');
+    }
     offline.value = false;
     notifyListeners();
   }
@@ -99,13 +110,32 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// The codes of followed matches: a match shared only by its link opens by its code, not by its number.
+  Map<String, String> get codes {
+    try {
+      return obj(jsonDecode(prefs.getString('codes') ?? '{}')).map((k, v) => MapEntry(k, str(v)));
+    } catch (_) {
+      return {};
+    }
+  }
+
+  /// The screen of something that is followed, by its key in [follows].
+  String placeOf(String key) {
+    final code = key.startsWith('match:') ? codes[key.substring(6)] ?? '' : '';
+    return code.isEmpty ? '/${key.replaceFirst(':', '/')}' : '/m/$code';
+  }
+
   bool isFollowed(String kind, int id) => follows.containsKey('$kind:$id');
-  void follow(String kind, int id, String name, bool on) {
-    final f = follows;
+  void follow(String kind, int id, String name, bool on, {String code = ''}) {
+    final f = follows, c = codes;
     if (on) {
       f['$kind:$id'] = name;
     } else {
       f.remove('$kind:$id');
+    }
+    if (kind == 'match') {
+      if (on && code.isNotEmpty) c['$id'] = code; else c.remove('$id');
+      prefs.setString('codes', jsonEncode(c));
     }
     prefs.setString('follows', jsonEncode(f));
     notifyListeners();
@@ -117,7 +147,9 @@ class AppState extends ChangeNotifier {
       final p = k.split(':');
       (by[p[0]] ??= []).add(p[1]);
     }
-    return [for (final e in by.entries) '${e.key}=${e.value.take(100).join(',')}'].join('&');
+    final c = codes;
+    final links = [for (final id in (by['match'] ?? const <String>[]).take(100)) if ((c[id] ?? '').isNotEmpty) c[id]!];
+    return [for (final e in by.entries) '${e.key}=${e.value.take(100).join(',')}', if (links.isNotEmpty) 'code=${links.join(',')}'].join('&');
   }
 
   /* ---------- reading the site ---------- */
@@ -129,9 +161,24 @@ class AppState extends ChangeNotifier {
     final u = Uri.tryParse(s);
     if (u == null || !u.host.contains('.') || u.userInfo.isNotEmpty) return null;
     final emulator = u.scheme == 'http' && u.host == '10.0.2.2';
-    if (u.scheme != 'https' && !emulator) return null;
-    return '${u.scheme}://${u.authority}${u.path.replaceAll(RegExp(r'/+$'), '')}';
+    final plain = u.scheme == 'http' && !u.hasPort; // copied from a browser: the app itself only speaks https
+    if (u.scheme != 'https' && !plain && !emulator) return null;
+    return '${emulator ? 'http' : 'https'}://${u.authority}${u.path.replaceAll(RegExp(r'/+$'), '')}';
   }
+
+  /// Looks for a CricLoop site at an address. When the site sends its visitors on, from cricloop.com
+  /// to www.cricloop.com, the place it sends them to is the address. Null: another website answers there.
+  Future<String?> findSite(String s) async {
+    final asked = Uri.parse('$s/json/home');
+    final r = await client.send(http.Request('GET', asked)).timeout(const Duration(seconds: 15));
+    final body = await r.stream.bytesToString().timeout(const Duration(seconds: 15));
+    if (r.statusCode != 200 || !body.startsWith('{"ok":true')) return null;
+    final at = r is http.BaseResponseWithUrl ? (r as http.BaseResponseWithUrl).url : asked;
+    return at.scheme == asked.scheme && at.path.endsWith('/json/home') ? '$at'.split('?').first.replaceFirst(RegExp(r'/json/home$'), '') : s;
+  }
+
+  /// www.cricloop.com and cricloop.com are the same website.
+  static bool sameHost(String a, String b) => a.replaceFirst('www.', '') == b.replaceFirst('www.', '');
 
   /// Full address of a picture or page the site names, such as /uploads/x.webp.
   String at(String path) {

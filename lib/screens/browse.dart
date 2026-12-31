@@ -17,12 +17,13 @@ class NewsScreen extends StatefulWidget {
 
 class _NewsScreenState extends State<NewsScreen> {
   final older = <Story>[];
+  List<Story> first = const [];
   int page = 1;
   bool? more;
   Future<void> next() async {
     try {
       final r = await app.news(page + 1);
-      if (mounted) setState(() { page++; older.addAll(r.$1); more = r.$2; });
+      if (mounted) setState(() { page++; older..addAll(first)..addAll(r.$1); more = r.$2; });
     } catch (_) {/* stays as it was */}
   }
   @override
@@ -30,11 +31,15 @@ class _NewsScreenState extends State<NewsScreen> {
         appBar: const PineBar('News'),
         body: Load<(List<Story>, bool)>(
           get: app.news, every: (_) => const Duration(minutes: 5),
-          show: (c, d, again) => PullList(again: again, id: 'news', children: [
-            if (d.$1.isEmpty) const Note('No stories yet.'),
-            sheet([for (final s in [...d.$1, ...older]) StoryTile(s)]),
-            if (more ?? d.$2) Center(child: Pill('Show more', line: true, onTap: next)),
-          ]),
+          show: (c, d, again) {
+            first = d.$1;
+            final ids = <int>{};
+            return PullList(again: again, id: 'news', children: [
+              if (d.$1.isEmpty) const Note('No stories yet.'),
+              sheet([for (final s in [...d.$1, ...older]) if (ids.add(s.id)) StoryTile(s)]),
+              if (more ?? d.$2) Center(child: Pill('Show more', line: true, onTap: next)),
+            ]);
+          },
         ),
       );
 }
@@ -92,9 +97,11 @@ class _SearchScreenState extends State<SearchScreen> {
   void typed(String s) {
     wait?.cancel();
     wait = Timer(const Duration(milliseconds: 350), () => ask(s.trim()));
+    setState(() {}); // the cross to clear the box comes and goes with the text
   }
 
   Future<void> ask(String q) async {
+    wait?.cancel();
     asked = q;
     if (q.length < 2) return setState(() { found = null; failed = false; });
     try {
@@ -169,7 +176,7 @@ class FollowingScreen extends StatelessWidget {
                             if (e.key.startsWith('${k.key}:'))
                               Padding(padding: const EdgeInsets.only(bottom: 8), child: Panel(
                                 padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
-                                onTap: () => Navigator.pushNamed(c, '/${e.key.replaceFirst(':', '/')}'),
+                                onTap: () => Navigator.pushNamed(c, app.placeOf(e.key)),
                                 child: Row(children: [Icon(k.value.$2, color: Pal.of(c).mu), const SizedBox(width: 14), Expanded(child: Text(e.value, style: st(16.5, b: true))), IconButton(tooltip: 'Stop following ${e.value}', icon: const Icon(Icons.close), onPressed: () => app.follow(k.key, int.parse(e.key.split(':')[1]), e.value, false))]),
                               )),
                         ],

@@ -1,5 +1,7 @@
 #!/bin/bash
 # Installs the real APK on an emulator and walks through it.
+sleep 60 # a new emulator is busy with itself: its launcher or Google Play services can stop, and take the app with them
+python3 test/find.py tap "Wait" 1 || true
 mkdir -p phone; python3 test/site.py & S=$!
 bad=0; ok() { if [ "$1" = 0 ]; then echo "PASS $2" >> phone/result.txt; else echo "FAIL $2" >> phone/result.txt; bad=1; fi; tail -1 phone/result.txt; }
 # After each picture: how much memory the emulator takes, and how long the picture took. Stops at once when the emulator is gone.
@@ -13,6 +15,7 @@ adb logcat -c; adb shell am start -W -n com.cricloop.app/.MainActivity | tee -a 
 front; ok $? "opens"
 at 50 61; sleep 3; shot 1b-typing; adb shell input text "http://10.0.2.2:8088"; sleep 1; adb shell input keyevent 66; sleep 8; shot 2-home
 grep -q "^/json/home" site.log; ok $? "the address is checked and the home screen loads"
+[ $bad = 0 ] || { kill $S; exit 1; } # nothing after this can work
 at 45 22; sleep 7; shot 3-match
 grep -q "^/data/.*app.json" site.log; ok $? "a card opens its match"
 adb shell input swipe 500 1700 500 500 300; sleep 2; shot 4-commentary
@@ -35,9 +38,11 @@ at 45 22; sleep 6; python3 test/find.py tap "Follow"; sleep 8; shot 9-followed
 adb shell dumpsys alarm | grep -q "com.cricloop.app.*\|com.cricloop.app/com.dexterous"; adb shell dumpsys alarm | grep -A3 "com.cricloop.app" | head -8 >> phone/top.txt
 grep -q "^/json/following?match=" site.log; ok $? "following asks what is on"
 adb shell input keyevent 3; adb shell am kill com.cricloop.app
-got=1; for i in $(seq 1 30); do adb shell dumpsys notification --noredact | grep -q "Starts in 10 minutes" && { got=0; break; }; sleep 12; done; ok $got "the reminder comes with the app closed"
-adb shell cmd statusbar expand-notifications; sleep 3; shot 9b-reminder; python3 test/find.py tap "Starts in 10 minutes"; sleep 8; shot 9c-opened; front; ok $? "tapping it opens the app"
+got=1; for i in $(seq 1 30); do adb shell dumpsys notification --noredact | grep -q "Starts at " && { got=0; break; }; sleep 12; done; ok $got "the reminder comes with the app closed"
+adb shell cmd statusbar expand-notifications; sleep 3; shot 9b-reminder; python3 test/find.py tap "Starts at "; sleep 8; shot 9c-opened; front; ok $? "tapping it opens the app"
 adb logcat -d > phone/log.txt; ! grep -A3 "FATAL EXCEPTION" phone/log.txt | grep -q com.cricloop; ok $? "no crash"
 adb shell dumpsys activity exit-info com.cricloop.app | grep -E "reason=" | tee phone/exits.txt; ! grep -qE "reason=(2|4|5|6) " phone/exits.txt; ok $? "Android has no crash on record for the app"
+! grep -E "ANR in com.cricloop|Fatal signal|Process com.cricloop.app .* has died" phone/log.txt | grep -v "am kill"; ok $? "the app is not stopped by the phone"
+grep -E "ActivityManager|ActivityTaskManager|cricloop|DEBUG  |libc  |lowmemorykiller|lmkd|chromium|WindowManager" phone/log.txt | cut -c1-400 | head -3000 > phone/log-app.txt; adb logcat -b events -d | grep -E "am_(anr|kill|proc_died|crash|proc_start)" | tail -60 > phone/log-events.txt
 ! grep -E "E/flutter|E flutter" phone/log.txt; ok $? "no errors from the app"
 grep -E 'cricloop|F DEBUG|Fatal signal|WebView' phone/log.txt | tail -400 | cut -c1-300 > phone/log-end.txt; rm phone/log.txt; cp site.log phone/ 2>/dev/null; kill $S; exit $bad

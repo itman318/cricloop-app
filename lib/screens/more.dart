@@ -4,12 +4,14 @@ import '../theme.dart';
 import '../widgets.dart';
 import 'score.dart' show refRow;
 
-const appVersion = '1.2.0';
+const appVersion = '1.4.0';
 
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(listenable: app, builder: _page);
+
+  Widget _page(BuildContext context, Widget? _) {
     final p = Pal.of(context);
     return Scaffold(
       appBar: const PineBar('More'),
@@ -60,10 +62,10 @@ class _SiteScreenState extends State<SiteScreen> {
     setState(() { busy = true; say = 'Checking the address…'; });
     final back = Navigator.of(context);
     try {
-      final r = await app.client.get(Uri.parse('$s/json/home')).timeout(const Duration(seconds: 15));
+      final found = await app.findSite(s);
       if (!mounted) return;
-      if (r.statusCode == 200 && r.body.startsWith('{"ok":true')) {
-        app.setSite(s);
+      if (found != null) {
+        app.setSite(found);
         if (back.canPop()) back.popUntil((x) => x.isFirst);
         return;
       }

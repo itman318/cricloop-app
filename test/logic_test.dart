@@ -6,6 +6,7 @@ import 'package:cricloop/models.dart';
 import 'package:cricloop/reminders.dart';
 import 'package:cricloop/screens/browse.dart';
 import 'package:cricloop/screens/match.dart';
+import 'package:cricloop/screens/more.dart' show appVersion;
 import 'package:cricloop/when.dart';
 import 'package:flutter/widgets.dart' show RouteSettings;
 import 'package:flutter_test/flutter_test.dart';
@@ -19,7 +20,10 @@ void main() {
   test('addresses', () {
     expect(AppState.cleanSite('cricloop.com/'), 'https://cricloop.com');
     expect(AppState.cleanSite(' https://a.b.com/cric/ '), 'https://a.b.com/cric');
-    for (final bad in ['', 'hello', 'http://cricloop.com', 'ftp://a.com', 'https://me:pw@a.com', 'a b.com']) {
+    expect(AppState.cleanSite('http://cricloop.com/'), 'https://cricloop.com');
+    expect(AppState.sameHost('www.cricloop.com', 'cricloop.com'), isTrue);
+    expect(AppState.sameHost('cricloop.com', 'cricloop.com.evil.test'), isFalse);
+    for (final bad in ['', 'hello', 'http://cricloop.com:8080', 'ftp://a.com', 'https://me:pw@a.com', 'a b.com']) {
       expect(AppState.cleanSite(bad), isNull, reason: bad);
     }
   });
@@ -117,6 +121,31 @@ void main() {
     expect([for (final x in l) x.code], ['a', 'e']);
     expect(Reminders.number('abc123'), isNot(Reminders.number('abc124')));
   });
+  test('a reminder says the time, because it can come a little late', () {
+    final m = Match({'code': 'a', 'st': 'upcoming', 'start': DateTime(2026, 12, 30, 19, 30).toUtc().toIso8601String(), 'series': {'id': 1, 'n': 'Cup'}});
+    expect(Reminders.words(m), 'Starts at 7:30 PM. Cup');
+  });
+  test('a site that sends its visitors on', () async {
+    final server = await HttpServer.bind('127.0.0.1', 0);
+    final base = 'http://127.0.0.1:${server.port}';
+    server.listen((r) {
+      if (r.uri.path == '/json/home') {
+        r.response..statusCode = 301..headers.set('location', '$base/cric/json/home');
+      } else {
+        r.response.write(r.uri.path == '/cric/json/home' ? '{"ok":true}' : '<html>');
+      }
+      r.response.close();
+    });
+    SharedPreferences.setMockInitialValues({});
+    final a = AppState(await SharedPreferences.getInstance());
+    expect(await a.findSite(base), '$base/cric');
+    expect(await a.findSite('$base/cric'), '$base/cric');
+    expect(await a.findSite('$base/shop'), isNull);
+    await server.close(force: true);
+  });
+  test('the version is the same everywhere', () {
+    expect(File('pubspec.yaml').readAsStringSync(), contains('\nversion: $appVersion+'));
+  });
   test('a site in a folder', () async {
     SharedPreferences.setMockInitialValues({'site': 'https://x.test/cric'});
     app = AppState(await SharedPreferences.getInstance());
@@ -136,5 +165,41 @@ void main() {
     expect(a.followQuery, 'team=1,2&series=5');
     a.follow('team', 1, '', false);
     expect(a.isFollowed('team', 1), isFalse);
+    a..follow('match', 14, 'A v B', true, code: 'ks8nu9')..follow('match', 15, 'C v D', true);
+    expect(a.followQuery, 'team=2&series=5&match=14,15&code=ks8nu9');
+    expect([a.placeOf('match:14'), a.placeOf('match:15'), a.placeOf('team:2')], ['/m/ks8nu9', '/match/15', '/team/2']);
+    a.follow('match', 14, '', false);
+    expect(a.followQuery, 'team=2&series=5&match=15');
+  });
+
+  test('how long until a match', () {
+    final now = DateTime(2026, 12, 31, 12);
+    final was = clock;
+    clock = () => now;
+    addTearDown(() => clock = was);
+    String in_(Duration d) => until(now.add(d));
+    expect(in_(const Duration(seconds: 20)), 'a moment');
+    expect(in_(const Duration(minutes: 9, seconds: 5)), '9 min');
+    expect(in_(const Duration(minutes: 125)), '2h 05m');
+    expect(in_(const Duration(hours: 24)), '1 day');
+    expect(in_(const Duration(hours: 47)), '1 day 23h');
+    expect(in_(const Duration(hours: 49)), '');
+    expect(in_(const Duration(minutes: -1)), '');
+    expect(until(null), '');
+  });
+
+  test('a ball that needs one line, and a side that is all out', () {
+    bool plain(String t) => BallLine([1, 2, '1', '', 'A to B', t]).plain;
+    expect([plain('No run.'), plain('1 run.'), plain('3 runs.')], [true, true, true]);
+    expect([plain('Wide.'), plain('Free hit. No run.'), plain('Driven to cover, 1 run.'), plain('')], [false, false, false, false]);
+    expect(Innings({'r': 112, 'w': 10, 'closed': 'allout'}).score, '112 all out');
+    expect(Innings({'r': 195, 'w': 7, 'closed': 'overs'}).score, '195/7');
+  });
+
+  test('the short ground in lists, the whole one in the details', () {
+    final m = Match({'title': '17th Match', 'venue': 'Perth Stadium, Perth, Western Australia', 'vs': 'Perth Stadium'});
+    expect(m.where, '17th Match, Perth Stadium');
+    expect(m.venue, 'Perth Stadium, Perth, Western Australia');
+    expect(Match({'title': 'Final', 'venue': 'Main Ground'}).where, 'Final, Main Ground');
   });
 }

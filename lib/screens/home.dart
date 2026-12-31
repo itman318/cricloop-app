@@ -108,24 +108,26 @@ class MatchesScreen extends StatelessWidget {
         child: Scaffold(
           appBar: PineBar('Matches', actions: [IconButton(tooltip: 'Search', icon: const Icon(Icons.search), onPressed: () => Navigator.pushNamed(context, '/search'))], bottom: pineTabs(const ['Live', 'Upcoming', 'Results', 'Local'])),
           body: const TabBarView(children: [
-            _Matches('live', 'No match is live right now.'),
-            _Matches('next', 'No upcoming matches have been added yet.'),
-            _Matches('results', 'No results yet.'),
-            _Matches('local', 'No local matches yet. Yours could be the first.'),
+            _Matches(0, 'live', 'No match is live right now.'),
+            _Matches(1, 'next', 'No upcoming matches have been added yet.'),
+            _Matches(2, 'results', 'No results yet.'),
+            _Matches(3, 'local', 'No local matches yet. Yours could be the first.'),
           ]),
         ),
       );
 }
 
 class _Matches extends StatefulWidget {
+  final int at;
   final String show, none;
-  const _Matches(this.show, this.none);
+  const _Matches(this.at, this.show, this.none);
   @override
   State<_Matches> createState() => _MatchesState();
 }
 
 class _MatchesState extends State<_Matches> with AutomaticKeepAliveClientMixin {
   final older = <Match>[];
+  List<Match> first = const [];
   int page = 1;
   bool? more;
   bool busy = false;
@@ -137,7 +139,8 @@ class _MatchesState extends State<_Matches> with AutomaticKeepAliveClientMixin {
     setState(() => busy = true);
     try {
       final r = await app.matches(widget.show, page + 1);
-      if (mounted) setState(() { page++; older.addAll(r.$1); more = r.$2; });
+      // a finished match that a newer one pushes off the first page stays in the list
+      if (mounted) setState(() { page++; older..addAll(widget.show == 'results' ? first : const [])..addAll(r.$1); more = r.$2; });
     } catch (_) {/* the line at the bottom says there is no connection */} finally {
       if (mounted) setState(() => busy = false);
     }
@@ -146,10 +149,13 @@ class _MatchesState extends State<_Matches> with AutomaticKeepAliveClientMixin {
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    return Load<(List<Match>, bool)>(
+    final tabs = DefaultTabController.of(context);
+    // the lists that are not open rest
+    return ListenableBuilder(listenable: tabs, builder: (_, list) => TickerMode(enabled: tabs.index == widget.at, child: list!), child: Load<(List<Match>, bool)>(
       get: () => app.matches(widget.show),
       every: (d) => Duration(seconds: widget.show == 'live' ? 10 : d.$1.any((m) => m.live) ? 15 : 120),
       show: (c, d, again) {
+        first = d.$1;
         final ids = <String>{};
         final all = [for (final m in [...d.$1, ...older]) if (ids.add(m.code)) m];
         final byDay = widget.show == 'next' || widget.show == 'results';
@@ -163,6 +169,6 @@ class _MatchesState extends State<_Matches> with AutomaticKeepAliveClientMixin {
           if (more ?? d.$2) Center(child: busy ? const Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator()) : Pill('Show more', line: true, onTap: next)),
         ]);
       },
-    );
+    ));
   }
 }
