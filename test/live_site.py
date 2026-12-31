@@ -1,4 +1,4 @@
-# Pictures of the real website, as a phone and as a computer.
+# Pictures of the real website, as a phone and as a computer. Look 2.
 import os, re
 from playwright.sync_api import sync_playwright
 B = 'https://cricloop.hushavia.com'; os.makedirs('web', exist_ok=True); log = open('web/result.txt', 'w')
