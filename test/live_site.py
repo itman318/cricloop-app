@@ -16,5 +16,6 @@ with sync_playwright() as p:
         go('/series', '05-series'); s = [h for h in g.eval_on_selector_all('a[href*="/series/"]', 'x => x.map(a => a.getAttribute("href"))') if 'big-bash' in h][0]
         go(s, '06-one-series'); go('/live?show=next', '07-next'); go('/search?q=perth', '08-search')
         t = g.eval_on_selector_all('a[href*="/team/"]', 'x => x.map(a => a.getAttribute("href"))'); go(t[0], '09-team')
+        go('/live?show=next', '07-next'); u = g.eval_on_selector_all('a[href*="/match/"]', 'x => x.map(a => a.getAttribute("href"))'); go(u[0], '14-next-match', name == 'm'); go(one[0].split('?')[0] + '/squads', '15-squads', name == 'm'); go(t[0], '09-team', name == 'm')
         q = g.eval_on_selector_all('a[href*="/player/"]', 'x => x.map(a => a.getAttribute("href"))'); q and go(q[0], '10-player'); go('/login', '11-login'); go('/score', '12-score'); go('/news', '13-news')
     b.close()
