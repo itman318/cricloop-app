@@ -165,16 +165,13 @@ class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin
     Widget bar(double w, double h, [double r = 6]) => Container(width: w, height: h, decoration: BoxDecoration(color: p.soft, borderRadius: BorderRadius.circular(r)));
     Widget side(double w) => Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Row(children: [bar(30, 30, 9), const SizedBox(width: 12), bar(w, 14), const Spacer(), bar(46, 14)]));
     final top = InFrame.of(context) ? 68 + MediaQuery.paddingOf(context).top : 12.0;
-    return Semantics(label: 'Loading', child: ExcludeSemantics(child: ClipRect(child: ListView(
-      physics: const NeverScrollableScrollPhysics(), padding: EdgeInsets.fromLTRB(edge(context), top, edge(context), 0),
-      children: [
-        for (var i = 0; i < 6; i++)
-          Padding(padding: const EdgeInsets.only(bottom: 10), child: Container(
-            padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: p.card, borderRadius: BorderRadius.circular(16)),
-            child: FadeTransition(opacity: Tween(begin: 1.0, end: .45).animate(CurvedAnimation(parent: light, curve: Curves.easeInOut)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [bar(170, 11), const SizedBox(height: 8), side(i.isEven ? 140 : 110), side(i.isEven ? 105 : 150), const SizedBox(height: 6), bar(125, 11)])),
-          )),
-      ],
-    ))));
+    Widget card(int i) => Padding(padding: const EdgeInsets.only(bottom: 10), child: Container(
+          padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: p.card, borderRadius: BorderRadius.circular(16)),
+          child: FadeTransition(opacity: Tween(begin: 1.0, end: .45).animate(CurvedAnimation(parent: light, curve: Curves.easeInOut)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [bar(170, 11), const SizedBox(height: 8), side(i.isEven ? 140 : 110), side(i.isEven ? 105 : 150), const SizedBox(height: 6), bar(125, 11)])),
+        ));
+    return Semantics(label: 'Loading', child: ExcludeSemantics(child: LayoutBuilder(builder: (c, box) => box.hasBoundedHeight
+        ? ListView(physics: const NeverScrollableScrollPhysics(), padding: EdgeInsets.fromLTRB(edge(context), top, edge(context), 0), children: [for (var i = 0; i < 6; i++) card(i)])
+        : Padding(padding: const EdgeInsets.only(top: 12), child: Column(children: [card(0), card(1)]))))); // inside a page that scrolls by itself
   }
 }
 

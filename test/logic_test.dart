@@ -171,4 +171,35 @@ void main() {
     a.follow('match', 14, '', false);
     expect(a.followQuery, 'team=2&series=5&match=15');
   });
+
+  test('how long until a match', () {
+    final now = DateTime(2026, 12, 31, 12);
+    final was = clock;
+    clock = () => now;
+    addTearDown(() => clock = was);
+    String in_(Duration d) => until(now.add(d));
+    expect(in_(const Duration(seconds: 20)), 'a moment');
+    expect(in_(const Duration(minutes: 9, seconds: 5)), '9 min');
+    expect(in_(const Duration(minutes: 125)), '2h 05m');
+    expect(in_(const Duration(hours: 24)), '1 day');
+    expect(in_(const Duration(hours: 47)), '1 day 23h');
+    expect(in_(const Duration(hours: 49)), '');
+    expect(in_(const Duration(minutes: -1)), '');
+    expect(until(null), '');
+  });
+
+  test('a ball that needs one line, and a side that is all out', () {
+    bool plain(String t) => BallLine([1, 2, '1', '', 'A to B', t]).plain;
+    expect([plain('No run.'), plain('1 run.'), plain('3 runs.')], [true, true, true]);
+    expect([plain('Wide.'), plain('Free hit. No run.'), plain('Driven to cover, 1 run.'), plain('')], [false, false, false, false]);
+    expect(Innings({'r': 112, 'w': 10, 'closed': 'allout'}).score, '112 all out');
+    expect(Innings({'r': 195, 'w': 7, 'closed': 'overs'}).score, '195/7');
+  });
+
+  test('the short ground in lists, the whole one in the details', () {
+    final m = Match({'title': '17th Match', 'venue': 'Perth Stadium, Perth, Western Australia', 'vs': 'Perth Stadium'});
+    expect(m.where, '17th Match, Perth Stadium');
+    expect(m.venue, 'Perth Stadium, Perth, Western Australia');
+    expect(Match({'title': 'Final', 'venue': 'Main Ground'}).where, 'Final, Main Ground');
+  });
 }

@@ -37,5 +37,5 @@ String until(DateTime? t) {
   if (t == null) return '';
   final m = t.difference(clock()).inMinutes;
   if (!t.isAfter(clock()) || m >= 2880) return '';
-  return m < 1 ? 'a moment' : m < 60 ? '$m min' : '${m ~/ 60}h ${(m % 60).toString().padLeft(2, '0')}m';
+  return m < 1 ? 'a moment' : m >= 1440 ? '1 day${m >= 1500 ? ' ${(m - 1440) ~/ 60}h' : ''}' : m < 60 ? '$m min' : '${m ~/ 60}h ${(m % 60).toString().padLeft(2, '0')}m';
 }
