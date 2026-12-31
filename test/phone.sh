@@ -13,6 +13,7 @@ front() { adb shell dumpsys activity activities | grep -m1 -E "topResumedActivit
 adb install -r out/*.apk; ok $? "installs"
 adb logcat -c; adb shell am start -W -n com.cricloop.app/.MainActivity | tee -a phone/result.txt; sleep 8; shot 1-address
 front; ok $? "opens"
+[ $bad = 0 ] || { adb logcat -d | grep -E "AndroidRuntime|FATAL|cricloop|flutter|Firebase|MobileAds" | tail -150 | cut -c1-400 | tee phone/log-end.txt; kill $S; exit 1; }
 at 50 61; sleep 3; shot 1b-typing; adb shell input text "http://10.0.2.2:8088"; sleep 1; adb shell input keyevent 66; sleep 8; shot 2-home
 grep -q "^/json/home" site.log; ok $? "the address is checked and the home screen loads"
 [ $bad = 0 ] || { kill $S; exit 1; } # nothing after this can work
