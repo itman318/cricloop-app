@@ -10,9 +10,8 @@ up() { adb shell input swipe 500 1800 500 ${1:-700} 400; sleep 2; }
 see() { for i in 1 2 3; do adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -q "$1" && return 0; sleep 2; done; return 1; }
 back() { adb shell input keyevent 4; sleep 2; }
 P=com.cricloop.app
-adb install out/*.apk; adb logcat -c; adb shell am start -W -n $P/.MainActivity; sleep 7; shot 00-address
-at 50 61; sleep 2; adb shell input text "cricloop.hushavia.com"; sleep 1; adb shell input keyevent 66; sleep 9
-see "Big Bash"; ok $? "the live website opens in the app"; shot 01-home; up 300; shot 02-home-below; up 300; shot 02b-home-end
+adb install out/*.apk; adb logcat -c; adb shell am start -W -n $P/.MainActivity; adb exec-out screencap -p > phone/00-loading.png; sleep 8
+see "Big Bash"; ok $? "the matches open at once, no question about an address"; shot 01-home; up 300; shot 02-home-below; up 300; shot 02b-home-end
 adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 7
 at 45 22; sleep 5; shot 03-match; up 900; shot 04-match-below; adb shell input swipe 500 900 500 1900 300; sleep 1
 for t in Scorecard Overs Squads Info; do python3 test/find.py tap "$t" 1 && { sleep 3; shot "05-$t"; }; done
