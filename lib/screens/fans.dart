@@ -152,7 +152,7 @@ class VersusView extends StatelessWidget {
             if (g.isEmpty) const Note('No finished match of this kind at this ground yet.') else ...[
               Panel(padding: EdgeInsets.zero, child: Column(children: [
                 for (final (i, x) in [('Ground', str(g['ground'])), ('Average first innings', '${whole(g['avg1'])}'), if (whole(g['avg2']) > 0) ('Average second innings', '${whole(g['avg2'])}'), ('Highest total', '${whole(g['top'])}'), ('Won batting first', '${whole(g['first'])} of ${whole(g['first']) + whole(g['second'])}'), ('Won batting second', '${whole(g['second'])} of ${whole(g['first']) + whole(g['second'])}')].indexed)
-                  Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12), decoration: BoxDecoration(border: i == 0 ? null : Border(top: BorderSide(color: p.line))), child: Row(children: [Expanded(child: Text(x.$1, style: st(15, c: p.mu))), const SizedBox(width: 10), Flexible(child: Text(x.$2, textAlign: TextAlign.right, style: st(15.5, b: true)))])),
+                  Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12), decoration: BoxDecoration(border: i == 0 ? null : Border(top: BorderSide(color: p.line))), child: Row(children: [Expanded(child: Text(x.$1, style: st(15, c: p.mu))), const SizedBox(width: 10), Expanded(child: Text(x.$2, textAlign: TextAlign.right, style: st(15.5, b: true)))])),
               ])),
               Padding(padding: const EdgeInsets.fromLTRB(4, 8, 4, 0), child: Text('From ${count(whole(g['n']), '${str(g['fmt'])} match', '${str(g['fmt'])} matches')} here.', style: st(14, c: p.mu))),
             ],

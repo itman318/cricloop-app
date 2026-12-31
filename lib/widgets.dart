@@ -898,26 +898,31 @@ class PinnedTabs extends SliverPersistentHeaderDelegate {
 }
 
 /// A screen with a green top, tabs that stay, and a list under each tab.
-class HeadTabs extends StatelessWidget {
+class HeadTabs extends StatefulWidget {
   final String title;
   final List<Widget> actions;
   final Widget head;
   final List<(String, Widget)> tabs;
   const HeadTabs(this.title, {super.key, required this.actions, required this.head, required this.tabs});
   @override
-  Widget build(BuildContext context) => DefaultTabController(
-        key: ValueKey(tabs.length), length: tabs.length,
-        child: Scaffold(
-          appBar: PineBar(title, actions: actions),
-          body: NestedScrollView(
-            headerSliverBuilder: (_, _) => [
-              SliverToBoxAdapter(child: Ground(padding: EdgeInsets.fromLTRB(edge(context) + 4, 8, edge(context) + 4, 20), child: head)),
-              if (tabs.length > 1) SliverPersistentHeader(pinned: true, delegate: PinnedTabs(pineTabs([for (final t in tabs) t.$1]), tabs.map((t) => t.$1).join())),
-            ],
-            body: TabBarView(children: [for (final t in tabs) t.$2]),
-          ),
-        ),
-      );
+  State<HeadTabs> createState() => _HeadTabsState();
+}
+
+class _HeadTabsState extends State<HeadTabs> with TickerProviderStateMixin, KeptTabs {
+  @override
+  Widget build(BuildContext context) {
+    final open = control([for (final t in widget.tabs) t.$1]);
+    return Scaffold(
+      appBar: PineBar(widget.title, actions: widget.actions),
+      body: NestedScrollView(
+        headerSliverBuilder: (_, _) => [
+          SliverToBoxAdapter(child: Ground(padding: EdgeInsets.fromLTRB(edge(context) + 4, 8, edge(context) + 4, 20), child: widget.head)),
+          if (names.length > 1) SliverPersistentHeader(pinned: true, delegate: PinnedTabs(pineTabs(names, open), names.join())),
+        ],
+        body: TabBarView(controller: open, children: [for (final t in widget.tabs) t.$2]),
+      ),
+    );
+  }
 }
 
 /// A scrolling page of blocks that can be pulled down to load again.

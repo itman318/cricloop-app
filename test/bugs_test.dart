@@ -8,6 +8,7 @@ import 'package:cricloop/screens/browse.dart';
 import 'package:cricloop/screens/match.dart';
 import 'package:cricloop/screens/series.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -18,6 +19,11 @@ import 'screens_test.dart' show read, site;
 void main() {
   final made = DateTime.parse(obj(jsonDecode(read('made')))['at'] as String);
   setUp(() => clock = () => made);
+  setUpAll(() async { // the letters of the app: the test letters are all as wide as an M
+    Future<ByteData> f(String p) async => ByteData.sublistView(await File(p).readAsBytes());
+    await (FontLoader('DM Sans')..addFont(f('assets/fonts/DMSans-400.ttf'))..addFont(f('assets/fonts/DMSans-700.ttf'))).load();
+    await (FontLoader('Anton')..addFont(f('assets/fonts/Anton.ttf'))).load();
+  });
 
   http.Response answer(Object j) => http.Response.bytes(utf8.encode(j is String ? j : jsonEncode(j)), 200);
   Json live() => Json.of(obj(obj(jsonDecode(read('live')))['match']));
@@ -102,7 +108,7 @@ void main() {
 
   testWidgets('a match opened by its number says once that there is no connection', (t) async {
     var down = false;
-    await open(t, const MatchByNumber(14), (u) => down ? throw const SocketException('down') : u.path == '/json/match/14' || u.path == '/data/ks8nu9.app.json' ? answer(read('live')) : null);
+    await open(t, const MatchByNumber(14), (u) => down ? throw const SocketException('down') : u.path == '/json/match/14' || u.path == '/data/f4wk4q.app.json' ? answer(read('live')) : null);
     await wait(t, 1);
     down = true;
     await wait(t, 9);
@@ -111,19 +117,19 @@ void main() {
   });
 
   testWidgets('a match shared only by its link can be followed', (t) async {
-    final asked = await open(t, const MatchScreen('ks8nu9'), (u) => u.path == '/data/ks8nu9.app.json' ? answer(read('live')) : u.path == '/json/following' ? answer({'ok': true, 'matches': <Object>[]}) : null);
+    final asked = await open(t, const MatchScreen('f4wk4q'), (u) => u.path == '/data/f4wk4q.app.json' ? answer(read('live')) : u.path == '/json/following' ? answer({'ok': true, 'matches': <Object>[]}) : null);
     await t.tap(find.byTooltip('Follow'));
     await wait(t, 3);
     navigator.currentState!.pushNamed('/following');
     await wait(t, 2);
     final q = asked.lastWhere((u) => u.path == '/json/following').queryParameters;
     expect(q['match'], '14');
-    expect(q['code'], 'ks8nu9');
+    expect(q['code'], 'f4wk4q');
     final name = find.text(FullMatch(live()).name).last;
     asked.clear();
     await t.tap(name);
     await wait(t, 1);
-    expect(asked.first.path, '/data/ks8nu9.app.json');
+    expect(asked.first.path, '/data/f4wk4q.app.json');
     await close(t);
   });
 

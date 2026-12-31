@@ -134,7 +134,7 @@ class ScoreHead extends StatelessWidget {
       Row(children: [
         Badge(o, size: 26), const SizedBox(width: 11),
         Expanded(child: Text(o.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: st(17, b: true, c: Colors.white))),
-        o.score.isEmpty ? Text('Bowling', style: st(15, c: mist)) : Text(o.score, style: big(23, c: Colors.white)),
+        other.isEmpty ? Text('Bowling', style: st(15, c: mist)) : Text(other, style: big(23, c: Colors.white)),
       ]),
       if (Chase.fits(i)) ...[const SizedBox(height: 8), Chase(i)],
       const SizedBox(height: 12),
