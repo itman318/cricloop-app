@@ -23,6 +23,9 @@ python3 test/find.py see "Live match 2 of 3"; ok $? "a swipe brings the next liv
 adb shell input swipe 150 900 900 900 250; sleep 2
 at 45 22; sleep 7; shot 3-match
 grep -q "^/data/.*app.json" site.log; ok $? "a card opens its match"
+adb shell dumpsys window windows | grep -A30 "com.cricloop.app/" | grep -q "KEEP_SCREEN_ON"; ok $? "the screen stays on during a live match"
+python3 test/find.py tap "Share"; sleep 3; shot 3a-share; python3 test/find.py tap "Share the picture"; sleep 6; shot 3a-chooser; adb shell dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity" | grep -qiE "chooser|resolver|intentresolver"; ok $? "the score goes out as a picture"
+adb shell input keyevent 4; sleep 4
 adb shell pm grant com.cricloop.app android.permission.POST_NOTIFICATIONS
 python3 test/find.py tap "Keep the score in"; sleep 5; adb shell input keyevent 3; sleep 2; adb shell cmd statusbar expand-notifications; sleep 3; shot 3b-pinned; adb shell cmd statusbar collapse
 adb shell dumpsys notification --noredact | grep -A45 "pkg=com.cricloop.app" | grep -qE "android.title=.*[0-9]+/[0-9]+"; ok $? "the score stands in the notification bar"
@@ -34,6 +37,7 @@ pid=$(adb shell pidof com.cricloop.app); adb shell "for i in 1 2 3 4 5 6 7 8 9 1
 adb shell dumpsys activity services com.cricloop.app | grep -q "isForeground=true" && python3 test/find.py tap "Take the score out"; sleep 2
 adb shell input swipe 500 1700 500 500 300; sleep 2; shot 4-commentary
 adb shell input keyevent 4; sleep 2; front; ok $? "back stays in the app"
+! adb shell dumpsys window windows | grep -A30 "com.cricloop.app/" | grep -q "KEEP_SCREEN_ON"; ok $? "and may go dark again on the home screen"
 at 50 95; sleep 3; shot 5-score
 python3 test/find.py tap "Score a match"; sleep 9; shot 6-web
 grep "^/score?app=1" site.log | grep -q "CricLoopApp/1"; ok $? "scoring opens inside the app"

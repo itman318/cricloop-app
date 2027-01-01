@@ -136,7 +136,7 @@ void main() {
     await shot(t, '64-next-dark', const Shell(), client: quiet(), dark: true);
   });
   testWidgets('matches, nothing live', (t) => shot(t, '65-no-live', const Shell(start: 1), client: quiet()));
-  testWidgets('results of one series', (t) => shot(t, '66-one-series', const Shell(start: 1), act: (t) async { await tab(t, 'Results'); for (var i = 0; i < 6; i++) await t.pump(const Duration(milliseconds: 100)); await t.tap(find.widgetWithText(WordChip, 'CUP')); await t.pump(); expect(find.text('Karachi'), findsNothing); expect(find.text('Islamabad'), findsWidgets); }));
+  testWidgets('results of one series', (t) => shot(t, '66-one-series', const Shell(start: 1), act: (t) async { await tab(t, 'Results'); for (var i = 0; i < 6; i++) await t.pump(const Duration(milliseconds: 100)); await t.tap(find.widgetWithText(WordChip, 'CUP')); await t.pump(); expect(find.text('New Zealand'), findsNothing); expect(find.text('Islamabad'), findsWidgets); }));
   testWidgets('the score as a picture', (t) async {
     for (final (n, c) in const [('live', 'live'), ('done', 'done'), ('next', 'next'), ('test', 'test')]) {
       await shot(t, '67-picture-$n', MatchScreen(c), act: (t) async { await t.tap(find.byTooltip('Share')); await t.pump(const Duration(milliseconds: 500)); await t.pump(const Duration(milliseconds: 500)); expect(find.text('Share the picture'), findsOneWidget); });
