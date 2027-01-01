@@ -239,7 +239,7 @@ class _CommentaryState extends State<Commentary> {
       const SizedBox(height: 14),
       Wrap(spacing: 8, runSpacing: 8, children: [
         for (final f in const [('', 'All balls'), ('w', 'Wickets'), ('g', 'Fours and sixes')])
-          Choice(f.$2, only == f.$1, () => setState(() => only = f.$1)),
+          WordChip(f.$2, only == f.$1, () => setState(() => only = f.$1)),
       ]),
       const SizedBox(height: 12),
       if (rows.whereType<BallLine>().isEmpty) Note(only.isNotEmpty ? 'None so far.' : m.innings.any((i) => i.legal > 0) ? 'There is no ball by ball for this match. The scorecard has every number.' : 'The first ball is on its way.'),

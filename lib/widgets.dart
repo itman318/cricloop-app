@@ -400,11 +400,11 @@ class Pill extends StatelessWidget {
 }
 
 /// One of a few words to choose from.
-class Choice extends StatelessWidget {
+class WordChip extends StatelessWidget {
   final String text;
   final bool on;
   final VoidCallback onTap;
-  const Choice(this.text, this.on, this.onTap, {super.key});
+  const WordChip(this.text, this.on, this.onTap, {super.key});
   @override
   Widget build(BuildContext context) {
     final p = Pal.of(context);

@@ -10,7 +10,7 @@ import 'package:cricloop/screens/match.dart';
 import 'package:cricloop/screens/more.dart';
 import 'package:cricloop/screens/series.dart';
 import 'package:cricloop/screens/start.dart';
-import 'package:cricloop/widgets.dart' show Choice, PullList, groundPicture, tableView;
+import 'package:cricloop/widgets.dart' show PullList, WordChip, groundPicture, tableView;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -136,7 +136,7 @@ void main() {
     await shot(t, '64-next-dark', const Shell(), client: quiet(), dark: true);
   });
   testWidgets('matches, nothing live', (t) => shot(t, '65-no-live', const Shell(start: 1), client: quiet()));
-  testWidgets('results of one series', (t) => shot(t, '66-one-series', const Shell(start: 1), act: (t) async { await tab(t, 'Results'); await t.tap(find.byType(Choice).at(1)); }));
+  testWidgets('results of one series', (t) => shot(t, '66-one-series', const Shell(start: 1), act: (t) async { await tab(t, 'Results'); await t.tap(find.byType(WordChip).at(1)); }));
   testWidgets('the score as a picture', (t) async {
     for (final (n, c) in const [('live', 'live'), ('done', 'done'), ('next', 'next'), ('test', 'test')]) {
       await shot(t, '67-picture-$n', MatchScreen(c), act: (t) async { await t.tap(find.byTooltip('Share')); await t.pump(const Duration(milliseconds: 500)); await t.pump(const Duration(milliseconds: 500)); expect(find.text('Share the picture'), findsOneWidget); });

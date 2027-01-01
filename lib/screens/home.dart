@@ -202,7 +202,7 @@ class _MatchesState extends State<_Matches> with AutomaticKeepAliveClientMixin {
         return PullList(again: again, id: 'm-${widget.show}', children: [
           if ((widget.show == 'next' || widget.show == 'results') && kinds.length > 1) SizedBox(
             height: 46 * MediaQuery.textScalerOf(context).scale(14) / 14,
-            child: ListView(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, children: [for (final k in {0: 'All', ...kinds}.entries) Padding(padding: const EdgeInsets.only(right: 8), child: Choice(k.value, pick == k.key, () => setState(() => only = k.key)))]),
+            child: ListView(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, children: [for (final k in {0: 'All', ...kinds}.entries) Padding(padding: const EdgeInsets.only(right: 8), child: WordChip(k.value, pick == k.key, () => setState(() => only = k.key)))]),
           ),
           if (all.isEmpty) Note(widget.none),
           if (all.isEmpty && widget.show == 'live' && soon.isNotEmpty) ...[const Head('Coming up'), ...matchList(soon)],
