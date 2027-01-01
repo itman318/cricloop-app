@@ -29,7 +29,7 @@ class NextCard extends StatelessWidget {
               Expanded(child: side(m.b)),
             ]),
             const SizedBox(height: 16),
-            Countdown(m.start, big(34, c: Colors.white), before: 'Starts in '),
+            FittedBox(fit: BoxFit.scaleDown, child: Countdown(m.start, big(34, c: Colors.white), before: 'Starts in ')),
             const SizedBox(height: 2),
             Text(starts(m.start), textAlign: TextAlign.center, style: st(17, b: true, c: gold)),
             if (m.id > 0) ...[const SizedBox(height: 16), ListenableBuilder(listenable: app, builder: (c, _) {

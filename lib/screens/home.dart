@@ -204,6 +204,7 @@ class _MatchesState extends State<_Matches> with AutomaticKeepAliveClientMixin {
             height: 46 * MediaQuery.textScalerOf(context).scale(14) / 14,
             child: ListView(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, children: [for (final k in {0: 'All', ...kinds}.entries) Padding(padding: const EdgeInsets.only(right: 8), child: WordChip(k.value, pick == k.key, () => setState(() => only = k.key)))]),
           ),
+          if (kinds.length > 1 && (widget.show == 'next' || widget.show == 'results')) const SizedBox(height: 8),
           if (all.isEmpty) Note(widget.none),
           if (all.isEmpty && widget.show == 'live' && soon.isNotEmpty) ...[const Head('Coming up'), ...matchList(soon)],
           for (final e in days.entries) ...[if (e.key.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(4, 10, 0, 8), child: Text(e.key, style: st(18, b: true))), ...matchList(e.value), if ((n += e.value.length) >= every && (n = 0) == 0) AdPlace('list', key: ValueKey('ad-${e.key}'))],
