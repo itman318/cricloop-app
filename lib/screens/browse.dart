@@ -119,10 +119,10 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget build(BuildContext context) {
     final f = found;
     return Scaffold(
-      appBar: PineBar('', child: TextField(
+      appBar: PineBar('', actions: [if (box.text.isNotEmpty) IconButton(tooltip: 'Clear', icon: const Icon(Icons.close), onPressed: () { box.clear(); ask(''); })], child: TextField(
         controller: box, autofocus: true, onChanged: typed, onSubmitted: (s) => ask(s.trim()), textInputAction: TextInputAction.search, cursorColor: gold, style: st(18, c: Colors.white),
         decoration: InputDecoration(hintText: 'Team, player or series', hintStyle: st(18, c: const Color(0xFF9DB9B1)), border: InputBorder.none),
-      ), actions: [if (box.text.isNotEmpty) IconButton(tooltip: 'Clear', icon: const Icon(Icons.close), onPressed: () { box.clear(); ask(''); })]),
+      )),
       body: PullList(children: [
         if (failed) const Note('No connection. Try again in a moment.') else if (f == null) ...[
           if (box.text.isEmpty && app.sought.isNotEmpty) ...[const Head('Recent'), sheet([for (final s in app.sought) InkWell(onTap: () { box.text = s; ask(s); setState(() {}); }, child: Padding(padding: const EdgeInsets.all(14), child: Row(children: [Icon(Icons.history, color: Pal.of(context).mu), const SizedBox(width: 14), Expanded(child: Text(s, style: st(16.5)))])))])]
