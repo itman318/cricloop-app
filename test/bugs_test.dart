@@ -6,6 +6,7 @@ import 'package:cricloop/app.dart';
 import 'package:cricloop/main.dart';
 import 'package:cricloop/models.dart';
 import 'package:cricloop/screens/browse.dart';
+import 'package:cricloop/screens/live.dart';
 import 'package:cricloop/screens/match.dart';
 import 'package:cricloop/screens/series.dart';
 import 'package:flutter/material.dart';
@@ -14,7 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'screens_test.dart' show read, site;
+import 'screens_test.dart' show busy, read, site, whole1;
 
 /// Things that once went wrong on the phone, each tried the way a person would meet it.
 void main() {
@@ -68,6 +69,62 @@ void main() {
     expect(find.text('Who will win?', skipOffstage: false), findsOneWidget);
     expect(find.byType(SponsorCard, skipOffstage: false), findsWidgets);
     await wait(t, 2);
+    expect(t.takeException(), isNull);
+    await close(t);
+  });
+
+  testWidgets('live cards keep their place, the open one stays open, and only the near ones are asked for', (t) async {
+    var h = busy(4);
+    final asked = await open(t, const Shell(), (u) {
+      if (u.path == '/json/home') return answer(h);
+      final m = whole1(h, u.path.replaceFirst('/data/', '').replaceFirst('.app.json', ''));
+      return m == null ? null : answer(m);
+    });
+    bool got(String c) => asked.any((u) => u.path == '/data/$c.app.json');
+    await wait(t, 1);
+    expect(got('busy1'), isTrue);
+    expect(got('busy2'), isFalse);
+    await t.fling(find.byType(LiveCard).first, const Offset(-220, 0), 900);
+    await wait(t, 1);
+    expect(find.text('2 of 4 live'), findsOneWidget);
+    expect(got('busy2'), isTrue);
+    expect(got('busy3'), isFalse);
+    final l = h['matches'] as List; // the site now has the last one first
+    h = {...h, 'matches': [l[3], l[2], l[0], l[1], ...l.skip(4)]};
+    await wait(t, 13);
+    expect(find.text('2 of 4 live'), findsOneWidget);
+    expect(find.text('Need 41 from 30 balls').hitTestable(), findsOneWidget);
+    h = {...h, 'matches': [l[3], l[2], l[1], ...l.skip(4)]}; // the first match is over
+    await wait(t, 13);
+    expect(find.text('1 of 3 live'), findsOneWidget);
+    expect(find.text('Need 41 from 30 balls').hitTestable(), findsOneWidget);
+    h = {...h, 'matches': [...l.skip(4)]};
+    await wait(t, 13);
+    expect(find.byType(LiveCard), findsNothing);
+    await wait(t, 2);
+    expect(t.takeException(), isNull);
+    await close(t);
+  });
+
+  testWidgets('a turned phone keeps the open live match, and a tap opens it', (t) async {
+    final h = busy(3);
+    await open(t, const Shell(), (u) {
+      if (u.path == '/json/home') return answer(h);
+      final m = whole1(h, u.path.replaceFirst('/data/', '').replaceFirst('.app.json', ''));
+      return m == null ? null : answer(m);
+    });
+    await wait(t, 1);
+    await t.fling(find.byType(LiveCard).first, const Offset(-220, 0), 900);
+    await wait(t, 1);
+    t.view.physicalSize = const Size(1688, 780);
+    await wait(t, 2);
+    expect(find.text('2 of 3 live', skipOffstage: false), findsOneWidget);
+    t.view.physicalSize = const Size(780, 1688);
+    await wait(t, 2);
+    expect(find.text('2 of 3 live'), findsOneWidget);
+    await t.tap(find.text('Need 41 from 30 balls').hitTestable());
+    await wait(t, 2);
+    expect(find.byType(MatchView), findsOneWidget);
     expect(t.takeException(), isNull);
     await close(t);
   });

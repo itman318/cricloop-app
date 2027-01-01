@@ -14,6 +14,10 @@ class H(BaseHTTPRequestHandler):
         if p == 'json/following': # a match that starts in 12 minutes: the reminder is due in 2
             m = json.load(open(f'{D}/next.json'))['match']; m['start'] = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=12)).strftime('%Y-%m-%dT%H:%M:%SZ')
             t, b = 'application/json', json.dumps({'ok': True, 'matches': [m]}).encode()
+        elif p == 'json/home': # three live matches, so that the cards can be swiped
+            h = json.load(open(f'{D}/home.json')); m = next(x for x in h['matches'] if x['st'] == 'live')
+            h['matches'] = [m, dict(m, code='second', id=901, note='Need 41 from 30 balls'), dict(m, code='third', id=902, note='Need 42 from 30 balls')] + [x for x in h['matches'] if x['st'] != 'live']
+            t, b = 'application/json', json.dumps(h).encode()
         elif n: t, b = 'application/json', open(f'{D}/{n}.json', 'rb').read()
         else: t, b = 'text/html', b'<!doctype html><meta name="viewport" content="width=device-width"><title>Score a match | CricLoop</title><h1>Scoring page</h1><p><a href="/m/abcdef">Open the match</a></p><p><button style="font-size:22px;padding:14px" onclick="AppShare.postMessage(JSON.stringify({text:\'Lions won\',url:\'https://x.test/m/abcdef\',image:\'' + PIC + b'\'}))">Send picture</button></p><p><input type="file" accept="image/*" aria-label="Choose logo" onchange="document.title=this.files[0].name;document.body.append(\' Chosen \'+this.files[0].size)" style="font-size:22px;padding:14px"></p>'
         self.send_response(200); self.send_header('Content-Type', t); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)

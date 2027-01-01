@@ -18,6 +18,9 @@ front; ok $? "opens"
 at 50 61; sleep 3; shot 1b-typing; adb shell input text "http://10.0.2.2:8088"; sleep 1; adb shell input keyevent 66; sleep 8; shot 2-home
 grep -q "^/json/home" site.log; ok $? "the address is checked and the home screen loads"
 [ $bad = 0 ] || { kill $S; exit 1; } # nothing after this can work
+adb shell input swipe 900 900 150 900 250; sleep 3; shot 2b-next-live
+python3 test/find.py see "Live match 2 of 3"; ok $? "a swipe brings the next live match"
+adb shell input swipe 150 900 900 900 250; sleep 2
 at 45 22; sleep 7; shot 3-match
 grep -q "^/data/.*app.json" site.log; ok $? "a card opens its match"
 adb shell pm grant com.cricloop.app android.permission.POST_NOTIFICATIONS

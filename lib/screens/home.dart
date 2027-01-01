@@ -5,6 +5,7 @@ import '../models.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import '../when.dart';
+import 'live.dart';
 
 class HomeScreen extends StatelessWidget {
   final void Function(int tab) go;
@@ -17,18 +18,26 @@ class HomeScreen extends StatelessWidget {
         ], child: const Logo()),
         body: ListenableBuilder(
           listenable: app,
-          builder: (_, _) => Load<(HomeData, List<Match>)>(
+          builder: (_, _) => Load<(HomeData, List<Match>, List<Match>)>(
             tag: app.followQuery,
             get: () async {
               final h = await app.home();
+              var live = [for (final m in h.matches) if (m.live) m];
+              // the top of the home screen has room for eight; on a busy day the list of live matches has them all
+              if (live.length > 7) {
+                try {
+                  final all = [for (final m in (await app.matches('live')).$1) if (!m.local) m];
+                  if (all.length > live.length) live = all;
+                } catch (_) {/* the eight will do */}
+              }
               try {
-                return (h, await app.following());
+                return (h, live, await app.following());
               } catch (_) {
-                return (h, <Match>[]);
+                return (h, live, <Match>[]);
               }
             },
             every: (d) => Duration(seconds: d.$1.matches.any((m) => m.live) || d.$1.local.any((m) => m.live) ? 12 : 60),
-            show: (c, d, again) => RefreshIndicator(onRefresh: again, child: _Home(d.$1, d.$2, go)),
+            show: (c, d, again) => RefreshIndicator(onRefresh: again, child: _Home(d.$1, d.$2, d.$3, go)),
           ),
         ),
       );
@@ -36,15 +45,16 @@ class HomeScreen extends StatelessWidget {
 
 class _Home extends StatelessWidget {
   final HomeData h;
-  final List<Match> mine;
+  final List<Match> live, mine;
   final void Function(int) go;
-  const _Home(this.h, this.mine, this.go);
+  const _Home(this.h, this.live, this.mine, this.go);
 
   @override
   Widget build(BuildContext context) {
     final p = Pal.of(context);
     final w = MediaQuery.sizeOf(context).width;
     final card = (w - 44).clamp(260.0, 340.0);
+    final rest = [for (final m in h.matches) if (!m.live) m];
     return ListView(
       key: const PageStorageKey('home'),
       physics: const AlwaysScrollableScrollPhysics(),
@@ -54,11 +64,15 @@ class _Home extends StatelessWidget {
           padding: const EdgeInsets.only(top: 8, bottom: 22),
           child: h.matches.isEmpty
               ? Padding(padding: const EdgeInsets.fromLTRB(16, 6, 16, 4), child: Text('No matches yet. They appear here as soon as they are added.', style: st(17, c: mist)))
-              : SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [for (final m in h.matches) Container(width: card, margin: EdgeInsets.only(right: identical(m, h.matches.last) ? 0 : 10), child: MatchTile(m, card: true))]),
-                ),
+              : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  if (live.isNotEmpty) LiveCards(live),
+                  if (live.isNotEmpty && rest.isNotEmpty) const SizedBox(height: 18),
+                  if (rest.isNotEmpty) SingleChildScrollView(
+                    key: const PageStorageKey('rest'), scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [for (final m in rest) Container(width: card, margin: EdgeInsets.only(right: identical(m, rest.last) ? 0 : 10), child: MatchTile(m, card: true))]),
+                  ),
+                ]),
         ),
         if (h.sample) Container(color: const Color(0xFF071D19), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7), child: Text('Sample data. These scores are not real.', textAlign: TextAlign.center, style: st(13.5, b: true, c: gold))),
         Padding(

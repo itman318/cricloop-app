@@ -5,6 +5,7 @@ import 'package:cricloop/main.dart';
 import 'package:cricloop/models.dart';
 import 'package:cricloop/screens/browse.dart';
 import 'package:cricloop/screens/fans.dart';
+import 'package:cricloop/screens/live.dart';
 import 'package:cricloop/screens/match.dart';
 import 'package:cricloop/screens/more.dart';
 import 'package:cricloop/screens/series.dart';
@@ -32,6 +33,36 @@ http.Client site({bool down = false}) => MockClient((r) async {
       final f = File('test/data/$n.json');
       return f.existsSync() ? http.Response.bytes(f.readAsBytesSync(), 200) : http.Response('{"ok":false}', 404);
     });
+
+/// A busy day: [n] live matches at the top of the home screen, each with its players and its over.
+Json busy(int n) {
+  final h = Json.of(obj(jsonDecode(read('home'))));
+  final l = [for (final x in h['matches'] as List) obj(x)];
+  final base = l.firstWhere((m) => m['st'] == 'live');
+  const names = [['Adelaide Strikers', 'AS', '#1B6FB5'], ['Melbourne Stars', 'MLS', '#2E9A47'], ['Brisbane Heat', 'BH', '#18A3A3'], ['Hobart Hurricanes', 'HH', '#5B3A99'], ['Sydney Sixers', 'SYS', '#C2268E'], ['Perth Scorchers', 'PS', '#E87722']];
+  final more = [for (var i = 1; i < n; i++) {...base, 'id': 900 + i, 'code': 'busy$i', 'note': 'Need ${40 + i} from 30 balls', 't': [for (var s = 0; s < 2; s++) {...obj((base['t'] as List)[s]), 'n': names[(i * 2 + s) % 6][0], 's': names[(i * 2 + s) % 6][1], 'c': names[(i * 2 + s) % 6][2]}]}];
+  return {...h, 'matches': [base, ...more, ...l.where((m) => m['st'] != 'live')]};
+}
+
+/// The whole match that belongs to a card of [busy].
+Json? whole1(Json home, String code) {
+  for (final x in home['matches'] as List) {
+    final m = obj(x);
+    if (m['code'] == code) return {'ok': true, 'match': {...obj(obj(jsonDecode(read('live')))['match']), ...m}};
+  }
+  return null;
+}
+
+http.Client busySite(int n, {bool full = true}) {
+  final rest = site(), h = busy(n);
+  return MockClient((r) async {
+    if (r.url.path == '/json/home') return http.Response.bytes(utf8.encode(jsonEncode(h)), 200);
+    final code = r.url.path.replaceFirst('/data/', '').replaceFirst('.app.json', '');
+    final m = full ? whole1(h, code) : null;
+    if (m != null) return http.Response.bytes(utf8.encode(jsonEncode(m)), 200);
+    return http.Response.fromStream(await rest.send(http.Request('GET', r.url)));
+  });
+}
 
 void main() {
   setUpAll(() async {
@@ -65,6 +96,15 @@ void main() {
   Future<void> tab(WidgetTester t, String s) async { await t.tap(find.widgetWithText(Tab, s)); await t.pump(const Duration(milliseconds: 400)); await t.pump(const Duration(milliseconds: 400)); }
 
   testWidgets('home', (t) => shot(t, '01-home', const Shell()));
+  testWidgets('home, four live matches', (t) => shot(t, '51-live-first', const Shell(), client: busySite(4)));
+  testWidgets('home, the next live match', (t) => shot(t, '52-live-second', const Shell(), client: busySite(4), act: (t) async { await t.fling(find.byType(LiveCard).first, const Offset(-220, 0), 900); await t.pump(const Duration(seconds: 1)); expect(find.text('2 of 4 live'), findsOneWidget); }));
+  testWidgets('home, a live match without its players yet', (t) => shot(t, '53-live-bare', const Shell(), client: busySite(2, full: false)));
+  testWidgets('home, one live match, dark', (t) => shot(t, '54-live-one', const Shell(), dark: true, client: busySite(1)));
+  testWidgets('home, live on a small phone with large text', (t) => shot(t, '55-live-small', const Shell(), client: busySite(3), size: const Size(320, 640), text: 1.35));
+  testWidgets('home, live on a turned phone and a tablet', (t) async {
+    await shot(t, '56-live-turned', const Shell(), client: busySite(3), size: const Size(844, 390));
+    await shot(t, '57-live-tablet', const Shell(), client: busySite(3), size: const Size(1000, 1300));
+  });
   testWidgets('home below', (t) => shot(t, '02-home-below', const Shell(), act: (t) => t.drag(find.byType(ListView).first, const Offset(0, -620))));
   testWidgets('home dark, following', (t) => shot(t, '03-home-dark', const Shell(), dark: true, follows: {'team:1': 'Pakistan'}));
   testWidgets('matches', (t) => shot(t, '04-matches', const Shell(start: 1)));
