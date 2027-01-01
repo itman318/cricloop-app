@@ -14,7 +14,13 @@ see "Big Bash"; ok $? "the matches open at once"; shot 01-home; up 900; shot 02-
 python3 test/find.py tap "Adelaide Strikers"; sleep 3; shot 02b-chosen; adb shell input keyevent 4 ; sleep 1
 adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 8
 at 45 28; sleep 6; shot 03-match
-for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do shot moment-$i; sleep 1; done
+# red or gold at the left edge of the score, where the field is dark green otherwise
+for i in $(seq 1 260); do
+  adb exec-out screencap > m.raw
+  if python3 -c "d=open('m.raw','rb').read();import struct,sys;w,h=struct.unpack('<II',d[:8]);o=len(d)-w*h*4+(700*w+30)*4;sys.exit(0 if d[o]>150 else 1)"; then adb exec-out screencap -p > phone/moment-$i.png; n=$((${n:-0}+1)); [ $n -ge 4 ] && break; fi
+done
+adb exec-out screencap -p > phone/after.png
+ls phone | grep -q moment; ok $? "a big moment lights up in the real match"
 python3 test/find.py tap "Share"; sleep 4; shot 04-picture; back
 python3 test/find.py tap "Scorecard"; sleep 3; up 500; shot 05-card; up 500; shot 05b-card
 python3 test/find.py tap "Overs"; sleep 3; shot 06-overs; back
