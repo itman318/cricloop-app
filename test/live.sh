@@ -15,7 +15,9 @@ see "Big Bash"; ok $? "the matches open at once, no question about an address"; 
 adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 7
 at 45 22; sleep 5; shot 03-match; up 900; shot 04-match-below; adb shell input swipe 500 900 500 1900 300; sleep 1
 for t in Scorecard Overs Squads Info; do python3 test/find.py tap "$t" 1 && { sleep 3; shot "05-$t"; }; done
-back; at 30 95; sleep 3; shot 06-matches; python3 test/find.py tap "Results"; sleep 3; shot 07-results; see "won by"; ok $? "results are there"
+back; shot 05z-home-again
+[ -f test/short ] && { adb logcat -d > /tmp/log.txt; ! grep -A3 "FATAL EXCEPTION" /tmp/log.txt | grep -q com.cricloop; ok $? "no crash"; ! grep -E "E/flutter|E flutter" /tmp/log.txt; ok $? "no errors from the app"; exit 0; }
+at 30 95; sleep 3; shot 06-matches; python3 test/find.py tap "Results"; sleep 3; shot 07-results; see "won by"; ok $? "results are there"
 at 40 35; sleep 5; shot 08-result; python3 test/find.py tap "Scorecard"; sleep 3; shot 09-scorecard; up; shot 09b-scorecard-below; python3 test/find.py tap "Overs"; sleep 3; shot 10-overs; back
 at 50 95; sleep 3; shot 11-score; at 70 95; sleep 3; shot 12-series
 python3 test/find.py tap "Big Bash League"; sleep 3; shot 13-one-series; python3 test/find.py tap "Table"; sleep 3; shot 14-table; see "NRR"; ok $? "the table is there"
