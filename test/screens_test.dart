@@ -99,6 +99,10 @@ void main() {
   testWidgets('home, four live matches', (t) => shot(t, '51-live-first', const Shell(), client: busySite(4)));
   testWidgets('home, the next live match', (t) => shot(t, '52-live-second', const Shell(), client: busySite(4), act: (t) async { await t.fling(find.byType(LiveCard).first, const Offset(-220, 0), 900); await t.pump(const Duration(seconds: 1)); expect(find.text('2 of 4 live'), findsOneWidget); }));
   testWidgets('home, a live match without its players yet', (t) => shot(t, '53-live-bare', const Shell(), client: busySite(2, full: false)));
+  testWidgets('home, the players are on their way', (t) => shot(t, '58-live-waiting', const Shell(), act: (_) async {}, client: MockClient((r) async {
+        if (r.url.path.startsWith('/data/')) await Future<void>.delayed(const Duration(seconds: 5));
+        return http.Response.fromStream(await busySite(2).send(http.Request('GET', r.url)));
+      })).then((_) => t.pump(const Duration(seconds: 20))));
   testWidgets('home, one live match, dark', (t) => shot(t, '54-live-one', const Shell(), dark: true, client: busySite(1)));
   testWidgets('home, live on a small phone with large text', (t) => shot(t, '55-live-small', const Shell(), client: busySite(3), size: const Size(320, 640), text: 1.35));
   testWidgets('home, live on a turned phone and a tablet', (t) async {

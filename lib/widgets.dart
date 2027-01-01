@@ -23,9 +23,9 @@ class Load<T> extends StatefulWidget {
   final Object? tag;
   /// Shown before the first answer, instead of the grey shapes.
   final Widget? wait;
-  /// A part of a page: without an answer it stays as [wait], and says nothing about the connection.
-  final bool quiet;
-  const Load({super.key, required this.get, required this.show, this.every, this.tag, this.wait, this.quiet = false, this.goneText = 'This is no longer on the site.'});
+  /// For a part of a page: shown when there is no answer, instead of words about the connection.
+  final Widget? without;
+  const Load({super.key, required this.get, required this.show, this.every, this.tag, this.wait, this.without, this.goneText = 'This is no longer on the site.'});
   @override
   State<Load<T>> createState() => _LoadState<T>();
 }
@@ -114,7 +114,8 @@ class _LoadState<T> extends State<Load<T>> {
   Widget build(BuildContext context) {
     final d = data;
     if (d != null) return InFrame(false, child: Builder(builder: (c) => widget.show(c, d, again)));
-    if (error == null || widget.quiet) return widget.wait ?? const Skeleton();
+    if (error == null) return widget.wait ?? const Skeleton();
+    if (widget.without != null) return widget.without!;
     final gone = error is Gone;
     return Center(
       child: SingleChildScrollView(

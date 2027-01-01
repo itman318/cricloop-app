@@ -118,14 +118,15 @@ class LiveCard extends StatelessWidget {
         child: InkWell(onTap: () => openMatch(context, m.code), child: Padding(
           padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
           child: !more ? face(context, null) : Load<FullMatch>(
-            quiet: true, tag: m.version, get: () => app.match(m.code), wait: face(context, null),
+            tag: m.version, get: () => app.match(m.code), wait: face(context, null), without: face(context, null, room: false),
             every: (f) => f.live ? Duration(seconds: f.status == 'live' ? 8 : 20) : null, // over: the list of matches says so in a moment
             show: (c, f, _) => face(c, f),
           ),
         )),
       ));
 
-  Widget face(BuildContext context, FullMatch? f) {
+  /// With [room] the card already has its full height while the players are on their way.
+  Widget face(BuildContext context, FullMatch? f, {bool room = true}) {
     final x = f != null && f.version >= m.version ? f : m; // whichever is newer
     final n = f?.now;
     final bat = n != null && identical(x, f) ? n.team : x.a.batting ? 0 : x.b.batting ? 1 : -1;
@@ -141,8 +142,8 @@ class LiveCard extends StatelessWidget {
         const SizedBox(height: 10),
         Text(matchNote(x), style: st(18, b: true, c: gold)),
       ] else ...[
-        ...score(x, bat, f),
-        if (f == null || n != null) ...[
+        ...score(x, bat, f, room),
+        if (n != null || f == null && room) ...[
           const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Divider(height: 1, color: Color(0xFF2F5F55))),
           SizedBox(height: 36, child: n == null ? null : Seam(n)),
           const SizedBox(height: 12),
@@ -152,7 +153,7 @@ class LiveCard extends StatelessWidget {
     ]);
   }
 
-  List<Widget> score(Match x, int bat, FullMatch? f) {
+  List<Widget> score(Match x, int bat, FullMatch? f, bool room) {
     final t = x.side(bat), o = x.side(1 - bat);
     final n = f?.now;
     final extra = n != null && n.superOver; // the site's scores are those of the match, the over in the middle is its own
@@ -162,7 +163,7 @@ class LiveCard extends StatelessWidget {
       Row(children: [Badge(t, size: 46), const SizedBox(width: 13), Expanded(child: Text(extra ? '${t.name}, super over' : t.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: st(21, b: true, c: Colors.white, h: 1.15)))]),
       const SizedBox(height: 4),
       Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-        Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Pop(i?.score ?? (t.score.isEmpty ? '0/0' : t.score), big(80, c: Colors.white)))),
+        Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: MediaQuery.withClampedTextScaling(maxScaleFactor: 1, child: Pop(i?.score ?? (t.score.isEmpty ? '0/0' : t.score), big(80, c: Colors.white))))),
         const SizedBox(width: 14),
         if ((i?.overs ?? t.overs).isNotEmpty) Text('${i?.overs ?? t.overs} overs', style: st(17, c: mist)),
       ]),
@@ -170,8 +171,8 @@ class LiveCard extends StatelessWidget {
       Text(matchNote(x), maxLines: 2, overflow: TextOverflow.ellipsis, style: st(18, b: true, c: gold)),
       const SizedBox(height: 14),
       other(o, o.score.isEmpty ? 'Yet to bat' : o.score),
-      const SizedBox(height: 8),
-      Wrap(spacing: 22, runSpacing: 4, children: [num('CRR', n == null || n.rate.isEmpty ? '–' : n.rate), if (n != null && n.need.isNotEmpty) num('RRR', n.need), if (n != null && n.stand.isNotEmpty) num('Partnership', n.stand)]),
+      if (n != null || f == null && room) const SizedBox(height: 8),
+      if (n != null || f == null && room) Wrap(spacing: 22, runSpacing: 4, children: [num('CRR', n == null || n.rate.isEmpty ? '–' : n.rate), if (n != null && n.need.isNotEmpty) num('RRR', n.need), if (n != null && n.stand.isNotEmpty) num('Partnership', n.stand)]),
     ];
   }
 
