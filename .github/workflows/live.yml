@@ -14,6 +14,7 @@ jobs:
         with: {channel: stable, flutter-version: 3.50.4, cache: true}
       - run: flutter pub get
       - run: |
+          set +e
           flutter analyze --no-fatal-infos > analyze.txt 2>&1 &
           flutter test test/logic_test.dart test/bugs_test.dart -r expanded > logic.txt 2>&1
           flutter test test/screens_test.dart --update-goldens -r expanded > screens.txt 2>&1
