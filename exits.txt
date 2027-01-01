@@ -1,0 +1,2 @@
+          process=com.cricloop.app reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
