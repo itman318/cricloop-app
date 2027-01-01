@@ -1,3 +1,5 @@
+import 'package:cricloop/moment.dart';
+import 'package:cricloop/screens/figures.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -247,5 +249,47 @@ void main() {
     expect([p.unit('list'), p.unit('side'), p.every], ['b', '', 6]);
     expect(const AdPlan.none().unit('feed'), '');
     expect(AdPlan({'on': false, 'slots': ['feed'], 'own': [{'id': 1, 'w': 1, 'slots': ['feed']}]}).pick('feed', 0), isNull);
+  });
+
+  group('figures', () {
+    FullMatch m(String n) => FullMatch(obj(obj(jsonDecode(File('test/data/$n.json').readAsStringSync()))['match']));
+    Json inn(Map<String, Object> x) => {'t': 0, 'no': 1, 'r': 90, 'w': 2, 'o': '10', 'balls': 60, 'limit': 20, 'target': 0, 'closed': '', 'fow': [{'s': '30/1', 'n': 'A', 'o': '4'}, {'s': '30/2', 'n': 'B', 'o': '4.1'}], ...x};
+    test('partnerships add up to the score', () {
+      for (final n in ['live', 'done', 'test']) {
+        for (final i in m(n).innings) {
+          final l = stands(i);
+          if (l.isNotEmpty && l.last.$2) expect(l.fold(0, (s, x) => s + x.$1), i.runs, reason: n);
+          expect(l.length, lessThanOrEqualTo(10));
+        }
+      }
+      expect(stands(Innings(inn({}))), [(30, false), (0, false), (60, true)]);
+      expect(stands(Innings(inn({'fow': [{'s': '', 'n': 'A', 'o': '4'}]}))), isEmpty);
+      expect([1, 2, 3, 4, 10, 11].map(nth), ['1st', '2nd', '3rd', '4th', '10th', '11th']);
+    });
+    test('a first innings is on course for a total, a chase and a Test are not', () {
+      expect(onCourse(Innings(inn({}))), '180');
+      expect(onCourse(Innings(inn({'target': 200}))), '');
+      expect(onCourse(Innings(inn({'limit': 0}))), '');
+      expect(onCourse(Innings(inn({'balls': 12}))), '');
+      expect(onCourse(Innings(inn({'closed': 'overs'}))), '');
+    });
+    test('the best of a match are from both teams', () {
+      final l = stars(m('done'));
+      expect(l.length, 4);
+      expect({for (final x in l) x.$1.name}.length, 2);
+      expect(stars(m('next')), isEmpty);
+    });
+    test('big moments', () {
+      FullMatch at(Map<String, Object> x, [String st = 'live']) => FullMatch({'code': 'a1b2', 'st': st, 'inn': [inn(x)]});
+      const ball = [9, 6, '1', '', 'X to Y', ''];
+      final a = at({'comm': [ball], 'bat': [{'id': 5, 'n': 'Y', 'r': 44, 'b': 30}]});
+      expect(bigMoment(a, a), isNull);
+      expect(bigMoment(a, at({'r': 96, 'balls': 61, 'comm': [ball, [10, 1, '6', 'g', 'X to Y', '']], 'bat': [{'id': 5, 'n': 'Y', 'r': 49, 'b': 31}]}))?.$1, 'SIX');
+      expect(bigMoment(a, at({'r': 96, 'balls': 61, 'comm': [ball, [10, 1, '6', 'g', 'X to Y', '']], 'bat': [{'id': 5, 'n': 'Y', 'r': 50, 'b': 31}]}))?.$1, '50');
+      expect(bigMoment(a, at({'w': 3, 'balls': 61, 'comm': [ball, [10, 1, 'W', 'w', 'X to Y', '']]}))?.$1, 'WICKET');
+      expect(bigMoment(a, at({'r': 180, 'w': 5, 'balls': 110})), isNull, reason: 'a long time without a look');
+      expect(bigMoment(a, at({'r': 80, 'balls': 59})), isNull, reason: 'a ball taken back');
+      expect(bigMoment(a, at({'w': 3, 'balls': 61}, 'completed')), isNull);
+    });
   });
 }

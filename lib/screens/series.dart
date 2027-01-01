@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide Badge;
 import '../ads.dart';
+import 'figures.dart';
 import '../app.dart';
 import '../main.dart' show OfflineLine;
 import '../models.dart';
@@ -157,7 +158,7 @@ class PlayerScreen extends StatelessWidget {
             body: RefreshIndicator(onRefresh: again, child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(c).bottom), children: [
               Ground(padding: EdgeInsets.fromLTRB(edge(c) + 4, 8, edge(c) + 4, 22), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Container(padding: const EdgeInsets.all(3), decoration: const BoxDecoration(shape: BoxShape.circle, color: gold), child: Face(d.name, d.image, size: 72, onPine: true)),
+                  Container(padding: const EdgeInsets.all(3), decoration: const BoxDecoration(shape: BoxShape.circle, color: gold), child: Face(d.name, d.image, size: 72, onPine: true, round: true)),
                   const SizedBox(width: 16),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(d.name, style: big(30, c: Colors.white)), Text([d.role, d.team].where((s) => s.isNotEmpty).join(', '), style: st(16, c: mist))])),
                 ]),
@@ -167,7 +168,7 @@ class PlayerScreen extends StatelessWidget {
                 if (d.batting.isNotEmpty) ...[const Head('Batting'), wide(c, const ['Format', 'M', 'Inns', 'Runs', 'HS', 'Avg', 'SR', '100', '50'], d.batting, 3)],
                 if (d.bowling.isNotEmpty) ...[const Head('Bowling'), wide(c, const ['Format', 'M', 'Overs', 'Runs', 'Wkts', 'Avg', 'Econ'], d.bowling, 4)],
                 if (d.batting.isEmpty && d.bowling.isEmpty) const Note('No innings recorded yet.') else Padding(padding: const EdgeInsets.fromLTRB(4, 8, 4, 0), child: Text('From the matches on CricLoop, not a whole career.', style: st(14, c: p.mu))),
-                if (d.recent.isNotEmpty) ...[const Head('Recent innings'), Grid('Match', const [('Score', 80)], [for (final r in d.recent) GridLine(r.name, [r.score], bold: false, onTap: () => openMatch(c, r.code))])],
+                if (d.recent.isNotEmpty) ...[const Head('Recent innings'), if (Recent.fits(d.recent)) Padding(padding: const EdgeInsets.only(bottom: 10), child: Recent(d.recent)), Grid('Match', const [('Score', 80)], [for (final r in d.recent) GridLine(r.name, [r.score], bold: false, onTap: () => openMatch(c, r.code))])],
                 const Head('Profile'),
                 factPanel(c, [
                   if (d.team.isNotEmpty) ('Team', d.team, d.teamId > 0 ? () => openTeam(c, d.teamId) : null),

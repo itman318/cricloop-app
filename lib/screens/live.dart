@@ -3,7 +3,9 @@ import 'package:flutter/material.dart' hide Badge;
 import '../app.dart';
 import '../models.dart';
 import '../theme.dart';
+import '../moment.dart';
 import '../widgets.dart';
+import 'figures.dart';
 
 /// The matches on now, each as wide as the screen. A swipe to the side brings the next one.
 class LiveCards extends StatefulWidget {
@@ -120,7 +122,7 @@ class LiveCard extends StatelessWidget {
           child: !more ? face(context, null) : Load<FullMatch>(
             tag: m.version, get: () => app.match(m.code), wait: face(context, null), without: face(context, null, room: false),
             every: (f) => f.live ? Duration(seconds: f.status == 'live' ? 8 : 20) : null, // over: the list of matches says so in a moment
-            show: (c, f, _) => face(c, f),
+            show: (c, f, _) => Moment(f, round: BorderRadius.circular(10), child: face(c, f)),
           ),
         )),
       ));
@@ -172,7 +174,7 @@ class LiveCard extends StatelessWidget {
       const SizedBox(height: 14),
       other(o, o.score.isEmpty ? 'Yet to bat' : o.score),
       if (n != null || f == null && room) const SizedBox(height: 8),
-      if (n != null || f == null && room) Wrap(spacing: 22, runSpacing: 4, children: [num('CRR', n == null || n.rate.isEmpty ? '–' : n.rate), if (n != null && n.need.isNotEmpty) num('RRR', n.need), if (n != null && n.stand.isNotEmpty) num('Partnership', n.stand)]),
+      if (n != null || f == null && room) Wrap(spacing: 22, runSpacing: 4, children: [num('CRR', n == null || n.rate.isEmpty ? '–' : n.rate), if (n != null && n.need.isNotEmpty) num('RRR', n.need), if (n != null && f!.innings.isNotEmpty && onCourse(f.innings.last).isNotEmpty) num('On course for', onCourse(f.innings.last)) else if (n != null && n.stand.isNotEmpty) num('Partnership', n.stand)]),
     ];
   }
 
@@ -187,9 +189,8 @@ class LiveCard extends StatelessWidget {
 
   /// The two batters and the bowler, with their photos where the site has them.
   List<Widget> players(FullMatch f, LiveNow n) {
-    final photos = {for (final l in f.squads) for (final p in l) if (p.image.isNotEmpty) p.id: p.image};
     Widget row(int id, String name, bool on, String strong, String soft) => Expanded(child: Row(children: [
-          Face(name, photos[id] ?? '', size: 32, onPine: true), const SizedBox(width: 11),
+          Face(name, f.photos[id] ?? '', size: 32, onPine: true), const SizedBox(width: 11),
           Expanded(child: Text(on ? '$name *' : name, maxLines: 1, overflow: TextOverflow.ellipsis, style: st(16, b: on, c: Colors.white))),
           const SizedBox(width: 8),
           Text.rich(TextSpan(text: strong, style: st(17, b: true, c: Colors.white), children: [TextSpan(text: ' $soft', style: st(14, c: mist))])),

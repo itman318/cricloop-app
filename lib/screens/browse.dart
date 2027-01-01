@@ -92,6 +92,7 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   void dispose() {
     wait?.cancel();
+    if (found != null && !found!.empty && asked.length > 2) app.seek(asked);
     box.dispose();
     super.dispose();
   }
@@ -123,7 +124,10 @@ class _SearchScreenState extends State<SearchScreen> {
         decoration: InputDecoration(hintText: 'Team, player or series', hintStyle: st(18, c: const Color(0xFF9DB9B1)), border: InputBorder.none),
       ), actions: [if (box.text.isNotEmpty) IconButton(tooltip: 'Clear', icon: const Icon(Icons.close), onPressed: () { box.clear(); ask(''); })]),
       body: PullList(children: [
-        if (failed) const Note('No connection. Try again in a moment.') else if (f == null) const Note('Type at least two letters.') else if (f.empty) Note('Nothing found for "$asked". Check the spelling or try a shorter word.') else ...[
+        if (failed) const Note('No connection. Try again in a moment.') else if (f == null) ...[
+          if (box.text.isEmpty && app.sought.isNotEmpty) ...[const Head('Recent'), sheet([for (final s in app.sought) InkWell(onTap: () { box.text = s; ask(s); setState(() {}); }, child: Padding(padding: const EdgeInsets.all(14), child: Row(children: [Icon(Icons.history, color: Pal.of(context).mu), const SizedBox(width: 14), Expanded(child: Text(s, style: st(16.5)))])))])]
+          else Note(box.text.isEmpty ? 'Search for a team, a player or a series.' : 'Type at least two letters.')
+        ] else if (f.empty) Note('Nothing found for "$asked". Check the spelling or try a shorter word.') else ...[
           if (f.series.isNotEmpty) ...[const Head('Series'), sheet([for (final r in f.series) refTile(context, r, Icons.emoji_events_outlined, () => openSeries(context, r.id))])],
           if (f.teams.isNotEmpty) ...[const Head('Teams'), sheet([for (final r in f.teams) refTile(context, r, Icons.shield_outlined, () => openTeam(context, r.id))])],
           if (f.players.isNotEmpty) ...[const Head('Players'), sheet([for (final r in f.players) refTile(context, r, Icons.person_outline, () => openPlayer(context, r.id))])],

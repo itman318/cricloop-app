@@ -380,21 +380,37 @@ class Logo extends StatelessWidget {
 class Pill extends StatelessWidget {
   final String text;
   final VoidCallback? onTap;
-  final bool goldy, line;
+  final bool goldy, line, onPine;
   final IconData? icon;
-  const Pill(this.text, {super.key, this.onTap, this.goldy = false, this.line = false, this.icon});
+  const Pill(this.text, {super.key, this.onTap, this.goldy = false, this.line = false, this.onPine = false, this.icon});
   @override
   Widget build(BuildContext context) {
     final p = Pal.of(context);
-    final fg = goldy ? ink : line ? p.tx : p.dark ? ink : Colors.white;
+    final fg = onPine ? Colors.white : goldy ? ink : line ? p.tx : p.dark ? ink : Colors.white;
     return Semantics(container: true, button: true, child: Material(
-      color: goldy ? gold : line ? Colors.transparent : p.dark ? gold : pine,
+      color: onPine ? field : goldy ? gold : line ? Colors.transparent : p.dark ? gold : pine,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: line ? BorderSide(color: p.mu.withValues(alpha: .6)) : BorderSide.none),
       clipBehavior: Clip.antiAlias,
       child: InkWell(onTap: onTap, child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 48), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10), child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
         if (icon != null) ...[Icon(icon, size: 20, color: fg), const SizedBox(width: 8)],
         Flexible(child: Text(text, style: st(16, b: true, c: fg), textAlign: TextAlign.center)),
       ])))),
+    ));
+  }
+}
+
+/// One of a few words to choose from.
+class Choice extends StatelessWidget {
+  final String text;
+  final bool on;
+  final VoidCallback onTap;
+  const Choice(this.text, this.on, this.onTap, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    final p = Pal.of(context);
+    return Semantics(selected: on, button: true, child: Material(
+      color: on ? (p.dark ? gold : pine) : p.card, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: BorderSide(color: on ? Colors.transparent : p.line)), clipBehavior: Clip.antiAlias,
+      child: InkWell(onTap: onTap, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 11), child: Center(widthFactor: 1, heightFactor: 1, child: Text(text, style: st(15, b: true, c: on ? (p.dark ? ink : Colors.white) : p.tx))))),
     ));
   }
 }
@@ -488,8 +504,8 @@ class Badge extends StatelessWidget {
 class Face extends StatelessWidget {
   final String name, image;
   final double size;
-  final bool onPine;
-  const Face(this.name, this.image, {super.key, this.size = 38, this.onPine = false});
+  final bool onPine, round;
+  const Face(this.name, this.image, {super.key, this.size = 38, this.onPine = false, this.round = false});
   @override
   Widget build(BuildContext context) {
     final p = Pal.of(context);
@@ -499,7 +515,7 @@ class Face extends StatelessWidget {
       child: Text([if (w.isNotEmpty) w.first.characters.first, if (w.length > 1) w.last.characters.first].join().toUpperCase(), textScaler: TextScaler.noScaling, style: st(size * .34, b: true, c: onPine ? Colors.white : p.tx)),
     );
     return ExcludeSemantics(child: ClipRRect(
-      borderRadius: BorderRadius.circular(size > 60 ? size * .24 : size / 2),
+      borderRadius: BorderRadius.circular(size > 60 && !round ? size * .24 : size / 2),
       child: image.isEmpty ? letters : Image.network(app.at(image), width: size, height: size, fit: BoxFit.cover, alignment: Alignment.topCenter, errorBuilder: (_, _, _) => letters,
         frameBuilder: (_, w, frame, now) => frame == null && !now ? letters : ColoredBox(color: onPine ? field : p.soft, child: w)),
     ));

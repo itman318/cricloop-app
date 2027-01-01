@@ -8,7 +8,10 @@ import '../theme.dart';
 import '../pin.dart';
 import '../when.dart';
 import '../widgets.dart';
+import '../moment.dart';
 import 'fans.dart';
+import 'figures.dart';
+import 'picture.dart';
 import 'series.dart' show Framed;
 
 /// Old links carry the match number: find its code, then show the match.
@@ -60,10 +63,29 @@ class MatchView extends StatefulWidget {
 }
 
 class _MatchViewState extends State<MatchView> with TickerProviderStateMixin, KeptTabs {
+  bool lit = false;
+  /// The screen does not go dark while a live match is open.
+  void light(bool on) {
+    if (on != lit) Pin.awake(lit = on);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    light(widget.m.live && app.awake);
+  }
+
+  @override
+  void dispose() {
+    light(false);
+    super.dispose();
+  }
+
   /// A wicket while the match is on the screen: a short tap in the hand.
   @override
   void didUpdateWidget(MatchView old) {
     super.didUpdateWidget(old);
+    light(widget.m.live && app.awake);
     final a = old.m.innings, b = widget.m.innings;
     if (widget.m.live && a.isNotEmpty && a.length == b.length && b.last.wickets > a.last.wickets) HapticFeedback.mediumImpact();
   }
@@ -87,9 +109,9 @@ class _MatchViewState extends State<MatchView> with TickerProviderStateMixin, Ke
         SliverAppBar(
           pinned: true, backgroundColor: pine, foregroundColor: Colors.white, surfaceTintColor: Colors.transparent, scrolledUnderElevation: 0, titleSpacing: Navigator.canPop(context) ? 0 : 16,
           title: Text(m.live && m.now != null ? '${m.side(m.now!.team).short} ${m.now!.superOver ? m.innings.last.score : m.side(m.now!.team).score}  v ${m.side(1 - m.now!.team).short}' : m.shortName, style: st(18, b: true, c: Colors.white)),
-          actions: [if (m.live && Pin.can) PinButton(m), if (m.id > 0) FollowButton('match', m.id, m.name, code: m.code), ShareButton(() => shareText(m)), const SizedBox(width: 4)],
+          actions: [if (m.live && Pin.can) PinButton(m), if (m.id > 0) FollowButton('match', m.id, m.name, code: m.code), IconButton(tooltip: 'Share', color: Colors.white, icon: const Icon(Icons.share_outlined), onPressed: () => sharePicture(context, m, shareText(m))), const SizedBox(width: 4)],
         ),
-        SliverToBoxAdapter(child: ScoreHead(m)),
+        SliverToBoxAdapter(child: Moment(m, child: ScoreHead(m))),
         SliverPersistentHeader(pinned: true, delegate: PinnedTabs(pineTabs(names, c), names.join())),
       ],
       body: RefreshIndicator(onRefresh: widget.again, notificationPredicate: (n) => n.depth <= 2, child: TabBarView(controller: c, children: [for (final t in list) t.$2])),
@@ -138,7 +160,7 @@ class ScoreHead extends StatelessWidget {
       ]),
       if (Chase.fits(i)) ...[const SizedBox(height: 8), Chase(i)],
       const SizedBox(height: 12),
-      Wrap(spacing: 24, runSpacing: 4, children: [num('CRR', n.rate), if (n.need.isNotEmpty) num('RRR', n.need)]),
+      Wrap(spacing: 24, runSpacing: 4, children: [num('CRR', n.rate), if (n.need.isNotEmpty) num('RRR', n.need), if (onCourse(i).isNotEmpty) num('On course for', onCourse(i))]),
       const SizedBox(height: 14),
       Seam(n),
       if (n.free) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Free hit', style: st(15, b: true, c: gold))),
@@ -204,19 +226,20 @@ class _CommentaryState extends State<Commentary> {
     final top = <Widget>[
       if (n != null && (n.bat.isNotEmpty || n.bowl.isNotEmpty)) ...[
         if (n.bat.isNotEmpty)
-          Grid('Batting', const [('R', 40), ('B', 40), ('4s', 30), ('6s', 30), ('SR', 52)], [for (final b in n.bat) GridLine(b.on ? '${b.name} *' : b.name, ['${b.runs}', '${b.balls}', '${b.fours}', '${b.sixes}', b.rate], onTap: () => openPlayer(context, b.id))]),
+          Grid('Batting', const [('R', 40), ('B', 40), ('4s', 30), ('6s', 30), ('SR', 52)], [for (final b in n.bat) GridLine(b.on ? '${b.name} *' : b.name, ['${b.runs}', '${b.balls}', '${b.fours}', '${b.sixes}', b.rate], lead: Face(b.name, m.photos[b.id] ?? '', size: 30), onTap: () => openPlayer(context, b.id))]),
         const SizedBox(height: 10),
-        if (n.bowl.isNotEmpty) bowling(context, n.bowl),
+        if (n.bowl.isNotEmpty) bowling(context, n.bowl, m.photos),
         if (n.stand.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(4, 10, 4, 0), child: Text.rich(TextSpan(text: 'Partnership ', style: st(15, c: p.mu), children: [TextSpan(text: n.stand, style: st(15, b: true, c: p.tx))]))),
       ],
       if (m.best != null) BestPlayer(m.best!),
+      if (m.over) Stars(m),
       const AdPlace('side'),
       Padding(padding: const EdgeInsets.only(top: 10), child: PickBox(m)),
       ...talk(context, m),
       const SizedBox(height: 14),
       Wrap(spacing: 8, runSpacing: 8, children: [
         for (final f in const [('', 'All balls'), ('w', 'Wickets'), ('g', 'Fours and sixes')])
-          Semantics(selected: only == f.$1, button: true, child: Material(color: only == f.$1 ? (p.dark ? gold : pine) : p.card, borderRadius: BorderRadius.circular(10), clipBehavior: Clip.antiAlias, child: InkWell(onTap: () => setState(() => only = f.$1), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 11), child: Text(f.$2, style: st(15, b: true, c: only == f.$1 ? (p.dark ? ink : Colors.white) : p.tx)))))),
+          Choice(f.$2, only == f.$1, () => setState(() => only = f.$1)),
       ]),
       const SizedBox(height: 12),
       if (rows.whereType<BallLine>().isEmpty) Note(only.isNotEmpty ? 'None so far.' : m.innings.any((i) => i.legal > 0) ? 'There is no ball by ball for this match. The scorecard has every number.' : 'The first ball is on its way.'),
@@ -276,8 +299,8 @@ class BestPlayer extends StatelessWidget {
       );
 }
 
-Widget bowling(BuildContext c, List<Bowl> l) => Grid('Bowling', const [('O', 40), ('M', 28), ('R', 36), ('W', 30), ('Econ', 52)], strong: 3, [
-      for (final b in l) GridLine(b.on ? '${b.name} *' : b.name, [b.overs, '${b.maidens}', '${b.runs}', '${b.wickets}', b.economy], onTap: () => openPlayer(c, b.id)),
+Widget bowling(BuildContext c, List<Bowl> l, [Map<int, String>? photos]) => Grid('Bowling', const [('O', 40), ('M', 28), ('R', 36), ('W', 30), ('Econ', 52)], strong: 3, [
+      for (final b in l) GridLine(b.on ? '${b.name} *' : b.name, [b.overs, '${b.maidens}', '${b.runs}', '${b.wickets}', b.economy], lead: photos == null ? null : Face(b.name, photos[b.id] ?? '', size: 30), onTap: () => openPlayer(c, b.id)),
     ]);
 
 /* ---------- scorecard ---------- */
@@ -308,6 +331,7 @@ class Scorecard extends StatelessWidget {
         if (i.falls.isNotEmpty) ...[
           const SizedBox(height: 10),
           Grid('Fall of wickets', const [('Score', 70), ('Over', 54)], [for (final f in i.falls) GridLine(f.name, [f.score, f.over], bold: false)]),
+          Stands(i),
         ],
         const SizedBox(height: 14),
       ],
@@ -333,6 +357,12 @@ class OversView extends StatelessWidget {
           const SizedBox(height: 12),
           Semantics(label: [for (final i in two) '${m.side(i.team).name} ${i.runs} after ${i.overs} overs'].join('. '), child: SizedBox(height: 210, width: double.infinity, child: CustomPaint(painter: Worm(two, p, MediaQuery.textScalerOf(context).scale(12.5))))),
         ])),
+      if (OverBars.fits(two)) Padding(padding: const EdgeInsets.only(top: 10), child: Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('Runs in each over', style: st(17, b: true)),
+        Text('A dot is a wicket', style: st(13.5, c: p.mu)),
+        const SizedBox(height: 8),
+        Semantics(label: [for (final i in two) '${m.side(i.team).name}, best over ${i.byOver.map((o) => o.runs).reduce(math.max)} runs'].join('. '), child: SizedBox(height: 180, width: double.infinity, child: CustomPaint(painter: OverBars(two, p, MediaQuery.textScalerOf(context).scale(12.5))))),
+      ]))),
       for (final i in l.reversed) ...[
         Head('${m.side(i.team).name}${l.length > 2 ? ', innings ${i.no}' : ''}, over by over'),
         for (final o in i.byOver.reversed) _over(p, i, o),
@@ -354,8 +384,6 @@ class OversView extends StatelessWidget {
         ),
       );
 }
-
-Color lineColor(Pal p, int k, int n) => k == n - 1 ? (p.dark ? gold : red) : (p.dark ? const Color(0xFF8FB5AA) : const Color(0xFF3F7568));
 
 class Worm extends CustomPainter {
   final List<Innings> l;

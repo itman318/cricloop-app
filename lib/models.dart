@@ -134,6 +134,8 @@ class FullMatch extends Match {
   /// The last results of both teams before a match that has not started: W, L, T or N.
   final List<List<String>> form;
   final Sponsor? sponsor;
+  /// The photos of the players, by their number.
+  late final Map<int, String> photos = {for (final l in squads) for (final p in l) if (p.id > 0 && p.image.isNotEmpty) p.id: p.image};
   FullMatch(super.j)
       : sponsor = j['sponsor'] is Map ? Sponsor(obj(j['sponsor'])) : null, mode = str(j['mode']), toss = str(j['toss']), superText = str(j['so']), formatText = str(j['format']), share = str(j['share']), innings = many(j['inn'], Innings.new),
         now = j['live'] is Map && j['inn'] is List && (j['inn'] as List).any((i) => i is Map) ? LiveNow(obj(j['live'])) : null, best = j['potm'] is Map ? Person(obj(j['potm'])) : null,

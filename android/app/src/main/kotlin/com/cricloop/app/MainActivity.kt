@@ -26,6 +26,11 @@ class MainActivity : FlutterActivity() {
                     }
                 }
                 "unpin" -> { ScoreService.stop(this); result.success(true) }
+                "awake" -> {
+                    val keep = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                    if (call.argument<String>("on").isNullOrEmpty()) window.clearFlags(keep) else window.addFlags(keep)
+                    result.success(true)
+                }
                 "widget" -> {
                     val m = AppWidgetManager.getInstance(this)
                     result.success(Build.VERSION.SDK_INT >= 26 && m.isRequestPinAppWidgetSupported && m.requestPinAppWidget(ComponentName(this, ScoreWidget::class.java), null, null))

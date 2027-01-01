@@ -6,6 +6,7 @@ import '../theme.dart';
 import '../widgets.dart';
 import '../when.dart';
 import 'live.dart';
+import 'start.dart';
 
 class HomeScreen extends StatelessWidget {
   final void Function(int tab) go;
@@ -54,7 +55,8 @@ class _Home extends StatelessWidget {
     final p = Pal.of(context);
     final w = MediaQuery.sizeOf(context).width;
     final card = (w - 44).clamp(260.0, 340.0);
-    final rest = [for (final m in h.matches) if (!m.live) m];
+    final soon = live.isEmpty ? h.matches.where((m) => m.upcoming && m.start != null && m.start!.isAfter(clock())).firstOrNull : null;
+    final rest = [for (final m in h.matches) if (!m.live && !identical(m, soon)) m];
     return ListView(
       key: const PageStorageKey('home'),
       physics: const AlwaysScrollableScrollPhysics(),
@@ -66,7 +68,8 @@ class _Home extends StatelessWidget {
               ? Padding(padding: const EdgeInsets.fromLTRB(16, 6, 16, 4), child: Text('No matches yet. They appear here as soon as they are added.', style: st(17, c: mist)))
               : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   if (live.isNotEmpty) LiveCards(live),
-                  if (live.isNotEmpty && rest.isNotEmpty) const SizedBox(height: 18),
+                  if (soon != null) NextCard(soon),
+                  if ((live.isNotEmpty || soon != null) && rest.isNotEmpty) const SizedBox(height: 18),
                   if (rest.isNotEmpty) SingleChildScrollView(
                     key: const PageStorageKey('rest'), scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -78,6 +81,7 @@ class _Home extends StatelessWidget {
         Padding(
           padding: EdgeInsets.symmetric(horizontal: edge(context)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            TeamChoice(TeamChoice.from(h), key: const ValueKey('teams')),
             if (app.follows.isNotEmpty) ...[
               Head('Following', more: 'All', onMore: () => Navigator.pushNamed(context, '/following')),
               if (mine.isEmpty) Panel(child: Text('Nothing on right now for what you follow.', style: st(15.5, c: p.mu))) else ...matchList(mine.take(3).toList()),
@@ -147,6 +151,9 @@ class _MatchesState extends State<_Matches> with AutomaticKeepAliveClientMixin {
   int page = 1;
   bool? more;
   bool busy = false;
+  /// Only this series, or 0 for all.
+  int only = 0;
+  List<Match> soon = const [];
   @override
   bool get wantKeepAlive => true;
 
@@ -168,12 +175,23 @@ class _MatchesState extends State<_Matches> with AutomaticKeepAliveClientMixin {
     final tabs = DefaultTabController.of(context);
     // the lists that are not open rest
     return ListenableBuilder(listenable: tabs, builder: (_, list) => TickerMode(enabled: tabs.index == widget.at, child: list!), child: Load<(List<Match>, bool)>(
-      get: () => app.matches(widget.show),
+      get: () async {
+        final d = await app.matches(widget.show);
+        if (widget.show == 'live' && d.$1.isEmpty) {
+          try {
+            soon = (await app.matches('next')).$1.take(4).toList();
+          } catch (_) {/* the line that nothing is live will do */}
+        }
+        return d;
+      },
       every: (d) => Duration(seconds: widget.show == 'live' ? 10 : d.$1.any((m) => m.live) ? 15 : 120),
       show: (c, d, again) {
         first = d.$1;
         final ids = <String>{};
-        final all = [for (final m in [...d.$1, ...older]) if (ids.add(m.code)) m];
+        final every1 = [for (final m in [...d.$1, ...older]) if (ids.add(m.code)) m];
+        final kinds = <int, String>{for (final m in every1) if (m.series != null) m.series!.id: m.series!.short};
+        final pick = kinds.containsKey(only) ? only : 0;
+        final all = [for (final m in every1) if (pick == 0 || m.series?.id == pick) m];
         final byDay = widget.show == 'next' || widget.show == 'results';
         final days = <String, List<Match>>{};
         for (final m in all) {
@@ -182,7 +200,12 @@ class _MatchesState extends State<_Matches> with AutomaticKeepAliveClientMixin {
         final every = app.config.value.ads.every;
         var n = 0; // matches since the last ad
         return PullList(again: again, id: 'm-${widget.show}', children: [
+          if ((widget.show == 'next' || widget.show == 'results') && kinds.length > 1) SizedBox(
+            height: 46 * MediaQuery.textScalerOf(context).scale(14) / 14,
+            child: ListView(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, children: [for (final k in {0: 'All', ...kinds}.entries) Padding(padding: const EdgeInsets.only(right: 8), child: Choice(k.value, pick == k.key, () => setState(() => only = k.key)))]),
+          ),
           if (all.isEmpty) Note(widget.none),
+          if (all.isEmpty && widget.show == 'live' && soon.isNotEmpty) ...[const Head('Coming up'), ...matchList(soon)],
           for (final e in days.entries) ...[if (e.key.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(4, 10, 0, 8), child: Text(e.key, style: st(18, b: true))), ...matchList(e.value), if ((n += e.value.length) >= every && (n = 0) == 0) AdPlace('list', key: ValueKey('ad-${e.key}'))],
           if (more ?? d.$2) Center(child: busy ? const Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator()) : Pill('Show more', line: true, onTap: next)),
         ]);

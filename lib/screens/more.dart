@@ -7,7 +7,7 @@ import '../widgets.dart';
 import 'fans.dart' show tell;
 import 'score.dart' show refRow;
 
-const appVersion = '1.5.0';
+const appVersion = '1.6.0';
 
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
@@ -33,6 +33,7 @@ class MoreScreen extends StatelessWidget {
               final ok = await Pin.addWidget();
               if (!ok && context.mounted) tell(context, 'Hold a finger on an empty part of the Home Screen, choose Widgets, then CricLoop.');
             }),
+            SwitchListTile(value: app.awake, onChanged: app.setAwake, title: Text('Keep the screen on', style: st(17, b: true)), subtitle: Text('While a live match is open', style: st(14.5, c: p.mu)), activeTrackColor: p.dark ? gold : pine),
             if (Push.on) for (final k in const [('start', 'Toss and start'), ('wkt', 'Wickets and milestones'), ('res', 'Results')])
               SwitchListTile(value: app.tellKinds.contains(k.$1), onChanged: (v) => app.setTell(k.$1, v), title: Text(k.$2, style: st(17, b: true)), subtitle: Text('Notifications for what you follow', style: st(14.5, c: p.mu)), activeTrackColor: p.dark ? gold : pine),
           ]),

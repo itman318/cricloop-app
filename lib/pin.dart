@@ -29,5 +29,8 @@ class Pin {
     return ok;
   }
 
+  /// Keeps the screen of the phone on.
+  static Future<void> awake(bool on) => _call('awake', {'on': on ? '1' : ''});
+
   static Future<bool> addWidget() async => await _call<bool>('widget') ?? false;
 }

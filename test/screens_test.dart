@@ -9,7 +9,8 @@ import 'package:cricloop/screens/live.dart';
 import 'package:cricloop/screens/match.dart';
 import 'package:cricloop/screens/more.dart';
 import 'package:cricloop/screens/series.dart';
-import 'package:cricloop/widgets.dart' show PullList, groundPicture, tableView;
+import 'package:cricloop/screens/start.dart';
+import 'package:cricloop/widgets.dart' show Choice, PullList, groundPicture, tableView;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -108,6 +109,69 @@ void main() {
   testWidgets('home, live on a turned phone and a tablet', (t) async {
     await shot(t, '56-live-turned', const Shell(), client: busySite(3), size: const Size(844, 390));
     await shot(t, '57-live-tablet', const Shell(), client: busySite(3), size: const Size(1000, 1300));
+  });
+  http.Client quiet() {
+    final rest = site();
+    final h = Json.of(obj(jsonDecode(read('home'))));
+    h['matches'] = [for (final x in h['matches'] as List) if (obj(x)['st'] != 'live') x];
+    return MockClient((r) async => r.url.path == '/json/home' ? http.Response.bytes(utf8.encode(jsonEncode(h)), 200)
+        : r.url.path == '/json/matches' && r.url.queryParameters['show'] == 'live' ? http.Response('{"ok":true,"matches":[],"more":false}', 200)
+        : http.Response.fromStream(await rest.send(http.Request('GET', r.url))));
+  }
+  testWidgets('home, nothing live', (t) => shot(t, '60-home-next', const Shell(), client: quiet()));
+  testWidgets('home, choose teams', (t) => shot(t, '61-home-teams', const Shell(), client: quiet(), act: (t) async {
+        await t.tap(find.text('Remind me'));
+        await t.pump();
+        expect(find.text('You will be reminded'), findsOneWidget);
+        await t.drag(find.byType(ListView).first, const Offset(0, -420));
+        await t.pump();
+        await t.tap(find.descendant(of: find.byType(TeamChoice), matching: find.text('Pakistan')));
+        for (var i = 0; i < 6; i++) await t.pump(const Duration(milliseconds: 100));
+        expect(app.isFollowed('team', 1), isTrue);
+        expect(find.text('Done'), findsOneWidget);
+      }));
+  testWidgets('home, nothing live, small phone with large text, and dark', (t) async {
+    await shot(t, '62-next-small', const Shell(), client: quiet(), size: const Size(320, 640), text: 1.35);
+    await shot(t, '63-next-small-teams', const Shell(), client: quiet(), size: const Size(320, 640), text: 1.35, act: (t) => t.drag(find.byType(ListView).first, const Offset(0, -620)));
+    await shot(t, '64-next-dark', const Shell(), client: quiet(), dark: true);
+  });
+  testWidgets('matches, nothing live', (t) => shot(t, '65-no-live', const Shell(start: 1), client: quiet()));
+  testWidgets('results of one series', (t) => shot(t, '66-one-series', const Shell(start: 1), act: (t) async { await tab(t, 'Results'); await t.tap(find.byType(Choice).at(1)); }));
+  testWidgets('the score as a picture', (t) async {
+    for (final (n, c) in const [('live', 'live'), ('done', 'done'), ('next', 'next'), ('test', 'test')]) {
+      await shot(t, '67-picture-$n', MatchScreen(c), act: (t) async { await t.tap(find.byTooltip('Share')); await t.pump(const Duration(milliseconds: 500)); await t.pump(const Duration(milliseconds: 500)); expect(find.text('Share the picture'), findsOneWidget); });
+    }
+    await shot(t, '68-picture-small', const MatchScreen('done'), size: const Size(320, 640), text: 1.35, act: (t) async { await t.tap(find.byTooltip('Share')); await t.pump(const Duration(milliseconds: 500)); await t.pump(const Duration(milliseconds: 500)); });
+  });
+  testWidgets('overs and partnerships further down', (t) async {
+    await shot(t, '69-bars', const MatchScreen('live'), act: (t) async { await tab(t, 'Overs'); await t.drag(find.byType(NestedScrollView), const Offset(0, -420)); });
+    await shot(t, '70-stands', const MatchScreen('done'), act: (t) async { await tab(t, 'Scorecard'); await t.drag(find.byType(NestedScrollView), const Offset(0, -900)); });
+    await shot(t, '71-stands-dark-small', const MatchScreen('done'), dark: true, size: const Size(320, 640), text: 1.35, act: (t) async { await t.ensureVisible(find.widgetWithText(Tab, 'Scorecard')); await t.pump(); await tab(t, 'Scorecard'); await t.drag(find.byType(NestedScrollView), const Offset(0, -1500)); });
+  });
+  testWidgets('a wicket, a six and a fifty light up', (t) async {
+    for (final (n, mark, kind) in const [('wicket', 'W', 'w'), ('six', '6', 'g'), ('fifty', '4', 'g')]) {
+      final j = obj(obj(jsonDecode(read('live')))['match']);
+      var later = false;
+      final c = MockClient((r) async {
+        final m = Json.of(j), l = [for (final i in m['inn'] as List) Json.of(obj(i))];
+        if (later) {
+          final i = l.last;
+          i['comm'] = [...i['comm'] as List, [16, 3, mark, kind, 'Toby Wells to Bilal Butt', 'Big.']];
+          i['balls'] = whole(i['balls']) + 1;
+          if (kind == 'w') { i['w'] = whole(i['w']) + 1; i['fow'] = [...i['fow'] as List, {'s': '160/3', 'n': 'Bilal Butt', 'o': '16.3'}]; }
+          if (n == 'six') i['r'] = whole(i['r']) + 6;
+          if (n == 'fifty') i['bat'] = [for (final b in i['bat'] as List) {...obj(b), if (obj(b)['n'] == 'Bilal Butt') 'r': 51}];
+        }
+        return http.Response.bytes(utf8.encode(jsonEncode({'ok': true, 'match': {...m, 'inn': l}})), 200);
+      });
+      await shot(t, '72-moment-$n', const MatchScreen('live'), client: c, act: (t) async {
+        later = true;
+        await t.pump(const Duration(seconds: 9));
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 100));
+        expect(find.text(const {'wicket': 'WICKET', 'six': 'SIX', 'fifty': '50'}[n]!), findsOneWidget);
+      });
+    }
   });
   testWidgets('home below', (t) => shot(t, '02-home-below', const Shell(), act: (t) => t.drag(find.byType(ListView).first, const Offset(0, -620))));
   testWidgets('home dark, following', (t) => shot(t, '03-home-dark', const Shell(), dark: true, follows: {'team:1': 'Pakistan'}));

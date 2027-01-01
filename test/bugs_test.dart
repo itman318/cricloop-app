@@ -73,6 +73,40 @@ void main() {
     await close(t);
   });
 
+  testWidgets('the screen stays on only while a live match is open', (t) async {
+    final calls = <String>[];
+    const phone = MethodChannel('cricloop/score');
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(phone, (c) async { if (c.method == 'awake') calls.add(str(obj(c.arguments)['on'])); return true; });
+    addTearDown(() => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(phone, null));
+    await open(t, const MatchScreen('live'), (_) => null);
+    expect(calls, ['1']);
+    await wait(t, 20);
+    expect(calls, ['1']);
+    await close(t);
+    expect(calls, ['1', '']);
+    await open(t, const MatchScreen('done'), (_) => null);
+    await close(t);
+    expect(calls, ['1', '']);
+  });
+
+  testWidgets('words that found something come back in an empty search', (t) async {
+    await open(t, Builder(builder: (c) => Center(child: TextButton(onPressed: () => Navigator.pushNamed(c, '/search'), child: const Text('go')))), (_) => null);
+    await t.tap(find.text('go'));
+    await wait(t, 1);
+    await t.enterText(find.byType(TextField), 'paki');
+    await wait(t, 2);
+    Navigator.pop(t.element(find.byType(TextField)));
+    await wait(t, 1);
+    expect(app.sought, ['paki']);
+    await t.tap(find.text('go'));
+    await wait(t, 1);
+    await t.tap(find.text('paki'));
+    await wait(t, 1);
+    expect(find.text('Teams'), findsOneWidget);
+    expect(t.takeException(), isNull);
+    await close(t);
+  });
+
   testWidgets('live cards keep their place, the open one stays open, and only the near ones are asked for', (t) async {
     var h = busy(4);
     final asked = await open(t, const Shell(), (u) {

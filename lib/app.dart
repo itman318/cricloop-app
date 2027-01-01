@@ -95,6 +95,17 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Keep the screen on while a live match is open.
+  bool get awake => prefs.getBool('awake') ?? true;
+  void setAwake(bool on) {
+    prefs.setBool('awake', on);
+    notifyListeners();
+  }
+
+  /// The last words that found something, the newest first.
+  List<String> get sought => prefs.getStringList('sought') ?? const [];
+  void seek(String q) => prefs.setStringList('sought', [q, for (final s in sought) if (s.toLowerCase() != q.toLowerCase()) s].take(6).toList());
+
   bool get remind => prefs.getBool('remind') ?? true;
   void setRemind(bool on) {
     prefs.setBool('remind', on);
