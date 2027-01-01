@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:cricloop/app.dart';
@@ -208,6 +209,29 @@ void main() {
   test('the topics of what is followed', () {
     expect(Push.topics(['team:1', 'match:22', 'player:7', 'club:3'], {'wkt', 'res'}), {'news', 't1.wkt', 't1.res', 'm22.wkt', 'm22.res', 'p7.wkt', 'p7.res'});
     expect(Push.topics(['team:1'], {'wkt'}, on: false), isEmpty);
+  });
+
+  test('topics settle on the newest wish, also when a round is slow', () async {
+    SharedPreferences.setMockInitialValues({'topics': ['news', 't9.wkt']});
+    app = AppState(await SharedPreferences.getInstance());
+    final old = Push.carry, at = <String>{'news', 't9.wkt'};
+    addTearDown(() => Push.carry = old);
+    final gate = Completer<void>();
+    Push.carry = (t, join) async {
+      await gate.future;
+      join ? at.add(t) : at.remove(t);
+    };
+    var want = {'news', 't1.wkt', 't2.wkt'};
+    final first = Push.settle(() => want);
+    want = {'news', 't2.wkt'}; // team 1 is unfollowed while the phone is still on its way to Google
+    final second = Push.settle(() => want);
+    gate.complete();
+    await Future.wait([first, second]);
+    expect(at, want);
+    expect(app.prefs.getStringList('topics')!.toSet(), want);
+    Push.carry = (t, join) async => throw const FormatException('no connection');
+    await Push.settle(() => {'news', 't5.wkt'});
+    expect(app.prefs.getStringList('topics')!.toSet(), want, reason: 'nothing was joined, so nothing is written down');
   });
 
   test('which ad comes where', () {

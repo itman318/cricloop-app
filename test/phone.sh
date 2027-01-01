@@ -25,6 +25,10 @@ python3 test/find.py tap "Keep the score in"; sleep 5; adb shell input keyevent 
 adb shell dumpsys notification --noredact | grep -A45 "pkg=com.cricloop.app" | grep -qE "android.title=.*[0-9]+/[0-9]+"; ok $? "the score stands in the notification bar"
 adb shell dumpsys activity services com.cricloop.app | grep -q "isForeground=true"; ok $? "and is kept there by Android"
 adb shell am start -W -n com.cricloop.app/.MainActivity >/dev/null; sleep 3; python3 test/find.py tap "Take the score out"; sleep 3; ! adb shell dumpsys activity services com.cricloop.app | grep -q "isForeground=true"; ok $? "and it goes away again"
+xy=$(python3 test/find.py tap "Keep the score in" | grep -oE "\[[0-9, ]+\]" | python3 -c "b=eval(input());print((b[0]+b[2])//2,(b[1]+b[3])//2)"); sleep 1
+pid=$(adb shell pidof com.cricloop.app); adb shell "for i in 1 2 3 4 5 6 7 8 9 10 11 12 13; do input tap $xy; done"; sleep 12
+[ -n "$pid" ] && [ "$(adb shell pidof com.cricloop.app)" = "$pid" ]; ok $? "pressing the pin again and again does not close the app"
+adb shell dumpsys activity services com.cricloop.app | grep -q "isForeground=true" && python3 test/find.py tap "Take the score out"; sleep 2
 adb shell input swipe 500 1700 500 500 300; sleep 2; shot 4-commentary
 adb shell input keyevent 4; sleep 2; front; ok $? "back stays in the app"
 at 50 95; sleep 3; shot 5-score

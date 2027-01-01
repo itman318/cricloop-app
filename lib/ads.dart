@@ -17,16 +17,22 @@ class Ads {
   static Future<bool> ready() => _ready ??= _start();
   static Future<bool> _start() async {
     try {
+      var answered = false;
       final asked = Completer<void>();
       ConsentInformation.instance.requestConsentInfoUpdate(ConsentRequestParameters(), () async {
+        answered = true;
         await ConsentForm.loadAndShowConsentFormIfRequired((_) {});
         if (!asked.isCompleted) asked.complete();
       }, (_) { if (!asked.isCompleted) asked.complete(); });
       await asked.future.timeout(const Duration(seconds: 90), onTimeout: () {});
-      if (!await ConsentInformation.instance.canRequestAds()) return false;
+      if (!await ConsentInformation.instance.canRequestAds()) {
+        if (!answered) _ready = null; // Google was out of reach, so nobody has been asked yet
+        return false;
+      }
       await MobileAds.instance.initialize();
       return true;
     } catch (_) {
+      _ready = null; // the next place for an ad tries again
       return false;
     }
   }
@@ -49,17 +55,30 @@ class _AdPlaceState extends State<AdPlace> {
   late final int turn = Ads.turn++;
   OwnAd? own;
   BannerAd? banner;
-  bool shown = false, asked = false;
+  bool shown = false, asked = false, late = false;
   Timer? look;
+
+  @override
+  void initState() {
+    super.initState();
+    app.config.addListener(fill); // a cold start can show this page before the site has said what is on
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (asked || !app.showAds) return;
+    fill();
+    late = true;
+  }
+
+  void fill() {
+    if (!mounted || asked || !app.showAds) return;
     asked = true;
+    final first = !late;
     final plan = app.config.value.ads;
     own = plan.pick(widget.slot, turn);
     if (own != null) {
+      if (!first) setState(() {});
       look = Timer(const Duration(seconds: 1), () { if (mounted) Ads.seen(own!.id); });
       return;
     }
@@ -79,6 +98,7 @@ class _AdPlaceState extends State<AdPlace> {
 
   @override
   void dispose() {
+    app.config.removeListener(fill);
     look?.cancel();
     banner?.dispose();
     super.dispose();

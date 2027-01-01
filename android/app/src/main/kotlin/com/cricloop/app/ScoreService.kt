@@ -33,9 +33,12 @@ class ScoreService : Service() {
             true
         } catch (_: Exception) { false }
 
+        /** Asked in the same line as start: to end the service before it has shown its notification closes the whole app. */
         fun stop(c: Context) {
+            val i = Intent(c, ScoreService::class.java)
+            val on = code.isNotEmpty()
             code = ""
-            c.stopService(Intent(c, ScoreService::class.java))
+            if (on) try { c.startService(i.setAction("stop")) } catch (_: Exception) { c.stopService(i) }
         }
     }
 

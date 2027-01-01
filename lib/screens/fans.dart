@@ -23,7 +23,14 @@ class _PickBoxState extends State<PickBox> {
   @override
   void initState() {
     super.initState();
+    app.config.addListener(look); // a cold start from a link can be here before the site has said what is on
     look();
+  }
+
+  @override
+  void dispose() {
+    app.config.removeListener(look);
+    super.dispose();
   }
 
   @override

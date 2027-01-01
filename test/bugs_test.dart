@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'package:cricloop/ads.dart';
 import 'package:cricloop/app.dart';
 import 'package:cricloop/main.dart';
 import 'package:cricloop/models.dart';
@@ -58,6 +59,18 @@ void main() {
   }
 
   Future<void> close(WidgetTester t) => t.pumpWidget(const SizedBox());
+
+  testWidgets('a match opened from a link before the site said what is on still gets its vote box and its ad', (t) async {
+    await open(t, const MatchScreen('next'), (_) => null);
+    expect(find.text('Who will win?'), findsNothing);
+    await app.readConfig();
+    await wait(t, 1);
+    expect(find.text('Who will win?', skipOffstage: false), findsOneWidget);
+    expect(find.byType(SponsorCard, skipOffstage: false), findsWidgets);
+    await wait(t, 2);
+    expect(t.takeException(), isNull);
+    await close(t);
+  });
 
   testWidgets('the app rests while it is not on the screen', (t) async {
     Completer<void>? slow;
