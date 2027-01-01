@@ -42,7 +42,8 @@ class Moment extends StatefulWidget {
 }
 
 class _MomentState extends State<Moment> with SingleTickerProviderStateMixin {
-  late final run = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600));
+  // on a phone with animations off it must stay as long, or it is only a red blink
+  late final run = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600), animationBehavior: AnimationBehavior.preserve);
   (String, String) say = ('', '');
 
   @override

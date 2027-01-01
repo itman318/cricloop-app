@@ -5,6 +5,7 @@ import 'package:cricloop/ads.dart';
 import 'package:cricloop/app.dart';
 import 'package:cricloop/main.dart';
 import 'package:cricloop/models.dart';
+import 'package:cricloop/moment.dart';
 import 'package:cricloop/screens/browse.dart';
 import 'package:cricloop/screens/live.dart';
 import 'package:cricloop/screens/match.dart';
@@ -323,5 +324,20 @@ void main() {
     await tab(t, 'Overs');
     expect(find.text('New Zealand, innings 4, over by over'), findsOneWidget);
     await close(t);
+  });
+
+  testWidgets('with animations off on the phone a wicket still stays long enough to read', (t) async {
+    t.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    FullMatch at(int w, int balls) => FullMatch({'code': 'a1b2', 'st': 'live', 'inn': [{'t': 0, 'no': 1, 'r': 90, 'w': w, 'o': '10', 'balls': balls, 'limit': 20}]});
+    Widget on(FullMatch m) => MaterialApp(home: Scaffold(body: Moment(m, child: const SizedBox(width: 400, height: 300))));
+    await t.pumpWidget(on(at(2, 60)));
+    expect(find.text('WICKET'), findsNothing);
+    await t.pumpWidget(on(at(3, 61)));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 1800));
+    expect(find.text('WICKET'), findsOneWidget);
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('WICKET'), findsNothing);
   });
 }
