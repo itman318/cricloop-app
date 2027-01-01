@@ -278,6 +278,8 @@ void main() {
       expect(l.length, 4);
       expect({for (final x in l) x.$1.name}.length, 2);
       expect(stars(m('next')), isEmpty);
+      final both = FullMatch({'code': 'a1b2', 'st': 'completed', 'inn': [inn({'bat': [{'id': 5, 'n': 'Y', 'r': 59, 'b': 46}]}), {...inn({'bowl': [{'id': 5, 'n': 'Y', 'o': '4', 'r': 28, 'w': 3}, {'id': 6, 'n': 'Z', 'o': '4', 'r': 30, 'w': 2}]}), 't': 1}]});
+      expect([for (final x in stars(both)) x.$4], ['59 (46), 3/28']);
     });
     test('big moments', () {
       FullMatch at(Map<String, Object> x, [String st = 'live']) => FullMatch({'code': 'a1b2', 'st': st, 'inn': [inn(x)]});

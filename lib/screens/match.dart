@@ -226,7 +226,7 @@ class _CommentaryState extends State<Commentary> {
     final top = <Widget>[
       if (n != null && (n.bat.isNotEmpty || n.bowl.isNotEmpty)) ...[
         if (n.bat.isNotEmpty)
-          Grid('Batting', const [('R', 40), ('B', 40), ('4s', 30), ('6s', 30), ('SR', 52)], [for (final b in n.bat) GridLine(b.on ? '${b.name} *' : b.name, ['${b.runs}', '${b.balls}', '${b.fours}', '${b.sixes}', b.rate], lead: Face(b.name, m.photos[b.id] ?? '', size: 30), onTap: () => openPlayer(context, b.id))]),
+          Grid('Batting', const [('R', 40), ('B', 40), ('4s', 30), ('6s', 30), ('SR', 52)], [for (final b in n.bat) GridLine(b.on ? '${b.name}\u00a0*' : b.name, ['${b.runs}', '${b.balls}', '${b.fours}', '${b.sixes}', b.rate], lead: Face(b.name, m.photos[b.id] ?? '', size: 30), onTap: () => openPlayer(context, b.id))]),
         const SizedBox(height: 10),
         if (n.bowl.isNotEmpty) bowling(context, n.bowl, m.photos),
         if (n.stand.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(4, 10, 4, 0), child: Text.rich(TextSpan(text: 'Partnership ', style: st(15, c: p.mu), children: [TextSpan(text: n.stand, style: st(15, b: true, c: p.tx))]))),
@@ -300,7 +300,7 @@ class BestPlayer extends StatelessWidget {
 }
 
 Widget bowling(BuildContext c, List<Bowl> l, [Map<int, String>? photos]) => Grid('Bowling', const [('O', 40), ('M', 28), ('R', 36), ('W', 30), ('Econ', 52)], strong: 3, [
-      for (final b in l) GridLine(b.on ? '${b.name} *' : b.name, [b.overs, '${b.maidens}', '${b.runs}', '${b.wickets}', b.economy], lead: photos == null ? null : Face(b.name, photos[b.id] ?? '', size: 30), onTap: () => openPlayer(c, b.id)),
+      for (final b in l) GridLine(b.on ? '${b.name}\u00a0*' : b.name, [b.overs, '${b.maidens}', '${b.runs}', '${b.wickets}', b.economy], lead: photos == null ? null : Face(b.name, photos[b.id] ?? '', size: 30), onTap: () => openPlayer(c, b.id)),
     ]);
 
 /* ---------- scorecard ---------- */

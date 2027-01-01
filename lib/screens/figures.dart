@@ -116,8 +116,17 @@ List<(Team, int, String, String)> stars(FullMatch m) {
         }
       }
     }
-    if (bat != null && bat.runs > 0) out.add((m.side(n), bat.id, bat.name, '${bat.runs} (${bat.balls})'));
-    if (bowl != null && bowl.wickets > 0) out.add((m.side(n), bowl.id, bowl.name, '${bowl.wickets}/${bowl.runs} (${bowl.overs})'));
+    if (bat != null && bat.runs > 0) {
+      // wickets of the same player go beside the runs
+      Bowl? also;
+      for (final i in l) {
+        for (final b in i.bowl) {
+          if (i.team != n && b.id > 0 && b.id == bat.id && b.wickets > (also?.wickets ?? 0)) also = b;
+        }
+      }
+      out.add((m.side(n), bat.id, bat.name, ['${bat.runs} (${bat.balls})', if (also != null) '${also.wickets}/${also.runs}'].join(', ')));
+    }
+    if (bowl != null && bowl.wickets > 0 && (bowl.id == 0 || bowl.id != bat?.id)) out.add((m.side(n), bowl.id, bowl.name, '${bowl.wickets}/${bowl.runs} (${bowl.overs})'));
   }
   return out;
 }
