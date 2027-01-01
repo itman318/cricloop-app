@@ -17,7 +17,7 @@ at 45 28; sleep 6; shot 03-match
 # red or gold at the left edge of the score, where the field is dark green otherwise
 for i in $(seq 1 2000); do [ $SECONDS -gt ${end:=$((SECONDS+420))} ] && break
   adb exec-out screencap > m.raw; [ $((i % 150)) = 0 ] && adb exec-out screencap -p > phone/see-$i.png
-  if python3 -c "d=open('m.raw','rb').read();import struct,sys;w,h=struct.unpack('<II',d[:8]);o=len(d)-w*h*4+(700*w+30)*4;sys.exit(0 if d[o]>150 else 1)"; then adb exec-out screencap -p > phone/moment-$i.png; n=$((${n:-0}+1)); [ $n -ge 4 ] && break; fi
+  if python3 test/flash.py phone/moment-$i.png; then n=$((${n:-0}+1)); sleep 3; [ $n -ge 5 ] && break; fi
 done
 adb exec-out screencap -p > phone/after.png
 ls phone | grep -q moment; ok $? "a big moment lights up in the real match"
