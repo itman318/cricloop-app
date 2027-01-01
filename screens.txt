@@ -1,0 +1,56 @@
+00:00 +0: loading /home/runner/work/cricloop-app/cricloop-app/test/screens_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: home
+00:00 +1: home, four live matches
+00:01 +2: home, the next live match
+00:01 +3: home, a live match without its players yet
+00:01 +4: home, the players are on their way
+00:02 +5: home, one live match, dark
+00:02 +6: home, live on a small phone with large text
+00:02 +7: home, live on a turned phone and a tablet
+00:03 +8: home below
+00:03 +9: home dark, following
+00:03 +10: matches
+00:03 +11: results
+00:03 +12: live match
+00:03 +13: live match, scrolled
+00:04 +14: wickets only
+00:04 +15: scorecard
+00:04 +16: overs
+00:04 +17: squads dark
+00:04 +18: finished match
+00:04 +19: test match dark
+00:05 +20: match to come
+00:05 +21: series list
+00:05 +22: series table
+00:05 +23: series stats
+00:05 +24: knockout
+00:05 +25: team
+00:05 +26: player
+00:06 +27: story
+00:06 +28: search
+00:06 +29: following
+00:06 +30: following nothing
+00:06 +31: score
+00:06 +32: more
+00:06 +33: address
+00:06 +34: no connection
+00:07 +35: small phone, large text: home
+00:07 +36: small phone, large text: match
+00:07 +37: small phone, large text: scorecard
+00:07 +38: home with a sponsor
+00:07 +39: results with a sponsor
+00:07 +40: vote before the match
+00:07 +41: head to head
+00:08 +42: leaderboard
+00:08 +43: rankings dark
+00:08 +44: more with every part on
+00:08 +45: live match with every part on
+00:08 +46: small phone, large text: vote, table, ranks
+00:08 +47: the open tab stays open when a new tab appears
+00:09 +48: scores come back by themselves after the signal does
+00:09 +49: a turned phone and a tablet
+00:10 +50: titles stay below the status bar
+00:11 +51: more screens fit a small phone
+00:12 +52: (tearDownAll)
+00:12 +52: All tests passed!
