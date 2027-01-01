@@ -8,6 +8,7 @@ adb shell input tap 540 1464; sleep 3; adb shell input text "http://10.0.2.2:808
 for round in off on; do
   [ $round = on ] && { for k in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $k 1; done; adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; sleep 8; }
   adb shell input tap 486 528; sleep 7; adb exec-out screencap -p > phone/$round-open.png
-  touch wicket; end=$((SECONDS + 16)); while [ $SECONDS -lt $end ]; do adb exec-out screencap > m.raw; python3 test/flash.py phone/$round-wicket.png && echo "$round lit $(date +%T.%N)" || echo "$round dark $(date +%T.%N)"; done | tee -a phone/times.txt; rm -f wicket; adb exec-out screencap -p > phone/$round-after.png
+  adb shell screenrecord --time-limit 14 --size 540x1200 /sdcard/$round.mp4 & R=$!; sleep 1; touch wicket; wait $R; rm -f wicket; adb pull /sdcard/$round.mp4 phone/$round.mp4; adb exec-out screencap -p > phone/$round-after.png
+  which ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null; }; ffmpeg -loglevel error -i phone/$round.mp4 -vf fps=5 phone/$round-%03d.jpg
 done
 kill $S; cp site.log phone/; exit 0
