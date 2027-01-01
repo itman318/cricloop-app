@@ -278,7 +278,7 @@ void main() {
     await t.tap(find.byTooltip('Clear'));
     await wait(t, 1);
     expect(asked.where((u) => u.queryParameters['q'] == 'paki'), isEmpty);
-    expect(find.text('Type at least two letters.'), findsOneWidget);
+    expect(find.text('Search for a team, a player or a series.'), findsOneWidget);
     await close(t);
   });
 
