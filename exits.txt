@@ -1,0 +1,1 @@
+          process=com.cricloop.app reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0

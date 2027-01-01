@@ -1,0 +1,31 @@
+PASS installs
+Starting: Intent { cmp=com.cricloop.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.cricloop.app/.MainActivity
+TotalTime: 1970
+WaitTime: 2258
+Complete
+PASS opens
+PASS the address is checked and the home screen loads
+FAIL a swipe brings the next live match
+FAIL a card opens its match
+FAIL the score stands in the notification bar
+FAIL and is kept there by Android
+PASS and it goes away again
+PASS pressing the pin again and again does not close the app
+FAIL back stays in the app
+FAIL scoring opens inside the app
+FAIL a picture of the score opens the share list
+FAIL choosing a logo opens the pictures of the phone
+FAIL back closes the scoring page
+FAIL the widget is on the Home Screen
+PASS turns sideways
+PASS opens again and remembers the address
+FAIL following asks what is on
+FAIL the reminder comes with the app closed
+FAIL tapping it opens the app
+PASS no crash
+PASS Android has no crash on record for the app
+PASS the app is not stopped by the phone
+PASS no errors from the app

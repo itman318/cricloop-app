@@ -1,0 +1,171 @@
+01-01 07:25:12.121  1048  1400 D ImsResolver: maybeAddedImsService, packageName: com.cricloop.app
+01-01 07:25:12.122   835   835 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: com.cricloop.app, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+01-01 07:25:12.149  1048  1048 D CarrierSvcBindHelper: onPackageModified: com.cricloop.app
+01-01 07:25:12.156  1048  1400 D ImsResolver: maybeAddedImsService, packageName: com.cricloop.app
+01-01 07:25:12.219   521  2178 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.cricloop.app/.MainActivity} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+01-01 07:25:12.226   833   864 V WindowManagerShell: Transition requested: android.os.BinderProxy@f772c11 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.cricloop.app/.MainActivity } baseActivity=Comp
+01-01 07:25:12.259   521   549 I ActivityManager: Start proc 5701:com.cricloop.app/u0a192 for next-top-activity {com.cricloop.app/com.cricloop.app.MainActivity}
+01-01 07:25:12.317  5701  5701 I om.cricloop.app: Using CollectorTypeCC GC.
+01-01 07:25:12.320  5701  5701 W om.cricloop.app: Unexpected CPU variant for x86: x86_64.
+01-01 07:25:12.320  5701  5701 W om.cricloop.app: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+01-01 07:25:12.321  5701  5701 E om.cricloop.app: Not starting debugger since process cannot load the jdwp agent.
+01-01 07:25:12.425   521  2468 D CoreBackPreview: Window{9d0eb4e u0 Splash Screen com.cricloop.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@3dfe862, mPriority=0, mIsAnimationCallback=false}
+01-01 07:25:12.430  5701  5701 D nativeloader: Configuring clns-6 for other apk /data/app/~~r5jaV12C786rGcO13tTbHw==/com.cricloop.app-hm6JcYFpyN6ZH4hkqLPuig==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~r5jaV12C786rGcO13tTbHw==/com.cricloop.app-hm6JcYFpyN6ZH4hkqLPuig==
+01-01 07:25:12.534   521   547 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.cricloop.app/com.cricloop.app.ScoreWidget} won't be persisted.
+01-01 07:25:12.546  1691  1691 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.cricloop.app], userId:[0], reason:[package is added.].
+01-01 07:25:12.557  5701  5701 V GraphicsEnvironment: ANGLE GameManagerService for com.cricloop.app: false
+01-01 07:25:12.557  5701  5701 V GraphicsEnvironment: com.cricloop.app is not listed in per-application setting
+01-01 07:25:12.652   521   538 V WindowManager: Sent Transition #7 createdAt=01-01 07:25:12.149 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.cricloop.app/.MainActivity } baseActivity=Co
+01-01 07:25:12.677   521   538 V WindowManager:     info={id=7 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{4b417eb Task{86b4bd5 #8 type=standard I=com.cricloop.app/.MainActivity}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x5e9a665 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) 
+01-01 07:25:12.850  5701  5701 W om.cricloop.app: type=1400 audit(0.0:48): avc:  denied  { read } for  name="max_map_count" dev="proc" ino=64969 scontext=u:r:untrusted_app:s0:c192,c256,c512,c768 tcontext=u:object_r:proc_max_map_count:s0 tclass=file permissive=0 app=com.cricloop.app
+01-01 07:25:13.043  5248  5737 I BlockstoreStorage: Clearing Blockstore Data for package com.cricloop.app [CONTEXT service_id=258 ]
+01-01 07:25:13.135  1691  1691 I AiAiEcho: AppFetcherImpl onPackageChanged com.cricloop.app.
+01-01 07:25:13.136  1691  3378 I AiAiEcho: AppIndexer Package:[com.cricloop.app] UserProfile:[0] Enabled:[true].
+01-01 07:25:13.136  1691  3378 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.cricloop.app], userId:[0], reason:[package is updated.].
+01-01 07:25:13.214   521  2730 D CoreBackPreview: Window{644360b u0 com.cricloop.app/com.cricloop.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@c8a5f53, mPriority=0, mIsAnimationCallback=false}
+01-01 07:25:13.575  1048  1048 D CarrierSvcBindHelper: onPackageModified: com.cricloop.app
+01-01 07:25:13.590  1048  1400 D ImsResolver: maybeAddedImsService, packageName: com.cricloop.app
+01-01 07:25:13.658  1691  1691 I AiAiEcho: AppFetcherImpl onPackageChanged com.cricloop.app.
+01-01 07:25:13.659  1691  2680 I AiAiEcho: AppIndexer Package:[com.cricloop.app] UserProfile:[0] Enabled:[true].
+01-01 07:25:13.659  1691  2680 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.cricloop.app], userId:[0], reason:[package is updated.].
+01-01 07:25:13.659  5248  5524 I IntentFilterIntentOp: Verification 4 complete. Success:false. Failed hosts:cricloop.hushavia.com. [CONTEXT service_id=244 ]
+01-01 07:25:13.879  5701  5734 E BLASTBufferQueue: [SurfaceView[com.cricloop.app/com.cricloop.app.MainActivity]#1](f:0,a:0) rejecting buffer:active_size=1080x2400, requested_size=1080x2400 buffer{size=1080x2337 transform=0}
+01-01 07:25:14.178   521   538 I ActivityTaskManager: Displayed com.cricloop.app/.MainActivity for user 0: +1s970ms
+01-01 07:25:14.183   521   538 I ActivityTaskManager: Fully drawn com.cricloop.app/.MainActivity: +1s970ms
+01-01 07:25:14.203   521  2477 I ImeTracker: com.cricloop.app:7e8a2087: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+01-01 07:25:14.203   521  2477 I ImeTracker: com.cricloop.app:7e8a2087: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-01 07:25:14.404   521  2601 W InputManager-JNI: Input channel object '9d0eb4e Splash Screen com.cricloop.app (client)' was disposed without first being removed with the input manager!
+01-01 07:25:14.511  1588  1588 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintTex
+01-01 07:25:18.779  5701  5825 D ProfileInstaller: Installing profile for com.cricloop.app
+01-01 07:25:22.912  5701  5712 I om.cricloop.app: Explicit concurrent copying GC freed 16331(1080KB) AllocSpace objects, 3(120KB) LOS objects, 49% free, 2607KB/5215KB, paused 23us,8us total 5.206ms
+01-01 07:25:23.121  5701  5701 I ImeTracker: com.cricloop.app:b6f88ad: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+01-01 07:25:23.123  1588  1588 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x11(Uri) imeOptions=0x2000002 privateImeOptions=null actionName=GO actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=nul
+01-01 07:25:23.126  1588  1588 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0x11(Uri) imeOptions=0x2000002 privateImeOptions=null actionName=GO actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hint
+01-01 07:25:23.160   521   890 D ContentCapturePerUserService: Notified activity assist data for activity: Token{48490b6 ActivityRecord{7d8c571 u0 com.cricloop.app/.MainActivity t8}} without a session Id
+01-01 07:25:23.391  1588  1588 I AndroidIME: AbstractIme.onActivate():86 LatinIme.onActivate() : EditorInfo = inputType=0x11(Uri) imeOptions=0x2000002 privateImeOptions=null actionName=GO actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packa
+01-01 07:25:23.433   521  2686 D CoreBackPreview: Window{644360b u0 com.cricloop.app/com.cricloop.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@93eb1db, mPriority=0, mIsAnimationCallback=false}
+01-01 07:25:24.903  5701  5701 I ImeTracker: com.cricloop.app:b6f88ad: onShown
+01-01 07:25:27.027  5701  5967 I om.cricloop.app: Explicit concurrent copying GC freed 7164(350KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 2611KB/5223KB, paused 34us,7us total 6.720ms
+01-01 07:25:27.330  1588  1588 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x11(Uri) imeOptions=0x2000002 privateImeOptions=null actionName=GO actionLabel=null actionId=0 initialSelStart=2 initialSelEnd=2 initialCapsMode=0x0 hintText=nul
+01-01 07:25:27.346  1588  1588 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0x11(Uri) imeOptions=0x2000002 privateImeOptions=null actionName=GO actionLabel=null actionId=0 initialSelStart=2 initialSelEnd=2 initialCapsMode=0x0 hint
+01-01 07:25:27.384  1588  1588 I AndroidIME: AbstractIme.onActivate():86 LatinIme.onActivate() : EditorInfo = inputType=0x11(Uri) imeOptions=0x2000002 privateImeOptions=null actionName=GO actionLabel=null actionId=0 initialSelStart=2 initialSelEnd=2 initialCapsMode=0x0 hintText=null label=null packa
+01-01 07:25:28.003  1588  1588 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x11(Uri) imeOptions=0x2000002 privateImeOptions=null actionName=GO actionLabel=null actionId=0 initialSelStart=5 initialSelEnd=5 initialCapsMode=0x0 hintText=nul
+01-01 07:25:28.011  1588  1588 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0x11(Uri) imeOptions=0x2000002 privateImeOptions=null actionName=GO actionLabel=null actionId=0 initialSelStart=5 initialSelEnd=5 initialCapsMode=0x0 hint
+01-01 07:25:28.030  1588  1588 I AndroidIME: AbstractIme.onActivate():86 LatinIme.onActivate() : EditorInfo = inputType=0x11(Uri) imeOptions=0x2000002 privateImeOptions=null actionName=GO actionLabel=null actionId=0 initialSelStart=5 initialSelEnd=5 initialCapsMode=0x0 hintText=null label=null packa
+01-01 07:25:30.306  5701  5701 I ImeTracker: com.cricloop.app:f4a1ea61: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+01-01 07:25:30.379   521   891 D CoreBackPreview: Window{644360b u0 com.cricloop.app/com.cricloop.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@2712e72, mPriority=0, mIsAnimationCallback=false}
+01-01 07:25:30.396  5701  5701 I ImeTracker: com.cricloop.app:65c59d63: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+01-01 07:25:30.401   521   891 I ImeTracker: com.cricloop.app:65c59d63: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-01 07:25:30.401  5701  5701 I ImeTracker: com.cricloop.app:f4a1ea61: onHidden
+01-01 07:25:30.416  1588  1588 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintTex
+01-01 07:25:35.200  5701  5701 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.cricloop.app>
+01-01 07:25:38.672  5701  5967 I om.cricloop.app: Explicit concurrent copying GC freed 15937(670KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 2632KB/5264KB, paused 19us,9us total 4.808ms
+01-01 07:25:40.674  5701  5701 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.cricloop.app>
+01-01 07:25:42.302  5701  5967 I om.cricloop.app: Explicit concurrent copying GC freed 8369(676KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 2621KB/5242KB, paused 21us,8us total 5.093ms
+01-01 07:26:01.467  5248  5747 I AppLinksAsyncVerifierV2: Verification result: checking for a statement with source https://cricloop.hushavia.com, relation delegate_permission/common.handle_all_urls, and target com.cricloop.app --> false. [CONTEXT service_id=244 ]
+01-01 07:26:01.467  5248  6244 I AppLinksHostsVerifierV2: Verification com.cricloop.app complete. Successful hosts: . Failed hosts: cricloop.hushavia.com. Error hosts: . [CONTEXT service_id=244 ]
+01-01 07:26:08.762  5701  5967 I om.cricloop.app: Explicit concurrent copying GC freed 12961(1016KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 2637KB/5274KB, paused 16us,8us total 4.352ms
+01-01 07:26:30.911   521   538 V WindowManager:     info={id=8 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{69a0b92 Task{6297fac #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0xd10419b sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{R
+01-01 07:26:35.624  5701  5713 I om.cricloop.app: Explicit concurrent copying GC freed 7330(351KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 2640KB/5280KB, paused 15us,9us total 4.343ms
+01-01 07:26:35.933   521  2472 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.cricloop.app/.MainActivity} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=2
+01-01 07:26:36.019   833   864 V WindowManagerShell: Transition requested: android.os.BinderProxy@f9774e2 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.cricloop.app/.MainActivity } baseActivity=Comp
+01-01 07:26:36.078   833   864 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{com.cricloop.app/com.cricloop.app.MainActivity}
+01-01 07:26:36.108   521   538 V WindowManager: Sent Transition #9 createdAt=01-01 07:26:35.927 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.cricloop.app/.MainActivity } baseActivity=Co
+01-01 07:26:36.108   521   538 V WindowManager:     info={id=9 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{4b417eb Task{86b4bd5 #8 type=standard I=com.cricloop.app/.MainActivity}}} m=TO_FRONT f=MOVE_TO_TOP leash=Surface(name=Task=8)/@0x5e9a665 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1
+01-01 07:26:36.644   521   905 I ImeTracker: com.cricloop.app:a9f44634: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+01-01 07:26:36.644   521   905 I ImeTracker: com.cricloop.app:a9f44634: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-01 07:26:36.696  1588  1588 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintTex
+01-01 07:27:33.932  5701  5711 I om.cricloop.app: Explicit concurrent copying GC freed 14711(885KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 2647KB/5294KB, paused 20us,7us total 5.318ms
+01-01 07:27:33.981   833   864 V WindowManagerShell: Transition requested: android.os.BinderProxy@b87944d TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.cricloop.app/.MainActivity } baseActivity=nu
+01-01 07:27:34.346   521   538 V WindowManager: Sent Transition #10 createdAt=01-01 07:27:33.981 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.cricloop.app/.MainActivity } baseActivity
+01-01 07:27:34.346   521   538 V WindowManager:     info={id=10 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{69a0b92 Task{6297fac #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xd10419b sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken
+01-01 07:27:34.755   521   534 D CoreBackPreview: Window{644360b u0 com.cricloop.app/com.cricloop.app.MainActivity}: Setting back callback null
+01-01 07:27:34.771   521   534 W InputManager-JNI: Input channel object '644360b com.cricloop.app/com.cricloop.app.MainActivity (client)' was disposed without first being removed with the input manager!
+01-01 07:27:39.403  5701  5967 I om.cricloop.app: Explicit concurrent copying GC freed 5229(204KB) AllocSpace objects, 1(20KB) LOS objects, 24% free, 2618KB/3491KB, paused 16us,8us total 4.261ms
+01-01 07:27:44.398   521   611 D ActivityManager: freezing 5701 com.cricloop.app
+01-01 07:28:05.213   521   534 D ActivityManager: sync unfroze 5701 com.cricloop.app for 19
+01-01 07:28:05.247  5701  6939 I om.cricloop.app: Explicit concurrent copying GC freed 3924(171KB) AllocSpace objects, 1(20KB) LOS objects, 24% free, 2591KB/3454KB, paused 29us,8us total 7.349ms
+01-01 07:28:15.292   521   611 D ActivityManager: freezing 5701 com.cricloop.app
+01-01 07:28:27.078   521   594 D ActivityManager: sync unfroze 5701 com.cricloop.app for 19
+01-01 07:28:27.110  5701  6856 I om.cricloop.app: Explicit concurrent copying GC freed 3184(160KB) AllocSpace objects, 1(20KB) LOS objects, 24% free, 2590KB/3453KB, paused 32us,8us total 7.177ms
+01-01 07:28:37.143   521   611 D ActivityManager: freezing 5701 com.cricloop.app
+01-01 07:28:52.518   521  1995 D ActivityManager: sync unfroze 5701 com.cricloop.app for 19
+01-01 07:28:52.548  5701  7172 I om.cricloop.app: Explicit concurrent copying GC freed 3171(144KB) AllocSpace objects, 1(20KB) LOS objects, 24% free, 2590KB/3453KB, paused 37us,8us total 7.037ms
+01-01 07:28:59.612  5701  7172 I om.cricloop.app: Explicit concurrent copying GC freed 3150(143KB) AllocSpace objects, 1(20KB) LOS objects, 24% free, 2590KB/3453KB, paused 17us,8us total 4.618ms
+01-01 07:29:02.628   521   611 D ActivityManager: freezing 5701 com.cricloop.app
+01-01 07:29:03.423   521  2472 D ActivityManager: sync unfroze 5701 com.cricloop.app for 19
+01-01 07:29:03.577  5701  7172 I om.cricloop.app: Explicit concurrent copying GC freed 3154(128KB) AllocSpace objects, 1(20KB) LOS objects, 24% free, 2590KB/3453KB, paused 73us,9us total 14.036ms
+01-01 07:29:13.719   521   611 D ActivityManager: freezing 5701 com.cricloop.app
+01-01 07:29:25.483   521  2477 D ActivityManager: sync unfroze 5701 com.cricloop.app for 19
+01-01 07:29:25.515  5701  7376 I om.cricloop.app: Explicit concurrent copying GC freed 3140(159KB) AllocSpace objects, 1(20KB) LOS objects, 24% free, 2590KB/3454KB, paused 36us,8us total 7.243ms
+01-01 07:29:35.592   521   611 D ActivityManager: freezing 5701 com.cricloop.app
+01-01 07:29:55.277   521  2178 D ActivityManager: sync unfroze 5701 com.cricloop.app for 19
+01-01 07:29:55.309  5701  7491 I om.cricloop.app: Explicit concurrent copying GC freed 3151(143KB) AllocSpace objects, 1(20KB) LOS objects, 24% free, 2591KB/3455KB, paused 36us,9us total 7.204ms
+01-01 07:29:55.390   833   864 V WindowManagerShell: Transition requested: android.os.BinderProxy@c6b2b36 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.cricloop.app/.MainActivity } baseActivity=Com
+01-01 07:29:55.392   521  2178 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.cricloop.app/.MainActivity} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+01-01 07:29:55.404   521  2237 D CoreBackPreview: Window{403958e u0 Splash Screen com.cricloop.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@127d9bc, mPriority=0, mIsAnimationCallback=false}
+01-01 07:29:55.498   521   538 V WindowManager: Sent Transition #14 createdAt=01-01 07:29:55.385 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.cricloop.app/.MainActivity } baseActivity=
+01-01 07:29:55.498   521   538 V WindowManager:     info={id=14 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{7f897a7 Task{144a353 #11 type=standard I=com.cricloop.app/.MainActivity}}} m=OPEN f=NONE leash=Surface(name=Task=11)/@0xca258c1 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 240
+01-01 07:29:55.844   521  2237 D CoreBackPreview: Window{4a0a26d u0 com.cricloop.app/com.cricloop.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@63c238f, mPriority=0, mIsAnimationCallback=false}
+01-01 07:29:56.479   521   538 I ActivityTaskManager: Displayed com.cricloop.app/.MainActivity for user 0: +1s92ms
+01-01 07:29:56.479   521   538 I ActivityTaskManager: Fully drawn com.cricloop.app/.MainActivity: +1s92ms
+01-01 07:29:56.561   521  2163 I ImeTracker: com.cricloop.app:e0dd3bb2: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+01-01 07:29:56.561   521  2163 I ImeTracker: com.cricloop.app:e0dd3bb2: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-01 07:29:56.566  1588  1588 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintTex
+01-01 07:29:56.578   521  1168 W InputManager-JNI: Input channel object '403958e Splash Screen com.cricloop.app (client)' was disposed without first being removed with the input manager!
+01-01 07:29:56.583   521   905 D CoreBackPreview: Window{403958e u0 Splash Screen com.cricloop.app EXITING}: Setting back callback null
+01-01 07:29:59.910   521  2178 I WindowManager: finishDrawing of orientation change: Window{4a0a26d u0 com.cricloop.app/com.cricloop.app.MainActivity} 132ms
+01-01 07:29:59.934  1588  1588 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintTex
+01-01 07:29:59.964   521   538 V WindowManager:     info={id=15 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{7f897a7 Task{144a353 #11 type=standard I=com.cricloop.app/.MainActivity}}} m=CHANGE f=NONE p=WCT{RemoteToken{9c7a376 DefaultTaskDisplayArea@28519101}} leash=Surface(name=Task=11
+01-01 07:30:04.069  5701  5713 I om.cricloop.app: Explicit concurrent copying GC freed 10253(523KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 2703KB/5406KB, paused 18us,10us total 5.585ms
+01-01 07:30:04.332  1588  1588 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintTex
+01-01 07:30:04.416   521   594 I WindowManager: finishDrawing of orientation change: Window{4a0a26d u0 com.cricloop.app/com.cricloop.app.MainActivity} 131ms
+01-01 07:30:04.474   521   538 V WindowManager:     info={id=16 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{7f897a7 Task{144a353 #11 type=standard I=com.cricloop.app/.MainActivity}}} m=CHANGE f=NONE p=WCT{RemoteToken{9c7a376 DefaultTaskDisplayArea@28519101}} leash=Surface(name=Task=11
+01-01 07:30:07.166   521  2601 I ActivityManager: Force stopping com.cricloop.app appid=10192 user=0: from pid 7641
+01-01 07:30:07.168   521  2601 I ActivityManager: Killing 5701:com.cricloop.app/u0a192 (adj 0): stop com.cricloop.app due to from pid 7641
+01-01 07:30:07.169   521  2601 W ActivityTaskManager: Force removing ActivityRecord{f744742 u0 com.cricloop.app/.MainActivity t11 f}}: app died, no saved state
+01-01 07:30:07.173   521  2601 W InputManager-JNI: Input channel object 'Letterbox_fullWindow_ActivityRecord{f744742 u0 com.cricloop.app/.MainActivity t11} (client)' was disposed without first being removed with the input manager!
+01-01 07:30:07.174   833   864 V WindowManagerShell: Transition requested: android.os.BinderProxy@f0f7cba TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.cricloop.app/.MainActivity } baseActivity=n
+01-01 07:30:07.187   521  2446 I ImeTracker: com.cricloop.app:ee5e0df8: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+01-01 07:30:07.187   521  2446 I ImeTracker: com.cricloop.app:ee5e0df8: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-01 07:30:07.194   521   820 I WindowManager: WIN DEATH: Window{4a0a26d u0 com.cricloop.app/com.cricloop.app.MainActivity}
+01-01 07:30:07.194   521   820 W InputManager-JNI: Input channel object '4a0a26d com.cricloop.app/com.cricloop.app.MainActivity (client)' was disposed without first being removed with the input manager!
+01-01 07:30:07.195   521  1915 V ActivityManager: Got obituary of 5701:com.cricloop.app
+01-01 07:30:07.204  1048  1048 D CarrierSvcBindHelper: onHandleForceStop: [com.cricloop.app]
+01-01 07:30:07.271   521   542 W WindowManager: Failed to deliver inset control state change to w=Window{4a0a26d u0 com.cricloop.app/com.cricloop.app.MainActivity EXITING}
+01-01 07:30:07.305   521  2601 I ActivityTaskManager: Add Task{144a353 #11 type=standard I=com.cricloop.app/.MainActivity} to hidden list because adding Task{30a4f94 #12 type=standard I=com.cricloop.app/.MainActivity}
+01-01 07:30:07.339   521  2601 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.cricloop.app/.MainActivity} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+01-01 07:30:07.363   521   549 I ActivityManager: Start proc 7651:com.cricloop.app/u0a192 for next-top-activity {com.cricloop.app/com.cricloop.app.MainActivity}
+01-01 07:30:07.381   521  2644 D CoreBackPreview: Window{d06d100 u0 Splash Screen com.cricloop.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b51ecdf, mPriority=0, mIsAnimationCallback=false}
+01-01 07:30:07.569  7651  7651 I om.cricloop.app: Using CollectorTypeCC GC.
+01-01 07:30:07.570  7651  7651 W om.cricloop.app: Unexpected CPU variant for x86: x86_64.
+01-01 07:30:07.570  7651  7651 W om.cricloop.app: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+01-01 07:30:07.575  7651  7651 E om.cricloop.app: Not starting debugger since process cannot load the jdwp agent.
+01-01 07:30:07.631   521   542 W WindowManager: Failed to deliver inset control state change to w=Window{4a0a26d u0 com.cricloop.app/com.cricloop.app.MainActivity EXITING}
+01-01 07:30:07.766  7651  7651 D nativeloader: Configuring clns-6 for other apk /data/app/~~r5jaV12C786rGcO13tTbHw==/com.cricloop.app-hm6JcYFpyN6ZH4hkqLPuig==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~r5jaV12C786rGcO13tTbHw==/com.cricloop.app-hm6JcYFpyN6ZH4hkqLPuig==
+01-01 07:30:07.817   521   538 V WindowManager: Sent Transition #17 createdAt=01-01 07:30:07.170 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.cricloop.app/.MainActivity } baseActivit
+01-01 07:30:07.818   521   538 V WindowManager:     info={id=17 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{71e8b1d Task{30a4f94 #12 type=standard I=com.cricloop.app/.MainActivity}}} m=OPEN f=MOVE_TO_TOP leash=Surface(name=Task=12)/@0x7ed55eb sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1
+01-01 07:30:07.828   521   896 W WindowManager: Failed to deliver inset control state change to w=Window{4a0a26d u0 com.cricloop.app/com.cricloop.app.MainActivity EXITING}
+01-01 07:30:07.843  7651  7651 V GraphicsEnvironment: ANGLE GameManagerService for com.cricloop.app: false
+01-01 07:30:07.843  7651  7651 V GraphicsEnvironment: com.cricloop.app is not listed in per-application setting
+01-01 07:30:07.857   521   896 W WindowManager: Exception thrown during dispatchAppVisibility Window{4a0a26d u0 com.cricloop.app/com.cricloop.app.MainActivity EXITING}
+01-01 07:30:08.086  7651  7651 W om.cricloop.app: type=1400 audit(0.0:167): avc:  denied  { read } for  name="max_map_count" dev="proc" ino=87217 scontext=u:r:untrusted_app:s0:c192,c256,c512,c768 tcontext=u:object_r:proc_max_map_count:s0 tclass=file permissive=0 app=com.cricloop.app
+01-01 07:30:08.313   521  2389 D CoreBackPreview: Window{883b195 u0 com.cricloop.app/com.cricloop.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b3991b3, mPriority=0, mIsAnimationCallback=false}
+01-01 07:30:08.805  7651  7678 E BLASTBufferQueue: [SurfaceView[com.cricloop.app/com.cricloop.app.MainActivity]#1](f:0,a:0) rejecting buffer:active_size=1080x2400, requested_size=1080x2400 buffer{size=1080x2337 transform=0}
+01-01 07:30:09.059   521   538 I ActivityTaskManager: Displayed com.cricloop.app/.MainActivity for user 0: +1s774ms
+01-01 07:30:09.061   521   538 I ActivityTaskManager: Fully drawn com.cricloop.app/.MainActivity: +1s774ms
+01-01 07:30:09.073   521   891 I ImeTracker: com.cricloop.app:43ce0266: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+01-01 07:30:09.073   521   891 I ImeTracker: com.cricloop.app:43ce0266: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-01 07:30:09.079   521   896 W InputManager-JNI: Input channel object 'd06d100 Splash Screen com.cricloop.app (client)' was disposed without first being removed with the input manager!
+01-01 07:30:09.088   521  2234 D CoreBackPreview: Window{d06d100 u0 Splash Screen com.cricloop.app EXITING}: Setting back callback null
+01-01 07:30:09.093  1588  1588 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintTex
+01-01 07:30:13.803  7651  7709 D ProfileInstaller: Skipping profile installation for com.cricloop.app
+01-01 07:30:16.615  7651  7696 I om.cricloop.app: Explicit concurrent copying GC freed 12349(774KB) AllocSpace objects, 2(40KB) LOS objects, 49% free, 2346KB/4691KB, paused 26us,7us total 4.350ms
+01-01 07:30:47.535  7651  7696 I om.cricloop.app: Explicit concurrent copying GC freed 6396(329KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 2338KB/4677KB, paused 16us,7us total 3.888ms
+01-01 07:30:48.005   521   538 V WindowManager:     info={id=18 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{69a0b92 Task{6297fac #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0xd10419b sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{
+01-01 07:34:58.233   521   611 D ActivityManager: freezing 7651 com.cricloop.app
+01-01 07:36:52.242   521   820 D ActivityManager: sync unfroze 7651 com.cricloop.app for 19
+01-01 07:36:52.284  7651  7696 I om.cricloop.app: Explicit concurrent copying GC freed 3829(178KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 2352KB/4705KB, paused 41us,6us total 8.976ms
+01-01 07:37:02.296   521   611 D ActivityManager: freezing 7651 com.cricloop.app
+01-01 07:37:17.085   521  2468 D ActivityManager: sync unfroze 7651 com.cricloop.app for 19
+01-01 07:37:17.127  7651  8109 I om.cricloop.app: Explicit concurrent copying GC freed 3325(161KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 2334KB/4669KB, paused 40us,7us total 14.506ms
