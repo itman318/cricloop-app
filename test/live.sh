@@ -13,7 +13,7 @@ python3 test/find.py tap "Daily quiz"; sleep 5; shot 04-quiz; python3 test/find.
 python3 test/find.py tap "Leaderboard"; sleep 5; shot 05-leaders; python3 test/find.py see "badges"; ok $? "the badges stand under the table"; back
 python3 test/find.py tap "News"; sleep 5; shot 06-news; python3 test/find.py tap "Brisbane Heat beat"; sleep 6; shot 07-report; python3 test/find.py see "Where it turned"; ok $? "a report opens"; up 500; up 500; shot 08-report-end; back; back
 adb shell input tap 324 2280; sleep 4; python3 test/find.py tap "Results"; sleep 4; adb shell input tap 432 840; sleep 6; python3 test/find.py tap "Overs"; sleep 4; shot 09-overs; up 700; up 1200; shot 10-chance; python3 test/find.py see "Chance of winning"; ok $? "the chance of winning over by over"
-back; adb shell input tap 432 840; sleep 5; python3 test/find.py tap "Scorecard"; sleep 3; up 1100; shot 11-card; adb shell input tap 300 1300; sleep 6; shot 12-player; python3 test/find.py see "Compare with"; ok $? "a player has a form and can be compared"
-python3 test/find.py tap "Compare with"; sleep 5; shot 13-rivals; adb shell input tap 400 700; sleep 6; shot 14-duel; python3 test/find.py see "Strike rate"; ok $? "two players side by side"
+back; adb shell input tap 432 840; sleep 5; python3 test/find.py tap "Scorecard"; sleep 3; up 1100; shot 11-card; python3 test/find.py tap "Hugh Weibgen"; sleep 6; shot 12-player; python3 test/find.py see "Compare with"; ok $? "a player has a form and can be compared"
+python3 test/find.py tap "Compare with"; sleep 5; shot 13-rivals; adb shell input tap 400 700; sleep 6; shot 14-duel; python3 test/find.py see "Batting average"; ok $? "two players side by side"; up 700; shot 15-duel-form
 adb logcat -d > /tmp/log.txt; ! grep -A3 "FATAL EXCEPTION" /tmp/log.txt | grep -q com.cricloop; ok $? "no crash"; ! grep -E "E/flutter|E flutter" /tmp/log.txt; ok $? "no errors from the app"
 exit 0
