@@ -2,21 +2,32 @@ name: look
 on:
   push:
     branches: [look-walk]
-permissions: {contents: write, actions: read}
+permissions: {contents: write}
 jobs:
-  self: # the score moves by itself
+  app: # the released test build against the real website
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: {name: try, path: out, run-id: 53115619663, github-token: '${{ github.token }}'}
+      - run: gh release download build-$(cat test/build) -R "$GITHUB_REPOSITORY" -p '*.apk' -D out
+        env: {GH_TOKEN: '${{ github.token }}'}
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
-        with: {api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, script: bash test/self.sh}
+        with: {api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, script: bash test/live.sh}
+      - name: Keep the pictures on their own branch
+        if: always()
+        run: |
+          mkdir -p phone && cd phone && git init -q -b look-app && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "The app on real matches"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" look-app
+  pages: # the website itself in a browser the size of a phone
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i --silent --prefix /tmp/n playwright-core@1 && NODE_PATH=/tmp/n/node_modules node test/pages.js; cat pics/bad.txt
       - if: always()
         run: |
-          mkdir -p phone && cd phone && git init -q -b look-app && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "A wicket on a phone"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" look-app
+          cd pics && git init -q -b look-site && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "The website"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" look-site

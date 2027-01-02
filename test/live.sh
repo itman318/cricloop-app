@@ -1,30 +1,17 @@
 #!/bin/bash
-# Walks build 38 through the real website during a live match.
-sleep 45; python3 test/find.py tap "Wait" 1 || true
-mkdir -p phone
+# Build 40 with the real website 1.7.2: does everything open, and do votes and comments show?
+sleep 45; adb shell settings put global hide_error_dialogs 1; python3 test/find.py tap "Wait" 1 || true
+mkdir -p phone; P=com.cricloop.app
 ok() { if [ "$1" = 0 ]; then echo "PASS $2" >> phone/result.txt; else echo "FAIL $2" >> phone/result.txt; fi; tail -1 phone/result.txt; }
 shot() { adb exec-out screencap -p > "phone/$1.png"; }
-at() { adb shell input tap $(( 1080 * $1 / 100 )) $(( 2400 * $2 / 100 )); }
 up() { adb shell input swipe 500 1800 500 ${1:-700} 400; sleep 2; }
-see() { for i in 1 2 3; do adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -q "$1" && return 0; sleep 2; done; return 1; }
 back() { adb shell input keyevent 4; sleep 2; }
-P=com.cricloop.app
-adb install out/*.apk; adb logcat -c; adb shell am start -W -n $P/.MainActivity; sleep 9
-see "Big Bash"; ok $? "the matches open at once"; shot 01-home; up 900; shot 02-teams; see "Which teams are yours"; ok $? "asks for the teams"
-python3 test/find.py tap "Adelaide Strikers"; sleep 3; shot 02b-chosen; adb shell input keyevent 4 ; sleep 1
-adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 8
-at 45 28; sleep 6; shot 03-match
-# red or gold at the left edge of the score, where the field is dark green otherwise
-for i in $(seq 1 2000); do [ $SECONDS -gt ${end:=$((SECONDS+420))} ] && break
-  adb exec-out screencap > m.raw; [ $((i % 150)) = 0 ] && adb exec-out screencap -p > phone/see-$i.png
-  if python3 test/flash.py phone/moment-$i.png; then n=$((${n:-0}+1)); sleep 3; [ $n -ge 5 ] && break; fi
-done
-adb exec-out screencap -p > phone/after.png
-ls phone | grep -q moment; ok $? "a big moment lights up in the real match"
-python3 test/find.py tap "Share"; sleep 4; shot 04-picture; back
-python3 test/find.py tap "Scorecard"; sleep 3; up 500; shot 05-card; up 500; shot 05b-card
-python3 test/find.py tap "Overs"; sleep 3; shot 06-overs; back
-at 30 95; sleep 4; shot 07-matches; python3 test/find.py tap "Results"; sleep 4; shot 08-results; at 40 35; sleep 6; shot 09-result; up 1200; shot 09b-result
-python3 test/find.py tap "Share"; sleep 4; shot 10-picture; back; back; at 90 95; sleep 2; shot 11-more
+adb install out/*.apk; adb logcat -c; adb shell am start -W -n $P/.MainActivity; sleep 9; shot 01-home
+python3 test/find.py see "Next match"; ok $? "the next match stands on the home screen"
+adb shell input tap 486 700; sleep 6; shot 02-next; python3 test/find.py see "Who will win"; ok $? "the vote shows before the match"; back
+adb shell input tap 324 2280; sleep 4; python3 test/find.py tap "Results"; sleep 4; adb shell input tap 432 840; sleep 6; shot 03-result; up 900; shot 04-result
+python3 test/find.py see "Fan comments"; ok $? "the comments show on a match"; python3 test/find.py tap "Fan comments"; sleep 6; shot 05-comments; back
+python3 test/find.py tap "Head to head"; sleep 5; shot 06-versus; back
+adb shell input tap 756 2280; sleep 5; shot 07-series; adb shell input tap 972 2280; sleep 3; shot 08-more
 adb logcat -d > /tmp/log.txt; ! grep -A3 "FATAL EXCEPTION" /tmp/log.txt | grep -q com.cricloop; ok $? "no crash"; ! grep -E "E/flutter|E flutter" /tmp/log.txt; ok $? "no errors from the app"
 exit 0
