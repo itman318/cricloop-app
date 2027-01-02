@@ -2,7 +2,7 @@
 import datetime, json, os, re
 from http.server import BaseHTTPRequestHandler, HTTPServer
 D = os.path.join(os.path.dirname(__file__), 'data')
-N = {'json/home': 'home', 'json/series': 'series', 'json/series/2': 'series-2', 'json/news': 'news', 'json/news/1': 'story', 'json/team/1': 'team', 'json/player/1': 'player', 'json/page/about': 'page', 'json/config': 'config', 'json/leaders': 'leaders', 'json/rankings/men-t20i-team': 'rankings', 'api/pick': 'voted', 'api/seen': 'voted'}
+N = {'json/home': 'home', 'json/series': 'series', 'json/series/2': 'series-2', 'json/news': 'news', 'json/news/1': 'story', 'json/team/1': 'team', 'json/player/1': 'player', 'json/page/about': 'page', 'json/config': 'config', 'json/leaders': 'leaders', 'json/rankings/men-t20i-team': 'rankings', 'api/pick': 'voted', 'json/quiz': 'quiz', 'api/quiz': 'quizzed', 'json/compare/1-2': 'compare', 'json/compare/1': 'rivals', 'api/seen': 'voted'}
 import base64
 PIC = base64.b64encode(open(os.path.join(os.path.dirname(__file__), '..', 'android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png'), 'rb').read())
 class H(BaseHTTPRequestHandler):

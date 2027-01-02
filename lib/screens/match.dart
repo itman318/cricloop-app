@@ -3,6 +3,7 @@ import 'package:flutter/material.dart' hide Badge;
 import 'package:flutter/services.dart';
 import '../ads.dart';
 import '../app.dart';
+import '../chance.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../pin.dart';
@@ -161,6 +162,7 @@ class ScoreHead extends StatelessWidget {
       if (Chase.fits(i)) ...[const SizedBox(height: 8), Chase(i)],
       const SizedBox(height: 12),
       Wrap(spacing: 24, runSpacing: 4, children: [num('CRR', n.rate), if (n.need.isNotEmpty) num('RRR', n.need), if (onCourse(i).isNotEmpty) num('On course for', onCourse(i))]),
+      if (m.chance?.now != null) ...[const SizedBox(height: 14), ChanceBar(m, m.chance!.now!)],
       const SizedBox(height: 14),
       Seam(n),
       if (n.free) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Free hit', style: st(15, b: true, c: gold))),
@@ -362,6 +364,14 @@ class OversView extends StatelessWidget {
         Text('A dot is a wicket', style: st(13.5, c: p.mu)),
         const SizedBox(height: 8),
         Semantics(label: [for (final i in two) '${m.side(i.team).name}, best over ${i.byOver.map((o) => o.runs).reduce(math.max)} runs'].join('. '), child: SizedBox(height: 180, width: double.infinity, child: CustomPaint(painter: OverBars(two, p, MediaQuery.textScalerOf(context).scale(12.5))))),
+      ]))),
+      if ((m.chance?.line.length ?? 0) > 3) Padding(padding: const EdgeInsets.only(top: 10), child: Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('Chance of winning', style: st(17, b: true)),
+        Text('${m.a.name} above the middle, ${m.b.name} below', style: st(13.5, c: p.mu)),
+        const SizedBox(height: 8),
+        Semantics(label: m.chance!.now == null ? 'The chance over by over' : 'Now ${m.a.name} ${m.chance!.now} percent, ${m.b.name} ${100 - m.chance!.now!} percent', child: SizedBox(height: 180, width: double.infinity, child: CustomPaint(painter: ChanceLine(m.chance!, p, MediaQuery.textScalerOf(context).scale(12.5))))),
+        if (m.chance!.turn.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(m.chance!.turn, style: st(14.5))),
+        Padding(padding: const EdgeInsets.only(top: 6), child: Text('An estimate from runs, wickets and balls left.', style: st(13.5, c: p.mu))),
       ]))),
       for (final i in l.reversed) ...[
         Head('${m.side(i.team).name}${l.length > 2 ? ', innings ${i.no}' : ''}, over by over'),

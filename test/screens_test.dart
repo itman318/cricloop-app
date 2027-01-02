@@ -8,6 +8,7 @@ import 'package:cricloop/screens/fans.dart';
 import 'package:cricloop/screens/live.dart';
 import 'package:cricloop/screens/match.dart';
 import 'package:cricloop/screens/more.dart';
+import 'package:cricloop/screens/play.dart';
 import 'package:cricloop/screens/series.dart';
 import 'package:cricloop/screens/start.dart';
 import 'package:cricloop/widgets.dart' show PullList, WordChip, groundPicture, tableView;
@@ -27,7 +28,7 @@ http.Client site({bool down = false}) => MockClient((r) async {
       final show = r.url.queryParameters['show'];
       final n = switch (p) {
         'json/home' => 'home', 'json/matches' => 'matches-$show', 'json/series' => 'series', 'json/series/2' || 'json/series/1' => 'series-2', 'json/series/9' => 'series-cup', 'json/news' => 'news', 'json/news/1' => 'story',
-        'json/team/1' => 'team', 'json/player/1' => 'player', 'json/search' => 'search', 'json/following' => 'following', 'json/page/about' => 'page', 'json/config' => 'config', 'json/leaders' => 'leaders', 'json/rankings/men-t20i-team' => 'rankings',
+        'json/team/1' => 'team', 'json/player/1' => 'player', 'json/search' => 'search', 'json/following' => 'following', 'json/page/about' => 'page', 'json/config' => 'config', 'json/leaders' => 'leaders', 'json/rankings/men-t20i-team' => 'rankings', 'json/quiz' => 'quiz', 'api/quiz' => 'quizzed', 'json/compare/1-2' => 'compare', 'json/compare/1' => 'rivals',
         _ when p.startsWith('json/pick/') => 'pick', _ when p.startsWith('json/versus/') => 'versus', _ when p == 'api/pick' => 'voted',
         _ => p.startsWith('data/') ? p.substring(5).replaceAll('.app.json', '') : 'none',
       };
@@ -217,6 +218,41 @@ void main() {
     await shot(t, '49-small-leaders', const LeadersScreen(), config: true, size: s, text: 1.35);
     await shot(t, '50-small-rankings', const RankingsScreen(), config: true, size: s, text: 1.35);
   });
+
+  testWidgets('the daily quiz', (t) async {
+    await shot(t, '80-quiz', const QuizScreen(), config: true);
+    await shot(t, '81-quiz-answered', const QuizScreen(), config: true, act: (t) async {
+      final q = obj(obj(jsonDecode(read('quiz')))['quiz']);
+      await t.tap(find.text(words(obj((q['q'] as List).first)['o']).first));
+      await t.pump(const Duration(milliseconds: 200));
+      expect(find.textContaining('of 5 answered'), findsOneWidget);
+      expect(find.text('Right'), findsWidgets);
+    });
+    await shot(t, '82-quiz-small-dark', const QuizScreen(), config: true, dark: true, size: const Size(320, 640), text: 1.35);
+  });
+  testWidgets('a quiz that is closed says so', (t) => shot(t, '83-quiz-closed', const QuizScreen(), client: MockClient((r) async => http.Response('{"ok":false}', 404)), act: (t) async => expect(find.text('The quiz is closed at the moment.'), findsOneWidget)));
+  testWidgets('two players', (t) async {
+    await shot(t, '84-duel', const DuelScreen(1, 2), config: true);
+    await shot(t, '85-duel-small', const DuelScreen(1, 2), config: true, size: const Size(320, 640), text: 1.35, act: (t) => t.drag(find.byType(ListView).first, const Offset(0, -700)));
+    await shot(t, '86-rivals', const RivalScreen(1), config: true);
+    await shot(t, '87-duel-dark-below', const DuelScreen(1, 2), config: true, dark: true, act: (t) => t.drag(find.byType(ListView).first, const Offset(0, -620)));
+  });
+  testWidgets('choosing the second player opens the two', (t) => shot(t, '88-chosen', const RivalScreen(1), config: true, act: (t) async {
+        final w = obj((obj(jsonDecode(read('rivals')))['with'] as List).first);
+        await t.tap(find.text('${w['n']}').first);
+        for (var i = 0; i < 8; i++) await t.pump(const Duration(milliseconds: 100));
+        expect(find.byType(DuelScreen), findsOneWidget);
+      }));
+  testWidgets('chance of winning', (t) async {
+    await shot(t, '89-chance', const MatchScreen('live'), act: (t) async { expect(find.text('Chance of winning'), findsOneWidget); await tab(t, 'Overs'); await t.drag(find.byType(NestedScrollView), const Offset(0, -760)); });
+    await shot(t, '90-chance-done-dark', const MatchScreen('done'), dark: true, act: (t) async { await tab(t, 'Overs'); await t.drag(find.byType(NestedScrollView), const Offset(0, -560)); });
+  });
+  testWidgets('form of a player', (t) => shot(t, '91-form', const PlayerScreen(1), config: true, act: (t) => t.drag(find.byType(ListView).first, const Offset(0, -200))));
+  testWidgets('badges, and the quiz on the home screen', (t) async {
+    await shot(t, '92-badges', const LeadersScreen(), config: true, act: (t) => t.drag(find.byType(ListView).first, const Offset(0, -700)));
+    await shot(t, '93-home-quiz', const Shell(), config: true, act: (t) => t.drag(find.byType(ListView).first, const Offset(0, -520)));
+  });
+  testWidgets('a report and its match', (t) => shot(t, '94-report', const StoryScreen(1), act: (t) => t.drag(find.byType(ListView).first, const Offset(0, -500))));
 
   testWidgets('the open tab stays open when a new tab appears', (t) async {
     final j = obj(jsonDecode(read('live')));

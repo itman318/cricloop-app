@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'fans.dart';
 import 'models.dart';
+import 'screens/play.dart' show Quiz, Duel, Half, Medal;
 
 /// Set when the app is built (--dart-define=SITE=https://...). Empty: the app asks once.
 const builtSite = String.fromEnvironment('SITE');
@@ -280,9 +281,22 @@ class AppState extends ChangeNotifier {
     return j['ok'] == true ? '' : str(j['error']);
   }
 
-  Future<(List<Fan>, Fan)> leaders(String span) async {
+  Future<Quiz> quiz() async => Quiz(obj((await get('json/quiz', mine: true))['quiz']));
+  /// The quiz after an answer, what went wrong, and whether these are the questions of another day.
+  Future<(Quiz?, String, bool)> answer(int id, int pick) async {
+    final j = await post('api/quiz', {'id': id, 'pick': pick});
+    return j['ok'] == true ? (Quiz(obj(j['quiz'])), '', false) : (null, str(j['error']), yes(j['new']));
+  }
+
+  Future<Duel> duel(int a, int b) async => Duel(await get('json/compare/$a-$b'));
+  Future<(Half, List<Half>)> rivals(int id, String q) async {
+    final j = await get('json/compare/$id${q.isEmpty ? '' : '?q=${Uri.encodeQueryComponent(q)}'}');
+    return (Half(obj(j['a'])), many(j['with'], Half.new));
+  }
+
+  Future<(List<Fan>, Fan, List<Medal>)> leaders(String span) async {
     final j = await get('json/leaders${span.isEmpty ? '' : '/$span'}', mine: true);
-    return (many(j['leaders'], Fan.new), Fan(obj(j['me'])));
+    return (many(j['leaders'], Fan.new), Fan(obj(j['me'])), many(j['badges'], Medal.new));
   }
 
   Future<Versus> versus(int id) async => Versus(await get('json/versus/$id'));

@@ -2,15 +2,15 @@ import 'models.dart';
 
 /// What the site switches on for the app. A site older than 1.7 has none of it, and the app then hides these parts.
 class Config {
-  final bool on, picks, comments;
+  final bool on, picks, comments, quiz, compare;
   final int points;
   final List<String> ranks;
   final AdPlan ads;
   /// The Firebase project of the site: four public numbers, or nothing.
   final Map<String, String> push;
-  const Config.none() : on = false, picks = false, comments = false, points = 10, ranks = const [], ads = const AdPlan.none(), push = const {};
+  const Config.none() : on = false, picks = false, comments = false, quiz = false, compare = false, points = 10, ranks = const [], ads = const AdPlan.none(), push = const {};
   Config(Json j)
-      : on = true, picks = yes(j['picks']), comments = yes(j['comments']), points = whole(j['points']), ranks = words(j['ranks']), ads = AdPlan(obj(j['ads'])), push = obj(j['push']).map((k, v) => MapEntry(k, str(v)));
+      : on = true, picks = yes(j['picks']), comments = yes(j['comments']), quiz = yes(j['quiz']), compare = yes(j['compare']), points = whole(j['points']), ranks = words(j['ranks']), ads = AdPlan(obj(j['ads'])), push = obj(j['push']).map((k, v) => MapEntry(k, str(v)));
 }
 
 class AdPlan {
@@ -60,9 +60,9 @@ class Pick {
 }
 
 class Fan {
-  final int place, right, all, points;
+  final int place, right, all, points, quiz;
   final String id, name;
-  Fan(Json j) : place = whole(j['pos']), right = whole(j['ok']), all = whole(j['all']), points = whole(j['pts']), id = str(j['id']), name = str(j['n'] ?? j['name']);
+  Fan(Json j) : place = whole(j['pos']), right = whole(j['ok']), all = whole(j['all']), quiz = whole(j['quiz']), points = whole(j['pts']), id = str(j['id']), name = str(j['n'] ?? j['name']);
 }
 
 class Versus {

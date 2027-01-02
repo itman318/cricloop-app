@@ -60,6 +60,7 @@ class StoryScreen extends StatelessWidget {
             if (s.image.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 16), child: ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.network(app.at(s.image), fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox()))),
             if (s.summary.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 16), child: Text(s.summary, style: st(18.5, c: Pal.of(c).mu, h: 1.45))),
             Blocks(s.body),
+            if (s.match != null) Padding(padding: const EdgeInsets.only(top: 18), child: Column(children: matchList([s.match!]))),
             const AdPlace('story'),
           ]),
         ),

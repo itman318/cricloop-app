@@ -1,3 +1,5 @@
+import 'package:cricloop/chance.dart';
+import 'package:cricloop/screens/play.dart';
 import 'package:cricloop/moment.dart';
 import 'package:cricloop/screens/figures.dart';
 import 'dart:async';
@@ -236,6 +238,22 @@ void main() {
     expect(app.prefs.getStringList('topics')!.toSet(), want, reason: 'nothing was joined, so nothing is written down');
   });
 
+  test('the new parts: odd answers do not break, and an older site has none of them', () {
+    final old = Config(const {'picks': true});
+    expect(old.quiz, isFalse);
+    expect(old.compare, isFalse);
+    final c = Chance(const {'p': '50', 'line': [[1, 50, 1], 'x', [2], ['a', 'b', 1], [1.3, 61.0, 2]], 'full': null});
+    expect(c.now, isNull);
+    expect(c.line.length, 2);
+    expect(Chance(const {}).line, isEmpty);
+    final q = Quiz(const {'q': [{'id': '4', 'q': 'x', 'o': ['a', 'b'], 'pick': null}], 'done': 0});
+    expect(q.list.first.pick, isNull);
+    expect(q.over, isFalse);
+    expect(Duel(const {'rows': [['Runs', 5, null, 1], ['x']]}).rows, [('Runs', '5', '', 1)]);
+    expect(FormBars.fits([Outing(const {'r': 0}), Outing(const {'r': null, 'w': 0})], true), isFalse);
+    expect(FormBars.fits([Outing(const {'w': 0}), Outing(const {'w': 0})], false), isFalse);
+    expect(FormBars.fits([Outing(const {'r': 0}), Outing(const {'r': 9})], true), isTrue);
+  });
   test('which ad comes where', () {
     final p = AdPlan({'on': true, 'slots': ['feed', 'list'], 'every': 1, 'own': [{'id': 1, 'w': 10, 'slots': ['feed']}, {'id': 2, 'w': 1, 'slots': ['feed']}], 'admob': {'banner': 'b', 'list': ''}});
     final n = {1: 0, 2: 0};

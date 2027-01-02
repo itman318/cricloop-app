@@ -14,6 +14,7 @@ import 'screens/score.dart';
 import 'screens/series.dart';
 import 'theme.dart';
 import 'widgets.dart' show groundPicture;
+import 'screens/play.dart';
 
 final navigator = GlobalKey<NavigatorState>();
 
@@ -121,6 +122,11 @@ Widget? screenFor(List<String> p, [Object? args]) {
       return const RankingsScreen();
     case 'leaders':
       return const LeadersScreen();
+    case 'quiz':
+      return const QuizScreen();
+    case 'compare':
+      final two = RegExp(r'^(\d{1,9})-(\d{1,9})$').firstMatch(a);
+      return two != null ? DuelScreen(int.parse(two[1]!), int.parse(two[2]!)) : id > 0 ? RivalScreen(id) : null;
     case 'following':
       return const FollowingScreen();
     case 'web':

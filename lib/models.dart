@@ -1,3 +1,4 @@
+import 'chance.dart';
 import 'fans.dart' show Sponsor;
 
 /// What the site sends, read with care: a missing or odd value never stops a screen.
@@ -134,10 +135,11 @@ class FullMatch extends Match {
   /// The last results of both teams before a match that has not started: W, L, T or N.
   final List<List<String>> form;
   final Sponsor? sponsor;
+  final Chance? chance;
   /// The photos of the players, by their number.
   late final Map<int, String> photos = {for (final l in squads) for (final p in l) if (p.id > 0 && p.image.isNotEmpty) p.id: p.image};
   FullMatch(super.j)
-      : sponsor = j['sponsor'] is Map ? Sponsor(obj(j['sponsor'])) : null, mode = str(j['mode']), toss = str(j['toss']), superText = str(j['so']), formatText = str(j['format']), share = str(j['share']), innings = many(j['inn'], Innings.new),
+      : sponsor = j['sponsor'] is Map ? Sponsor(obj(j['sponsor'])) : null, chance = j['chance'] is Map ? Chance(obj(j['chance'])) : null, mode = str(j['mode']), toss = str(j['toss']), superText = str(j['so']), formatText = str(j['format']), share = str(j['share']), innings = many(j['inn'], Innings.new),
         now = j['live'] is Map && j['inn'] is List && (j['inn'] as List).any((i) => i is Map) ? LiveNow(obj(j['live'])) : null, best = j['potm'] is Map ? Person(obj(j['potm'])) : null,
         squads = [for (var i = 0; i < 2; i++) j['squads'] is List && (j['squads'] as List).length > i ? many((j['squads'] as List)[i], Person.new) : <Person>[]],
         form = [for (var i = 0; i < 2; i++) j['form'] is List && (j['form'] as List).length > i ? words((j['form'] as List)[i]) : <String>[]];
@@ -148,7 +150,9 @@ class Story {
   final String title, category, image, summary, by, share;
   final DateTime? at;
   final List<Block> body;
-  Story(Json j) : id = whole(j['id']), title = str(j['title']), category = str(j['cat']), image = str(j['img']), at = time(j['at']), summary = str(j['summary']), by = str(j['by']), share = str(j['share']), body = blocks(j['body']);
+  /// The match that a report is about.
+  final Match? match;
+  Story(Json j) : match = j['match'] is Map ? Match(obj(j['match'])) : null, id = whole(j['id']), title = str(j['title']), category = str(j['cat']), image = str(j['img']), at = time(j['at']), summary = str(j['summary']), by = str(j['by']), share = str(j['share']), body = blocks(j['body']);
 }
 
 /// A paragraph (p), heading (h) or list line (li) of a story.
@@ -248,11 +252,12 @@ class PlayerData {
   final List<Block> bio;
   final List<List<String>> batting, bowling;
   final List<Knock> recent;
+  final List<Outing> form;
   final Map<String, String> sum;
   PlayerData(Json r) : this._(obj(r['player']), r);
   PlayerData._(Json j, Json r)
       : id = whole(j['id']), teamId = whole(j['team_id']), best = whole(j['pom']), name = str(j['n']), image = str(j['img']), team = str(j['team']), role = str(j['role']), bat = str(j['bat']), bowl = str(j['bowl']), country = str(j['country']), born = str(j['dob']), bio = blocks(j['bio']),
-        batting = [for (final x in r['batting'] is List ? r['batting'] as List : const []) words(x)], bowling = [for (final x in r['bowling'] is List ? r['bowling'] as List : const []) words(x)], recent = many(r['recent'], Knock.new), sum = obj(r['sum']).map((k, v) => MapEntry(k, str(v)));
+        batting = [for (final x in r['batting'] is List ? r['batting'] as List : const []) words(x)], bowling = [for (final x in r['bowling'] is List ? r['bowling'] as List : const []) words(x)], recent = many(r['recent'], Knock.new), form = many(r['form'], Outing.new), sum = obj(r['sum']).map((k, v) => MapEntry(k, str(v)));
 }
 
 class Found {

@@ -3,6 +3,7 @@ import '../ads.dart';
 import 'figures.dart';
 import '../app.dart';
 import '../main.dart' show OfflineLine;
+import '../chance.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../when.dart';
@@ -165,6 +166,8 @@ class PlayerScreen extends StatelessWidget {
                 if (d.sum.isNotEmpty) ...[const SizedBox(height: 18), Numbers([for (final e in d.sum.entries) (e.key, Numbers.text(e.value))])],
               ])),
               Padding(padding: EdgeInsets.symmetric(horizontal: edge(c)), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                if (d.form.isNotEmpty && app.config.value.compare) Padding(padding: const EdgeInsets.only(top: 14), child: Align(alignment: Alignment.centerLeft, child: Pill('Compare with a player', line: true, onTap: () => Navigator.pushNamed(c, '/compare/${d.id}')))),
+                if (FormBars.fits(d.form, true) || FormBars.fits(d.form, false)) ...[const Head('Form'), Panel(child: Column(children: [if (FormBars.fits(d.form, true)) FormPanel('Runs in the last matches', d.form, true), if (FormBars.fits(d.form, true) && FormBars.fits(d.form, false)) const SizedBox(height: 16), if (FormBars.fits(d.form, false)) FormPanel('Wickets in the last matches', d.form, false)]))],
                 if (d.batting.isNotEmpty) ...[const Head('Batting'), wide(c, const ['Format', 'M', 'Inns', 'Runs', 'HS', 'Avg', 'SR', '100', '50'], d.batting, 3)],
                 if (d.bowling.isNotEmpty) ...[const Head('Bowling'), wide(c, const ['Format', 'M', 'Overs', 'Runs', 'Wkts', 'Avg', 'Econ'], d.bowling, 4)],
                 if (d.batting.isEmpty && d.bowling.isEmpty) const Note('No innings recorded yet.') else Padding(padding: const EdgeInsets.fromLTRB(4, 8, 4, 0), child: Text('From the matches on CricLoop, not a whole career.', style: st(14, c: p.mu))),

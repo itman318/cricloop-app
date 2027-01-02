@@ -6,6 +6,7 @@ import '../models.dart';
 import '../theme.dart';
 import '../when.dart';
 import '../widgets.dart';
+import 'play.dart' show Medal, Medals;
 
 void tell(BuildContext c, String t) => ScaffoldMessenger.of(c)..hideCurrentSnackBar()..showSnackBar(SnackBar(content: Text(t, style: st(15.5, c: Colors.white)), backgroundColor: field, behavior: SnackBarBehavior.floating));
 
@@ -98,20 +99,21 @@ class _LeadersScreenState extends State<LeadersScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: const PineBar('Leaderboard'),
-        body: Load<(List<Fan>, Fan)>(
+        body: Load<(List<Fan>, Fan, List<Medal>)>(
           key: ValueKey(span), get: () => app.leaders(span), every: (_) => const Duration(seconds: 60),
           show: (c, d, again) {
-            final p = Pal.of(c), me = d.$2;
+            final p = Pal.of(c), me = d.$2, q = app.config.value.quiz;
             return PullList(again: again, id: 'leaders$span', children: [
               Panel(child: Row(children: [
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(me.name.isEmpty ? 'You have no name yet' : me.name, style: st(17, b: true)), Text('${me.right} right of ${me.all}', style: st(14.5, c: p.mu))])),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(me.name.isEmpty ? 'You have no name yet' : me.name, style: st(17, b: true)), Text(['${me.right} of ${me.all} picks right', if (q) '${me.quiz} quiz answers'].join(', '), style: st(14.5, c: p.mu))])),
                 Text('${me.points}', style: big(32, c: p.tx)), const SizedBox(width: 5), Text('points', style: st(14, c: p.mu)),
               ])),
               Align(alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(top: 8), child: Pill(me.name.isEmpty ? 'Choose a name' : 'Change name', line: true, onTap: () => rename(me.name)))),
               const SizedBox(height: 12),
               Choice(const [('', 'All time'), ('month', '30 days'), ('week', '7 days')], span, (v) => setState(() => span = v)),
               const SizedBox(height: 12),
-              if (d.$1.isEmpty) const Note('Nobody has points yet. Pick the winner of the next match.') else Grid('Fan', const [('Right', 74), ('Points', 58)], [for (final f in d.$1) GridLine(f.name, ['${f.right} of ${f.all}', '${f.points}'], lead: SizedBox(width: 26, child: Text('${f.place}', textScaler: TextScaler.noScaling, style: st(14, c: p.mu))), sub: f.id == me.id ? 'You' : '', lit: f.id == me.id)], strong: 1),
+              if (d.$1.isEmpty) const Note('Nobody has points yet. Pick the winner of the next match.') else Grid('Fan', [(q ? 'Picks' : 'Right', 66), if (q) const ('Quiz', 42), const ('Points', 54)], [for (final f in d.$1) GridLine(f.name, [f.all > 0 ? '${f.right} of ${f.all}' : '0', if (q) '${f.quiz}', '${f.points}'], lead: SizedBox(width: 26, child: Text('${f.place}', textScaler: TextScaler.noScaling, style: st(14, c: p.mu))), sub: f.id == me.id ? 'You' : '', lit: f.id == me.id)], strong: q ? 2 : 1),
+              if (d.$3.isNotEmpty) ...[const Head('Your badges'), Medals(d.$3)],
               const Note('For fun only. No money can be won or lost.'),
             ]);
           },

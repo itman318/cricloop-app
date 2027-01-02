@@ -7,6 +7,7 @@ import '../widgets.dart';
 import '../when.dart';
 import 'live.dart';
 import 'start.dart';
+import 'play.dart' show QuizCard;
 
 class HomeScreen extends StatelessWidget {
   final void Function(int tab) go;
@@ -94,6 +95,7 @@ class _Home extends StatelessWidget {
               ),
             ],
             const AdPlace('feed'),
+            const QuizCard(),
             if (h.next.isNotEmpty) ...[Head('Coming up', more: 'All', onMore: () => go(1)), ...matchList(h.next)],
             if (h.news.isNotEmpty) ...[Head('News', more: 'All', onMore: () => Navigator.pushNamed(context, '/news')), sheet([for (final s in h.news.take(4)) StoryTile(s)])],
             if (h.table.isNotEmpty) ...[Head('${h.tableOf!.short} table', more: 'Series', onMore: () => openSeries(context, h.tableOf!.id)), ...tableView(context, h.table)],

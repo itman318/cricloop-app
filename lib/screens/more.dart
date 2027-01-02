@@ -7,7 +7,7 @@ import '../widgets.dart';
 import 'fans.dart' show tell;
 import 'score.dart' show refRow;
 
-const appVersion = '1.6.1';
+const appVersion = '1.7.0';
 
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
@@ -23,7 +23,8 @@ class MoreScreen extends StatelessWidget {
         refRow(context, 'News', '', Icons.article_outlined, () => Navigator.pushNamed(context, '/news')),
         refRow(context, 'Following', 'Your teams, players and series', Icons.favorite_border, () => Navigator.pushNamed(context, '/following')),
         if (app.config.value.ranks.isNotEmpty) refRow(context, 'Rankings', 'Test, ODI and T20I', Icons.leaderboard_outlined, () => Navigator.pushNamed(context, '/rankings')),
-        if (app.config.value.picks) refRow(context, 'Leaderboard', 'Who picks the most winners', Icons.how_to_vote_outlined, () => Navigator.pushNamed(context, '/leaders')),
+        if (app.config.value.quiz) refRow(context, 'Daily quiz', 'Five questions, new ones every day', Icons.quiz_outlined, () => Navigator.pushNamed(context, '/quiz')),
+        if (app.config.value.picks || app.config.value.quiz) refRow(context, 'Leaderboard', app.config.value.quiz ? 'Points from picks and the quiz, and your badges' : 'Who picks the most winners', Icons.how_to_vote_outlined, () => Navigator.pushNamed(context, '/leaders')),
         refRow(context, 'My account', 'Your matches, tournaments and club', Icons.person_outline, () => openWeb(context, 'account', 'My account')),
         ]),
         if (Pin.can) ...[
