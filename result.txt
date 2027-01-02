@@ -1,0 +1,9 @@
+PASS the rankings came by themselves
+PASS the quiz of today opens
+PASS the badges stand under the table
+PASS a report opens
+PASS the chance of winning over by over
+PASS a player has a form and can be compared
+PASS two players side by side
+PASS no crash
+PASS no errors from the app
