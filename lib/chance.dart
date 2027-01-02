@@ -21,11 +21,13 @@ class ChanceBar extends StatelessWidget {
   final Match m;
   final int p;
   const ChanceBar(this.m, this.p, {super.key});
+  /// On a small phone with large letters the tabs would leave the screen: there it stands only among the overs.
+  static bool room(BuildContext c) => MediaQuery.sizeOf(c).height > 700 || MediaQuery.textScalerOf(c).scale(10) < 12;
   @override
   Widget build(BuildContext context) {
     Widget one(String n, int v, bool left) => Text.rich(TextSpan(style: st(15, c: Colors.white), children: left ? [TextSpan(text: '$n '), TextSpan(text: '$v%', style: st(17, b: true))] : [TextSpan(text: '$v%', style: st(17, b: true)), TextSpan(text: ' $n')]));
     return Semantics(label: 'Chance of winning: ${m.a.name} $p percent, ${m.b.name} ${100 - p} percent', excludeSemantics: true, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Row(children: [one(m.a.short, p, true), Expanded(child: Text('Chance of winning', textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: st(13.5, c: mist))), one(m.b.short, 100 - p, false)]),
+      Row(children: [one(m.a.short, p, true), Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: FittedBox(fit: BoxFit.scaleDown, child: Text('Chance of winning', style: st(13.5, c: mist))))), one(m.b.short, 100 - p, false)]),
       const SizedBox(height: 7),
       ClipRRect(borderRadius: BorderRadius.circular(4), child: SizedBox(height: 8, child: LayoutBuilder(builder: (_, box) => Stack(children: [
         const Positioned.fill(child: ColoredBox(color: Color(0xFFF4F1E8))),

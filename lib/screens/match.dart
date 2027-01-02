@@ -134,11 +134,11 @@ class ScoreHead extends StatelessWidget {
           ]),
           PresentedBy(m.sponsor),
           const SizedBox(height: 12),
-          if (m.now != null) ..._live(m.now!) else if (m.upcoming) _before() else ..._both(context),
+          if (m.now != null) ..._live(m.now!, ChanceBar.room(context)) else if (m.upcoming) _before() else ..._both(context),
         ]),
       );
 
-  List<Widget> _live(LiveNow n) {
+  List<Widget> _live(LiveNow n, bool room) {
     final t = m.side(n.team), o = m.side(1 - n.team);
     final i = m.innings.last;
     // in a super over the other side has its super over score, or none when it still has to bat
@@ -162,7 +162,7 @@ class ScoreHead extends StatelessWidget {
       if (Chase.fits(i)) ...[const SizedBox(height: 8), Chase(i)],
       const SizedBox(height: 12),
       Wrap(spacing: 24, runSpacing: 4, children: [num('CRR', n.rate), if (n.need.isNotEmpty) num('RRR', n.need), if (onCourse(i).isNotEmpty) num('On course for', onCourse(i))]),
-      if (m.chance?.now != null) ...[const SizedBox(height: 14), ChanceBar(m, m.chance!.now!)],
+      if (room && m.chance?.now != null) ...[const SizedBox(height: 14), ChanceBar(m, m.chance!.now!)],
       const SizedBox(height: 14),
       Seam(n),
       if (n.free) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Free hit', style: st(15, b: true, c: gold))),

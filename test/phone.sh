@@ -48,6 +48,8 @@ python3 test/find.py tap "Choose"; sleep 6; shot 6c-logo; top | tee -a phone/top
 adb shell input keyevent 4; sleep 3
 adb shell input keyevent 4; sleep 3; shot 7-back; front; ok $? "back closes the scoring page"
 at 90 95; sleep 2; shot 7b-more
+python3 test/find.py tap "Daily quiz"; sleep 4; shot 7f-quiz; python3 test/find.py tap "10"; sleep 3; shot 7g-answered; grep -q "^/api/quiz" site.log && python3 test/find.py see "3 of 5 answered"; ok $? "the quiz opens and counts an answer"
+adb shell input keyevent 4; sleep 2
 python3 test/find.py tap "Score on the Home Screen"; sleep 4; shot 7d-widget-ask; python3 test/find.py tap "Add"; sleep 5; adb shell input keyevent 3; sleep 7; shot 7e-widget
 adb shell dumpsys appwidget | grep -A6 "com.cricloop.app" | grep -q "views=android" ; ok $? "the widget is on the Home Screen"
 adb shell am start -W -n com.cricloop.app/.MainActivity >/dev/null; sleep 3
