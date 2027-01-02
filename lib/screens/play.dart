@@ -6,6 +6,7 @@ import '../models.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'fans.dart' show tell;
+import 'series.dart';
 
 /* ---------- the daily quiz ---------- */
 class Question {
