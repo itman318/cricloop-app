@@ -1,0 +1,10 @@
+    topResumedActivity=ActivityRecord{77ce260 u0 com.android.intentresolver/.ChooserActivity t8}
+    topResumedActivity=ActivityRecord{f3e19f3 u0 com.google.android.providers.media.module/com.android.providers.media.photopicker.PhotoPickerGetContentActivity t8}
+    ELAPSED #8: Alarm{a855a87 type 3 origWhen 440192 whenElapsed 440192 com.cricloop.app}
+      tag=*alarm*:com.cricloop.app.AGAIN
+      type=ELAPSED origWhen=+1m36s105ms window=+1m30s0ms repeatInterval=0 count=0 flags=0x0
+      policyWhenElapsed: requester=+1m36s105ms app_standby=-23s895ms device_idle=-- battery_saver=-23s895ms tare=-23s895ms
+      whenElapsed=+1m36s105ms maxWhenElapsed=+3m6s105ms
+      operation=PendingIntent{7c6ddb4: PendingIntentRecord{4716ddd com.cricloop.app broadcastIntent}}
+    RTC_WAKEUP #9: Alarm{9b34d52 type 0 origWhen 1798874986000 whenElapsed 457580 com.cricloop.app}
+      tag=*walarm*:com.cricloop.app/com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver
