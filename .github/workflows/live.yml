@@ -2,32 +2,24 @@ name: look
 on:
   push:
     branches: [look-walk]
-permissions: {contents: write}
+permissions: {contents: write, actions: read}
 jobs:
-  app: # the released test build against the real website
+  check: # only the tests of the branch better, to see them soon
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: gh release download build-$(cat test/build) -R "$GITHUB_REPOSITORY" -p '*.apk' -D out
-        env: {GH_TOKEN: '${{ github.token }}'}
+        with: {ref: better}
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable, flutter-version: 3.50.4, cache: true}
+      - run: flutter pub get
       - run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
-        with: {api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, script: bash test/live.sh}
-      - name: Keep the pictures on their own branch
-        if: always()
-        run: |
-          mkdir -p phone && cd phone && git init -q -b look-app && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "The app on real matches"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" look-app
-  pages: # the website itself in a browser the size of a phone
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
-    steps:
-      - uses: actions/checkout@v4
-      - run: npm i --silent --prefix /tmp/n playwright-core@1 && NODE_PATH=/tmp/n/node_modules node test/pages.js; cat pics/bad.txt
-      - if: always()
-        run: |
-          cd pics && git init -q -b look-site && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "The website"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" look-site
+          set +e
+          flutter analyze --no-fatal-infos > analyze.txt 2>&1 &
+          flutter test test/logic_test.dart test/bugs_test.dart -r expanded > logic.txt 2>&1
+          flutter test test/screens_test.dart --update-goldens -r expanded > screens.txt 2>&1
+          wait; true
+      - run: |
+          mkdir -p /tmp/s && cp -r test/shots *.txt /tmp/s/ 2>/dev/null || true
+          cd /tmp/s && git init -q -b look-check && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Checks"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" look-check
