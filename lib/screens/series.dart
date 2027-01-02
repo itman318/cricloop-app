@@ -171,7 +171,7 @@ class PlayerScreen extends StatelessWidget {
                 if (d.batting.isNotEmpty) ...[const Head('Batting'), wide(c, const ['Format', 'M', 'Inns', 'Runs', 'HS', 'Avg', 'SR', '100', '50'], d.batting, 3)],
                 if (d.bowling.isNotEmpty) ...[const Head('Bowling'), wide(c, const ['Format', 'M', 'Overs', 'Runs', 'Wkts', 'Avg', 'Econ'], d.bowling, 4)],
                 if (d.batting.isEmpty && d.bowling.isEmpty) const Note('No innings recorded yet.') else Padding(padding: const EdgeInsets.fromLTRB(4, 8, 4, 0), child: Text('From the matches on CricLoop, not a whole career.', style: st(14, c: p.mu))),
-                if (d.recent.isNotEmpty) ...[const Head('Recent innings'), if (Recent.fits(d.recent)) Padding(padding: const EdgeInsets.only(bottom: 10), child: Recent(d.recent)), Grid('Match', const [('Score', 80)], [for (final r in d.recent) GridLine(r.name, [r.score], bold: false, onTap: () => openMatch(c, r.code))])],
+                if (d.recent.isNotEmpty) ...[const Head('Recent innings'), if (!FormBars.fits(d.form, true) && Recent.fits(d.recent)) Padding(padding: const EdgeInsets.only(bottom: 10), child: Recent(d.recent)), Grid('Match', const [('Score', 80)], [for (final r in d.recent) GridLine(r.name, [r.score], bold: false, onTap: () => openMatch(c, r.code))])],
                 const Head('Profile'),
                 factPanel(c, [
                   if (d.team.isNotEmpty) ('Team', d.team, d.teamId > 0 ? () => openTeam(c, d.teamId) : null),
