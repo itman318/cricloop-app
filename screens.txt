@@ -1,0 +1,72 @@
+00:00 +0: loading /home/runner/work/cricloop-app/cricloop-app/test/screens_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: home
+00:01 +1: home, four live matches
+00:01 +2: home, the next live match
+00:02 +3: home, a live match without its players yet
+00:02 +4: home, the players are on their way
+00:03 +5: home, one live match, dark
+00:03 +6: home, live on a small phone with large text
+00:03 +7: home, live on a turned phone and a tablet
+00:04 +8: home, nothing live
+00:04 +9: home, choose teams
+00:04 +10: home, nothing live, small phone with large text, and dark
+00:05 +11: matches, nothing live
+00:05 +12: results of one series
+00:06 +13: the score as a picture
+00:07 +14: overs and partnerships further down
+00:07 +15: a wicket, a six and a fifty light up
+00:08 +16: home below
+00:08 +17: home dark, following
+00:09 +18: matches
+00:09 +19: results
+00:09 +20: live match
+00:09 +21: live match, scrolled
+00:09 +22: wickets only
+00:09 +23: scorecard
+00:10 +24: overs
+00:10 +25: squads dark
+00:10 +26: finished match
+00:10 +27: test match dark
+00:10 +28: match to come
+00:10 +29: series list
+00:11 +30: series table
+00:11 +31: series stats
+00:11 +32: knockout
+00:11 +33: team
+00:11 +34: player
+00:11 +35: story
+00:12 +36: search
+00:12 +37: following
+00:12 +38: following nothing
+00:12 +39: score
+00:12 +40: more
+00:12 +41: address
+00:13 +42: no connection
+00:13 +43: small phone, large text: home
+00:13 +44: small phone, large text: match
+00:13 +45: small phone, large text: scorecard
+00:13 +46: home with a sponsor
+00:13 +47: results with a sponsor
+00:14 +48: vote before the match
+00:14 +49: head to head
+00:14 +50: leaderboard
+00:14 +51: rankings dark
+00:14 +52: more with every part on
+00:15 +53: live match with every part on
+00:15 +54: small phone, large text: vote, table, ranks
+00:15 +55: the daily quiz
+00:15 +56: a quiz that is closed says so
+00:16 +57: two players
+00:16 +58: choosing the second player opens the two
+00:16 +59: chance of winning
+00:17 +60: form of a player
+00:17 +61: badges, and the quiz on the home screen
+00:17 +62: a report and its match
+00:17 +63: the open tab stays open when a new tab appears
+00:17 +64: scores come back by themselves after the signal does
+00:17 +65: a turned phone and a tablet
+00:19 +66: titles stay below the status bar
+00:20 +67: more screens fit a small phone
+00:21 +68: (tearDownAll)
+00:21 +68: All tests passed!

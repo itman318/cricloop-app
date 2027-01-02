@@ -1,0 +1,52 @@
+Waiting for another flutter command to release the startup lock...
+00:00 +0: loading /home/runner/work/cricloop-app/cricloop-app/test/logic_test.dart
+00:00 +0: /home/runner/work/cricloop-app/cricloop-app/test/logic_test.dart: addresses
+00:00 +1: /home/runner/work/cricloop-app/cricloop-app/test/logic_test.dart: links open screens
+00:00 +2: /home/runner/work/cricloop-app/cricloop-app/test/logic_test.dart: a full match is read whole
+00:00 +3: /home/runner/work/cricloop-app/cricloop-app/test/logic_test.dart: odd answers do not break
+00:00 +4: /home/runner/work/cricloop-app/cricloop-app/test/logic_test.dart: times
+00:00 +5: /home/runner/work/cricloop-app/cricloop-app/test/logic_test.dart: saved scores without a connection, and small answers when nothing changed
+00:00 +6: /home/runner/work/cricloop-app/cricloop-app/test/logic_test.dart: saved answers: the newest stay, damaged ones do not matter
+00:00 +7: /home/runner/work/cricloop-app/cricloop-app/test/logic_test.dart: an Apache tag is sent back without its ending
+00:00 +8: /home/runner/work/cricloop-app/cricloop-app/test/logic_test.dart: reminders: only matches still to come
+00:00 +9: /home/runner/work/cricloop-app/cricloop-app/test/logic_test.dart: a reminder says the time, because it can come a little late
+00:00 +10: /home/runner/work/cricloop-app/cricloop-app/test/logic_test.dart: a site that sends its visitors on
+00:00 +11: /home/runner/work/cricloop-app/cricloop-app/test/logic_test.dart: the version is the same everywhere
+00:00 +12: /home/runner/work/cricloop-app/cricloop-app/test/logic_test.dart: a site in a folder
+00:00 +13: /home/runner/work/cricloop-app/cricloop-app/test/logic_test.dart: following
+00:00 +14: /home/runner/work/cricloop-app/cricloop-app/test/logic_test.dart: how long until a match
+00:00 +15: /home/runner/work/cricloop-app/cricloop-app/test/logic_test.dart: a ball that needs one line, and a side that is all out
+00:00 +16: /home/runner/work/cricloop-app/cricloop-app/test/logic_test.dart: the short ground in lists, the whole one in the details
+00:00 +17: /home/runner/work/cricloop-app/cricloop-app/test/logic_test.dart: the topics of what is followed
+00:00 +18: /home/runner/work/cricloop-app/cricloop-app/test/logic_test.dart: topics settle on the newest wish, also when a round is slow
+00:00 +19: /home/runner/work/cricloop-app/cricloop-app/test/logic_test.dart: the new parts: odd answers do not break, and an older site has none of them
+00:00 +20: /home/runner/work/cricloop-app/cricloop-app/test/logic_test.dart: which ad comes where
+00:00 +21: /home/runner/work/cricloop-app/cricloop-app/test/logic_test.dart: figures partnerships add up to the score
+00:00 +22: /home/runner/work/cricloop-app/cricloop-app/test/logic_test.dart: figures a first innings is on course for a total, a chase and a Test are not
+00:00 +23: /home/runner/work/cricloop-app/cricloop-app/test/logic_test.dart: figures the best of a match are from both teams
+00:00 +24: /home/runner/work/cricloop-app/cricloop-app/test/logic_test.dart: figures big moments
+00:00 +25: /home/runner/work/cricloop-app/cricloop-app/test/bugs_test.dart: (setUpAll)
+00:00 +25: /home/runner/work/cricloop-app/cricloop-app/test/bugs_test.dart: a match opened from a link before the site said what is on still gets its vote box and its ad
+00:01 +26: /home/runner/work/cricloop-app/cricloop-app/test/bugs_test.dart: the screen stays on only while a live match is open
+00:01 +27: /home/runner/work/cricloop-app/cricloop-app/test/bugs_test.dart: words that found something come back in an empty search
+00:02 +28: /home/runner/work/cricloop-app/cricloop-app/test/bugs_test.dart: live cards keep their place, the open one stays open, and only the near ones are asked for
+00:03 +29: /home/runner/work/cricloop-app/cricloop-app/test/bugs_test.dart: a turned phone keeps the open live match, and a tap opens it
+00:04 +30: /home/runner/work/cricloop-app/cricloop-app/test/bugs_test.dart: the app rests while it is not on the screen
+00:04 +31: /home/runner/work/cricloop-app/cricloop-app/test/bugs_test.dart: a series: the table stays open when another tab appears
+00:04 +32: /home/runner/work/cricloop-app/cricloop-app/test/bugs_test.dart: the table inside a match follows the other matches
+00:04 +33: /home/runner/work/cricloop-app/cricloop-app/test/bugs_test.dart: a match opened by its number says once that there is no connection
+00:04 +34: /home/runner/work/cricloop-app/cricloop-app/test/bugs_test.dart: a match shared only by its link can be followed
+00:05 +35: /home/runner/work/cricloop-app/cricloop-app/test/bugs_test.dart: the look that was chosen is shown
+00:05 +36: /home/runner/work/cricloop-app/cricloop-app/test/bugs_test.dart: someone who follows a lot keeps the saved scores too
+00:05 +37: /home/runner/work/cricloop-app/cricloop-app/test/bugs_test.dart: super over: the other side shows its super over score
+00:05 +38: /home/runner/work/cricloop-app/cricloop-app/test/bugs_test.dart: search: clearing the box stops the question
+00:05 +39: /home/runner/work/cricloop-app/cricloop-app/test/bugs_test.dart: a player whose name starts with a picture
+00:05 +40: /home/runner/work/cricloop-app/cricloop-app/test/bugs_test.dart: news: a story is shown once, also when a new one pushed it to the next page
+00:05 +41: /home/runner/work/cricloop-app/cricloop-app/test/bugs_test.dart: only the open list of matches is kept fresh
+00:06 +42: /home/runner/work/cricloop-app/cricloop-app/test/bugs_test.dart: a live match without an innings yet
+00:06 +43: /home/runner/work/cricloop-app/cricloop-app/test/bugs_test.dart: a Test match: each innings has its own name in Overs
+00:06 +44: /home/runner/work/cricloop-app/cricloop-app/test/bugs_test.dart: with animations off on the phone a wicket still stays long enough to read
+00:06 +45: /home/runner/work/cricloop-app/cricloop-app/test/bugs_test.dart: the first start without a signal: the vote comes when the site answers
+00:06 +46: /home/runner/work/cricloop-app/cricloop-app/test/bugs_test.dart: a sponsor with a picture and a line under it, but no headline
+00:06 +47: /home/runner/work/cricloop-app/cricloop-app/test/bugs_test.dart: (tearDownAll)
+00:06 +47: All tests passed!
