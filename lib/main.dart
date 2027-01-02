@@ -29,12 +29,29 @@ Future<void> main() async {
   Push.start(open);
   Pin.start();
   app.seen(page: true);
-  var last = DateTime.now();
+  watchConfig();
+  var last = DateTime.now(), looked = last;
   AppLifecycleListener(onResume: () {
     Pin.start();
-    if (DateTime.now().difference(last).inMinutes < 30) return;
-    last = DateTime.now();
-    app.readConfig().then((_) => app.seen(page: true));
+    final now = DateTime.now();
+    if (now.difference(looked).inMinutes < 2) return;
+    looked = now;
+    app.readConfig().then((_) {
+      if (now.difference(last).inMinutes < 30) return;
+      last = now;
+      app.seen(page: true);
+    });
+  });
+}
+
+/// The first start without a signal: votes, comments and the rest come as soon as the site answers, not at the next start.
+void watchConfig() {
+  var busy = false;
+  app.offline.addListener(() async {
+    if (app.offline.value || app.config.value.on || busy) return;
+    busy = true;
+    await app.readConfig();
+    busy = false;
   });
 }
 

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -10,7 +11,7 @@ import 'widgets.dart';
 /// Google's ads start only when the site has turned them on, and after the question about consent where the law asks for it.
 class Ads {
   static Future<bool>? _ready;
-  static int turn = 0;
+  static int turn = can ? Random().nextInt(1000) : 0; // so that the same sponsor is not always first after a start
   static final _seen = <int>{};
   static bool get can => !kIsWeb && defaultTargetPlatform == TargetPlatform.android && !const bool.fromEnvironment('FLUTTER_TEST');
 
@@ -127,7 +128,7 @@ class SponsorCard extends StatelessWidget {
     final p = Pal.of(context);
     return Semantics(button: true, label: 'Ad: ${a.title.isEmpty ? a.name : a.title}', excludeSemantics: true, child: Panel(padding: EdgeInsets.zero, onTap: () => outside(a.url), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (a.image.isNotEmpty) ConstrainedBox(constraints: const BoxConstraints(maxHeight: 150), child: Image.network(app.at(a.image), fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox.shrink())),
-      if (a.title.isNotEmpty || a.button.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(14, 11, 12, 11), child: Row(children: [
+      if (a.title.isNotEmpty || a.text.isNotEmpty || a.button.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(14, 11, 12, 11), child: Row(children: [
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [if (a.title.isNotEmpty) Text(a.title, style: st(16, b: true)), if (a.text.isNotEmpty) Text(a.text, style: st(14, c: p.mu))])),
         if (a.button.isNotEmpty) Container(margin: const EdgeInsets.only(left: 12), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9), decoration: BoxDecoration(color: p.dark ? gold : pine, borderRadius: BorderRadius.circular(8)), child: Text(a.button, style: st(14, b: true, c: p.dark ? ink : Colors.white))),
       ])),

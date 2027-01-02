@@ -7,7 +7,7 @@ import '../widgets.dart';
 import 'fans.dart' show tell;
 import 'score.dart' show refRow;
 
-const appVersion = '1.6.0';
+const appVersion = '1.6.1';
 
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});

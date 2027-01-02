@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:cricloop/ads.dart';
 import 'package:cricloop/app.dart';
+import 'package:cricloop/fans.dart';
 import 'package:cricloop/main.dart';
 import 'package:cricloop/models.dart';
 import 'package:cricloop/moment.dart';
@@ -339,5 +340,32 @@ void main() {
     expect(find.text('WICKET'), findsOneWidget);
     await t.pump(const Duration(seconds: 1));
     expect(find.text('WICKET'), findsNothing);
+  });
+
+  testWidgets('the first start without a signal: the vote comes when the site answers', (t) async {
+    var signal = false, asked = 0;
+    await open(t, const MatchScreen('next'), (u) {
+      if (!signal) throw const SocketException('no signal');
+      if (u.path == '/json/config') asked++;
+      return null;
+    });
+    watchConfig();
+    await app.readConfig();
+    await wait(t, 2);
+    expect(app.config.value.on, isFalse);
+    signal = true;
+    await app.home();
+    await wait(t, 2);
+    expect(app.config.value.picks, isTrue);
+    expect(asked, 1);
+    var moved = 0;
+    app.config.addListener(() => moved++);
+    await app.readConfig();
+    expect(moved, 0, reason: 'the same answer changes nothing');
+  });
+
+  testWidgets('a sponsor with a picture and a line under it, but no headline', (t) async {
+    await open(t, Scaffold(body: SponsorCard(OwnAd({'id': 1, 'name': 'Shop', 'text': 'Bats from Sialkot', 'url': 'https://x.test/go/1'}))), (u) => null);
+    expect(find.text('Bats from Sialkot'), findsOneWidget);
   });
 }

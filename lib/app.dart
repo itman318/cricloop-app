@@ -233,13 +233,17 @@ class AppState extends ChangeNotifier {
     return d;
   }
 
+  String _said = '';
   Future<void> readConfig() async {
     if (site.isEmpty) return;
     try {
-      config.value = Config(await get('json/config', keep: true));
+      final j = await get('json/config', keep: true), now = jsonEncode(j);
+      if (config.value.on && now == _said) return; // nothing new, so nothing on the screen moves
+      _said = now;
+      config.value = Config(j);
     } on Gone {
       config.value = const Config.none(); // a site from before 1.7
-    } catch (_) {/* asked again the next time the app opens */}
+    } catch (_) {/* asked again as soon as the site answers, see main */}
   }
 
   /// Sends a small thing to the site. An answer with ok: false has its reason in error.

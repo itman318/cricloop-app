@@ -244,6 +244,15 @@ void main() {
       n[a.id] = n[a.id]! + 1;
     }
     expect(n, {1: 100, 2: 10});
+    // shares that add up to 7 or 21: every sponsor still gets its turn
+    for (final w in const [[5, 1, 1], [10, 10, 1], [10, 5, 5, 1], [1], [5, 5]]) {
+      final q = AdPlan({'on': true, 'slots': ['feed'], 'own': [for (var i = 0; i < w.length; i++) {'id': i + 1, 'w': w[i], 'slots': ['feed']}]}), sum = w.fold(0, (a, b) => a + b);
+      final got = [for (final _ in w) 0];
+      for (var i = 0; i < sum * 10; i++) {
+        got[q.pick('feed', i)!.id - 1]++;
+      }
+      expect(got, [for (final x in w) x * 10]);
+    }
     expect(p.pick('list', 0), isNull);
     expect(p.pick('side', 0), isNull);
     expect([p.unit('list'), p.unit('side'), p.every], ['b', '', 6]);

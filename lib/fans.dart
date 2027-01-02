@@ -27,7 +27,8 @@ class AdPlan {
     final l = [for (final a in own) if (a.slots.contains(slot)) a];
     final sum = l.fold(0, (s, a) => s + a.weight);
     if (sum < 1) return null;
-    var at = turn * 7 % sum;
+    final step = const [7, 11, 13, 17].firstWhere((n) => sum % n != 0, orElse: () => 1); // a step that divides the sum would miss some of them for ever
+    var at = turn * step % sum;
     for (final a in l) {
       at -= a.weight;
       if (at < 0) return a;
